@@ -1,0 +1,692 @@
+/* Hello Teja! — app.js (v4, polish pass on the v3 mock-matched design)
+ * v4 adds: staggered load-in motion, skeleton shimmer while weather /
+ * panchangam load, a sticky shrinking header, a Quick Services row
+ * (Recharge / New Phones / Repair / Exchange), the featured banner as a
+ * swipeable auto-advancing carousel, a slim trust strip (only verified
+ * shop facts), icon suggestion chips and a typing indicator in Ask Teja.
+ * All motion respects prefers-reduced-motion (CSS + a JS check).
+ * Home layout reproduces Mourya's approved design mock: cream background,
+ * big idol-badge header with EN | తెలుగు pill, combined weather+panchangam
+ * card, gradient featured-offer banner with a CSS phone, centred Ask Teja
+ * mic card, rounded white bottom nav.
+ * Language: ONE language at a time — English (default, as in the mock) or
+ * Telugu — via the header toggle. Choice persists in localStorage
+ * ("ht_lang"). Every UI string lives in the I18N dictionary below; dynamic
+ * sections render in the selected language only. The header date line is
+ * always Telugu script (te-IN), as in the mock.
+ *
+ * Real: Open-Meteo weather, fatcalendar panchangam (fetched per language,
+ *       location-verified), offers/catalog from data.js, WhatsApp links.
+ * Demo: OTP login is simulated (MSG91 not yet connected) — labelled DEMO.
+ * Placeholder: Ask Teja is rule-based over data.js (no AI backend yet);
+ *       News attempts a direct RSS fetch, otherwise links out.
+ */
+(function () {
+  "use strict";
+  const D = window.HELLO_TEJA;
+  const SHOP = D.shop;
+  const $ = (id) => document.getElementById(id);
+  const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
+  const waLink = (text) => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(text);
+
+  /* ================= i18n ================= */
+  const I18N = {
+    te: {
+      shopName: "తేజా మొబైల్స్ అండ్ ఎలక్ట్రానిక్స్, చోడవరం",
+      namasteLine: "నమస్కారం,",
+      loadingWeather: "వాతావరణం లోడ్ అవుతోంది…",
+      loadingPanchang: "పంచాంగం లోడ్ అవుతోంది…",
+      srcNote: "వాతావరణం: Open-Meteo • పంచాంగం: fatcalendar.com",
+      featuredBadge: "ప్రత్యేక ఆఫర్",
+      viewOffers: "ఆఫర్లు చూడండి",
+      grabOffer: "ఆఫర్ పొందండి",
+      askWord1: "తేజాను", askWord2: "అడగండి",
+      askTeLine: "ఏమి తెలుసుకోవాలి?",
+      askSubHome: "మీ భాషలో ఏదైనా అడగండి",
+      tapSpeak: "మాట్లాడడానికి నొక్కండి • Tap to speak",
+      shopTitle: "దుకాణం",
+      qsRecharge: "రీఛార్జ్", qsPhones: "కొత్త ఫోన్లు", qsRepair: "రిపేర్", qsExchange: "ఎక్స్ఛేంజ్",
+      qsPhonesQ: "₹20,000 లోపు మంచి ఫోన్ ఏది?",
+      qsExchangeQ: "పాత ఫోన్ ఎక్స్ఛేంజ్ చేయవచ్చా?",
+      callShop: "దుకాణానికి కాల్ చేయండి",
+      waRepairMsg: "నమస్కారం Teja Mobiles! నా ఫోన్‌కు రిపేర్ కావాలి. మోడల్: ",
+      demoNote: "డెమో — వివరాలకు README చూడండి.",
+      install: "యాప్ ఇన్‌స్టాల్ చేయండి",
+      offersTitle: "ఈ రోజు ఆఫర్లు",
+      confirmPrices: "దయచేసి ధరలు దుకాణంలో నిర్ధారించండి.",
+      askTitle: "తేజాను అడగండి",
+      askSub: "ఫోన్లు, TVల గురించి అడగండి. మాట్లాడటానికి మైక్ నొక్కండి.",
+      askPlaceholder: "ఉదా: 15000 లోపు మంచి ఫోన్?",
+      askBtn: "అడగండి",
+      newsTitle: "చోడవరం వార్తలు",
+      newsSub: "వార్త చదవడానికి నొక్కండి — అసలు వార్తా సైట్‌లోనే తెరుచుకుంటుంది.",
+      newsLocal: "చోడవరం వార్తలు — Google News",
+      newsDistrict: "అనకాపల్లి జిల్లా వార్తలు — Google News",
+      navHome: "హోమ్", navOffers: "ఆఫర్లు", navAsk: "అడగండి", navNews: "వార్తలు",
+      loginTitle: "లాగిన్",
+      loginDemoNote: "ఇది డెమో OTP మాత్రమే — MSG91 ఇంకా సెటప్ కాలేదు, అసలు SMS రాదు.",
+      phoneLabel: "మొబైల్ నంబర్",
+      phonePlaceholder: "10 అంకెల నంబర్",
+      sendOtp: "OTP పంపండి",
+      otpLabel: "OTP నమోదు చేయండి",
+      otpPlaceholder: "4 అంకెలు",
+      verifyOtp: "నిర్ధారించండి",
+      logout: "లాగౌట్",
+      invalidPhone: "సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.",
+      wrongOtp: "తప్పు OTP. పైన చూపిన DEMO OTP నమోదు చేయండి.",
+      demoOtpLine: (otp) => "DEMO OTP: " + otp,
+      helloUser: (ph) => "నమస్కారం! +91 " + ph + " (డెమో లాగిన్)",
+      wHumidity: "తేమ", wSunrise: "సూర్యోదయం", wSunset: "సూర్యాస్తమయం",
+      weatherFail: "వాతావరణం ఇప్పుడు లోడ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
+      panchTitle: "PANCHANGAM",
+      pTithi: "తిథి", pNakshatra: "నక్షత్రం", pRahu: "రాహుకాలం",
+      panchSoon: "పంచాంగం వివరాలు త్వరలో వస్తాయి.",
+      panchVerify: "ముద్రిత పంచాంగంతో సరిచూసుకోండి.",
+      save: "ఆదా", perMonth: "/నెల", months: "నెలలు",
+      reserve: "WhatsApp లో రిజర్వ్ చేయండి",
+      welcome: "నమస్కారం! నేను తేజా. ఫోన్ / TV గురించి ఏదైనా అడగండి.",
+      waReserveMsg: (name, price) => "నమస్కారం Teja Mobiles! Hello Teja! నుండి — నాకు " + name + " (" + price + ") రిజర్వ్ చేయండి.",
+      waShopMsg: "నమస్కారం Teja Mobiles! Hello Teja! నుండి మెసేజ్ చేస్తున్నాను.",
+    },
+    en: {
+      shopName: "Teja Mobiles and Electronics, Chodavaram",
+      namasteLine: "Namaste,",
+      loadingWeather: "Loading weather…",
+      loadingPanchang: "Loading panchangam…",
+      srcNote: "Weather: Open-Meteo • Panchangam: fatcalendar.com",
+      featuredBadge: "FEATURED OFFER",
+      viewOffers: "View Offers",
+      grabOffer: "Grab Offer",
+      askWord1: "Ask", askWord2: "Teja",
+      askTeLine: "ఏమి తెలుసుకోవాలి?",
+      askSubHome: "Ask anything in your language",
+      tapSpeak: "Tap to speak • మాట్లాడండి",
+      shopTitle: "Visit the shop",
+      qsRecharge: "Recharge", qsPhones: "New Phones", qsRepair: "Repair", qsExchange: "Exchange",
+      qsPhonesQ: "Best phone under 20000?",
+      qsExchangeQ: "Can I exchange my old phone?",
+      callShop: "Call the shop",
+      waRepairMsg: "Hello Teja Mobiles! I need a repair. My phone model is: ",
+      demoNote: "Demo — see README for what is live vs demo.",
+      install: "Install app",
+      offersTitle: "Today's Offers",
+      confirmPrices: "Please confirm prices in the shop.",
+      askTitle: "Ask Teja",
+      askSub: "Ask about phones & TVs. Tap the mic to speak.",
+      askPlaceholder: "e.g. Best phone under 15000?",
+      askBtn: "Ask",
+      newsTitle: "Chodavaram News",
+      newsSub: "Tap to read — stories open on the original news site.",
+      newsLocal: "Chodavaram news — Google News",
+      newsDistrict: "Anakapalli district news — Google News",
+      navHome: "Home", navOffers: "Offers", navAsk: "Ask", navNews: "News",
+      loginTitle: "Login",
+      loginDemoNote: "Demo OTP only — MSG91 is not connected yet, no real SMS is sent.",
+      phoneLabel: "Mobile number",
+      phonePlaceholder: "10-digit number",
+      sendOtp: "Send OTP",
+      otpLabel: "Enter OTP",
+      otpPlaceholder: "4 digits",
+      verifyOtp: "Verify",
+      logout: "Logout",
+      invalidPhone: "Enter a valid 10-digit mobile number.",
+      wrongOtp: "Wrong OTP. Enter the DEMO OTP shown above.",
+      demoOtpLine: (otp) => "DEMO OTP: " + otp,
+      helloUser: (ph) => "Hello! +91 " + ph + " (Demo login)",
+      wHumidity: "Humidity", wSunrise: "Sunrise", wSunset: "Sunset",
+      weatherFail: "Weather could not load — check your connection and reopen.",
+      panchTitle: "PANCHANGAM",
+      pTithi: "Tithi", pNakshatra: "Nakshatra", pRahu: "Rahu Kalam",
+      panchSoon: "Panchangam details coming soon.",
+      panchVerify: "Please cross-check with a printed panchangam.",
+      save: "Save", perMonth: "/month", months: "months",
+      reserve: "Reserve on WhatsApp",
+      welcome: "Hello! I'm Teja. Ask me anything about phones & TVs.",
+      waReserveMsg: (name, price) => "Hello Teja Mobiles! From Hello Teja! — please reserve " + name + " (" + price + ") for me.",
+      waShopMsg: "Hello Teja Mobiles! Messaging from Hello Teja!",
+    },
+  };
+  let lang = localStorage.getItem("ht_lang") === "te" ? "te" : "en"; // EN default (mock)
+  const t = (k) => I18N[lang][k];
+
+  /* ================= Tabs ================= */
+  function switchTab(name) {
+    ["home", "offers", "ask", "news"].forEach((n) => {
+      $("view-" + n).classList.toggle("hidden", n !== name);
+    });
+    document.querySelectorAll(".nav-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.tab === name));
+    window.scrollTo({ top: 0 });
+    // Soft fade/slide on every tab switch (re-trigger the CSS animation).
+    const v = $("view-" + name);
+    v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter");
+  }
+  document.querySelectorAll(".nav-btn").forEach((b) =>
+    b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  $("bellBtn").addEventListener("click", () => switchTab("offers"));
+
+  /* ================= Quick services (Home row) ================= */
+  $("qsRecharge").addEventListener("click", () => switchTab("offers"));
+  $("qsPhones").addEventListener("click", () => { switchTab("ask"); ask(t("qsPhonesQ")); });
+  $("qsRepair").addEventListener("click", () =>
+    window.open(waLink(t("waRepairMsg")), "_blank"));
+  $("qsExchange").addEventListener("click", () => { switchTab("ask"); ask(t("qsExchangeQ")); });
+
+  /* ================= Sticky slim header ================= */
+  const headerEl = $("appHeader");
+  const onScroll = () => headerEl.classList.toggle("scrolled", window.scrollY > 24);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ================= Login state (DEMO OTP) ================= */
+  const getUser = () => { try { return JSON.parse(localStorage.getItem("ht_user") || "null"); } catch (e) { return null; } };
+  function refreshUserUI() {
+    const u = getUser();
+    $("loginBtn").classList.toggle("logged-in", !!u);
+    $("loginBtn").title = u ? "+91 " + u.phone : t("loginTitle");
+    $("userLine").classList.toggle("hidden", !u);
+    if (u) $("userLine").textContent = t("helloUser")(u.phone);
+    $("logoutBtn").classList.toggle("hidden", !u);
+    $("phoneStep").classList.toggle("hidden", !!u);
+  }
+  let pendingAction = null;
+  function openLogin(after) {
+    pendingAction = after || null;
+    $("loginMsg").textContent = "";
+    $("otpStep").classList.add("hidden");
+    if (!getUser()) $("phoneStep").classList.remove("hidden");
+    refreshUserUI();
+    $("loginModal").classList.remove("hidden");
+  }
+  function closeLogin() { $("loginModal").classList.add("hidden"); }
+  $("loginBtn").addEventListener("click", () => openLogin(null));
+  $("loginClose").addEventListener("click", closeLogin);
+  $("loginModal").addEventListener("click", (e) => { if (e.target === $("loginModal")) closeLogin(); });
+  $("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("ht_user"); closeLogin(); refreshUserUI();
+  });
+
+  let demoOtp = null;
+  $("sendOtpBtn").addEventListener("click", () => {
+    const ph = $("phoneInput").value.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(ph)) { $("loginMsg").textContent = t("invalidPhone"); return; }
+    demoOtp = String(Math.floor(1000 + Math.random() * 9000));
+    $("demoOtpLine").textContent = t("demoOtpLine")(demoOtp);
+    $("phoneInput").dataset.phone = ph;
+    $("phoneStep").classList.add("hidden"); $("otpStep").classList.remove("hidden");
+    $("loginMsg").textContent = "";
+  });
+  $("verifyOtpBtn").addEventListener("click", () => {
+    if ($("otpInput").value.trim() !== demoOtp) { $("loginMsg").textContent = t("wrongOtp"); return; }
+    localStorage.setItem("ht_user", JSON.stringify({ phone: $("phoneInput").dataset.phone, at: Date.now(), demo: true }));
+    closeLogin(); refreshUserUI();
+    $("otpInput").value = "";
+    if (pendingAction) { const f = pendingAction; pendingAction = null; f(); }
+  });
+  function requireLogin(fn) { if (getUser()) fn(); else openLogin(fn); }
+
+  /* ================= Offers ================= */
+  const byId = (id) => D.catalog.find((c) => c.id === id);
+  const pick = (obj, base) => lang === "te" ? obj[base + "Te"] : obj[base + "En"];
+  function offerCard(o) {
+    const p = byId(o.catalogId); if (!p) return "";
+    const save = p.oldPrice ? p.oldPrice - p.price : 0;
+    const emi = o.emiMonths
+      ? `<div class="emi">EMI ${fmtINR(Math.round(p.price / o.emiMonths))}${t("perMonth")} × ${o.emiMonths} ${t("months")}</div>` : "";
+    return `<article class="offer">
+      <div class="offer-top"><span class="offer-name">${p.name}</span>
+        <span class="badge">${pick(o, "badge")}</span></div>
+      <div class="price-row"><span class="price">${fmtINR(p.price)}</span>
+        ${p.oldPrice ? `<span class="old-price">${fmtINR(p.oldPrice)}</span><span class="save">${t("save")} ${fmtINR(save)}</span>` : ""}</div>
+      ${emi}
+      <p class="offer-note">${pick(p, "note")}</p>
+      <p class="offer-meta">${pick(o, "validity")}</p>
+      <button class="btn btn-wa" data-reserve="${p.id}">${t("reserve")}</button>
+    </article>`;
+  }
+  function wireReserve(scope) {
+    scope.querySelectorAll("[data-reserve]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = byId(b.dataset.reserve);
+        requireLogin(() => window.open(waLink(t("waReserveMsg")(p.name, fmtINR(p.price))), "_blank"));
+      }));
+  }
+  /* Featured banner — mock style: gradient card + CSS phone (slide 1).
+   * v4: the banner is a swipeable carousel over ALL offers (when 2+),
+   * auto-advancing every 5s, pausing on touch, with dot indicators.
+   * Slides 2+ are simpler gradient cards with their own Reserve button. */
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let carIdx = 0, carTimer = null;
+  function featuredSlide(o, withPhone, gradClass) {
+    const p = byId(o.catalogId); if (!p) return "";
+    const save = p.oldPrice ? p.oldPrice - p.price : 0;
+    const pct = p.oldPrice ? Math.round((save / p.oldPrice) * 100) : 0;
+    const head = o["headlineA" + (lang === "te" ? "Te" : "En")]
+      ? `${pick(o, "headlineA")}<span class="hl">${pick(o, "headlineB")}</span>${pick(o, "headlineC")}`
+      : p.name;
+    const badgeTxt = withPhone ? t("featuredBadge") : pick(o, "badge");
+    const right = withPhone ? (() => {
+      const ops = [["Jio", "#0A2885", "J"], ["Airtel", "#E40000", "A"], ["Vi", "#7B2CBF", "V"], ["BSNL", "#0E7C86", "B"]];
+      const rows = ops.map((x) =>
+        `<div class="cp-row"><span class="cp-dot" style="background:${x[1]}">${x[2]}</span>${x[0]}<span class="cp-chev">›</span></div>`).join("");
+      const confetti = [["18%", "12%", "#F59F00"], ["46%", "6%", "#0E7C86"], ["8%", "58%", "#0E7C86"],
+        ["62%", "20%", "#F59F00"], ["30%", "82%", "#E8590C"], ["78%", "64%", "#F59F00"]]
+        .map((d) => `<span class="cf" style="top:${d[1]};left:${d[0]};background:${d[2]}"></span>`).join("");
+      return `<div class="banner-right" aria-hidden="true">
+        ${confetti}
+        <div class="css-phone">
+          <div class="cp-notch"></div>
+          <div class="cp-brand">Hello Teja!</div>
+          <div class="cp-save"><small>${t("save")}</small><b>${fmtINR(save)}</b></div>
+          <div class="cp-rows">${rows}</div>
+          <div class="cp-btn">${t("grabOffer")}</div>
+        </div>
+        ${pct ? `<div class="pct-badge">${pct}%<small>OFF</small></div>` : ""}
+        <div class="gift-badge">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0E7C86" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2A1.8 1.8 0 0 1 11 4.6C12 5.4 12 8 12 8zm0 0s4.5.2 4.5-2A1.8 1.8 0 0 0 13 4.6C12 5.4 12 8 12 8z"/></svg>
+        </div>
+      </div>`;
+    })() : "";
+    const actionBtn = withPhone
+      ? `<button class="btn btn-teal" id="bannerGo" type="button">${t("viewOffers")}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>`
+      : `<button class="btn btn-teal" data-reserve="${p.id}" type="button">${t("reserve")}</button>`;
+    return `<div class="car-slide">
+    <div class="banner ${gradClass}">
+      <div class="banner-left">
+        <span class="banner-badge">${badgeTxt}
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="#F59F00" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+        </span>
+        <h2 class="banner-head">${head}</h2>
+        <p class="banner-sub">${pick(p, "note")} • ${fmtINR(p.price)}${save ? ` • ${t("save")} ${fmtINR(save)}` : ""}</p>
+        ${actionBtn}
+        <p class="banner-valid"><span class="odot"></span>${pick(o, "validity")}</p>
+      </div>
+      ${right}
+    </div></div>`;
+  }
+  function carGo(i) {
+    const track = $("carTrack"); if (!track) return;
+    const n = track.children.length;
+    carIdx = ((i % n) + n) % n;
+    track.style.transform = `translateX(-${carIdx * 100}%)`;
+    document.querySelectorAll(".car-dot").forEach((d, j) =>
+      d.classList.toggle("active", j === carIdx));
+  }
+  function carStart() {
+    carStop();
+    if (reducedMotion || D.offers.length < 2) return;
+    carTimer = setInterval(() => {
+      if (document.hidden || $("view-home").classList.contains("hidden")) return;
+      carGo(carIdx + 1);
+    }, 5000);
+  }
+  function carStop() { if (carTimer) { clearInterval(carTimer); carTimer = null; } }
+  function renderFeatured() {
+    const host = $("featuredOffer");
+    const valid = D.offers.filter((o) => byId(o.catalogId));
+    if (!valid.length) { host.innerHTML = ""; return; }
+    carIdx = 0;
+    const grads = ["", "alt-mint", "alt-sky", "alt-rose"];
+    const slides = valid.map((o, i) => featuredSlide(o, i === 0, grads[i % grads.length])).join("");
+    const dots = valid.length > 1
+      ? `<div class="car-dots">${valid.map((o, i) =>
+          `<button class="car-dot${i === 0 ? " active" : ""}" type="button" data-car="${i}" aria-label="Offer ${i + 1}"></button>`).join("")}</div>`
+      : "";
+    host.innerHTML = `<div class="carousel" id="carBox">
+      <div class="car-viewport"><div class="car-track" id="carTrack">${slides}</div></div>
+      ${dots}</div>`;
+    const go = $("bannerGo");
+    if (go) go.addEventListener("click", () => switchTab("offers"));
+    wireReserve(host);
+    host.querySelectorAll(".car-dot").forEach((d) =>
+      d.addEventListener("click", () => { carGo(parseInt(d.dataset.car, 10)); carStart(); }));
+    const box = $("carBox");
+    box.addEventListener("pointerdown", carStop);
+    box.addEventListener("pointerup", () => setTimeout(carStart, 3000));
+    box.addEventListener("pointerleave", carStart);
+    carStart();
+  }
+  function renderOffers() {
+    $("offersList").innerHTML = D.offers.map(offerCard).join("");
+    wireReserve($("offersList"));
+    renderFeatured();
+  }
+
+  /* ================= Weather (REAL — Open-Meteo) ================= */
+  const WMO = {
+    0: { te: "ఎండగా", en: "Sunny", dTe: "స్పష్టంగా, ఆహ్లాదంగా", dEn: "Clear & pleasant" },
+    1: { te: "దాదాపు ఎండగా", en: "Mostly sunny", dTe: "దాదాపు స్పష్టంగా", dEn: "Mainly clear & pleasant" },
+    2: { te: "కొంత మేఘం", en: "Partly cloudy", dTe: "అక్కడక్కడ మేఘాలు", dEn: "Partly cloudy skies" },
+    3: { te: "మేఘావృతం", en: "Overcast", dTe: "ఆకాశం మేఘాలతో", dEn: "Cloudy skies" },
+    45: { te: "పొగమంచు", en: "Fog", dTe: "పొగమంచు", dEn: "Foggy" }, 48: { te: "పొగమంచు", en: "Fog", dTe: "పొగమంచు", dEn: "Foggy" },
+    51: { te: "చినుకులు", en: "Light drizzle", dTe: "చినుకులు పడవచ్చు", dEn: "Light drizzle" },
+    53: { te: "చినుకులు", en: "Drizzle", dTe: "చినుకులు", dEn: "Drizzle" }, 55: { te: "చినుకులు", en: "Drizzle", dTe: "చినుకులు", dEn: "Drizzle" },
+    61: { te: "తేలికపాటి వర్షం", en: "Light rain", dTe: "తేలికపాటి వర్షం", dEn: "Light rain" },
+    63: { te: "వర్షం", en: "Rain", dTe: "వర్షం పడవచ్చు", dEn: "Rain expected" },
+    65: { te: "భారీ వర్షం", en: "Heavy rain", dTe: "భారీ వర్షం", dEn: "Heavy rain" },
+    80: { te: "జల్లులు", en: "Showers", dTe: "జల్లులు", dEn: "Rain showers" },
+    81: { te: "జల్లులు", en: "Showers", dTe: "జల్లులు", dEn: "Rain showers" },
+    82: { te: "భారీ జల్లులు", en: "Violent showers", dTe: "భారీ జల్లులు", dEn: "Violent showers" },
+    95: { te: "ఉరుములతో వర్షం", en: "Thunderstorm", dTe: "ఉరుములు, మెరుపులతో వర్షం", dEn: "Thunderstorms" },
+  };
+  const hhmm = (iso) => iso ? iso.slice(11, 16) : "—";
+  const PIN_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" fill="#0E7C86" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
+  const SUN_SVG = `<svg viewBox="0 0 64 64" class="w-icon" aria-hidden="true">
+      <g stroke="#FFB020" stroke-width="3.4" stroke-linecap="round"><path d="M25 5v4M8 22h4M12 9l2.8 2.8M38 9l-2.8 2.8"/></g>
+      <circle cx="25" cy="23" r="10.5" fill="#FFB020"/>
+      <path d="M19 47a9 9 0 0 1-.9-17.9A11.5 11.5 0 0 1 40.6 31 8.5 8.5 0 0 1 39 47H19z" fill="#DCE9EC"/>
+    </svg>`;
+  const DROP_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#2FA8C9" aria-hidden="true"><path d="M12 2.7S5.8 10.4 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 2.7 12 2.7z"/></svg>`;
+  const WIND_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0E7C86" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>`;
+  const SKEL_WEATHER = `<div class="skel" aria-hidden="true"><span class="skel-line w40"></span><span class="skel-circle"></span><span class="skel-line w70"></span><span class="skel-line w55"></span></div>`;
+  const SKEL_PANCH = `<div class="skel" aria-hidden="true"><span class="skel-line w55"></span><span class="skel-line w70"></span><span class="skel-line w60"></span><span class="skel-line w45"></span></div>`;
+  let weatherData = null, weatherFailed = false;
+  function renderWeather() {
+    if (weatherFailed) { $("weatherBox").innerHTML = `<p class="muted">${t("weatherFail")}</p>`; return; }
+    if (!weatherData) { $("weatherBox").innerHTML = SKEL_WEATHER; return; }
+    const c = weatherData.current, d = weatherData.daily;
+    const w = WMO[c.weather_code] || { te: "", en: "", dTe: "", dEn: "" };
+    const cond = w[lang], detail = lang === "te" ? w.dTe : w.dEn;
+    $("weatherBox").innerHTML = `
+      <div class="w-loc">${PIN_SVG}<span>${lang === "te" ? SHOP.townTe : SHOP.town}</span>
+        <svg class="w-chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="w-row">${SUN_SVG}
+        <span class="w-temp">${Math.round(c.temperature_2m)}°<sup>C</sup></span>
+        <span class="w-cond">${cond}</span></div>
+      <p class="w-detail">${detail}</p>
+      <p class="w-maxmin">${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°C</p>
+      <div class="w-chips">
+        <span class="chip-soft">${DROP_SVG}${t("wHumidity")} ${Math.round(c.relative_humidity_2m)}%</span>
+        <span class="chip-soft mint">${WIND_SVG}${Math.round(c.wind_speed_10m)} km/h</span>
+      </div>`;
+  }
+  async function loadWeather() {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${SHOP.lat}&longitude=${SHOP.lon}` +
+      `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
+      `&timezone=${encodeURIComponent(SHOP.timezone)}&forecast_days=3`;
+    try {
+      const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+      weatherData = await r.json();
+      window.__htSun = { sunrise: hhmm(weatherData.daily.sunrise[0]), sunset: hhmm(weatherData.daily.sunset[0]) };
+    } catch (e) { weatherFailed = true; }
+    renderWeather();
+  }
+
+  /* ================= Panchangam (REAL — fatcalendar, per language) ================= */
+  const fmt12 = (s) => {
+    if (!s) return "—";
+    const parts = s.split(":"); const h = parseInt(parts[0], 10), m = parts[1] || "00";
+    if (isNaN(h)) return s;
+    return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM");
+  };
+  const range12 = (w) => {
+    if (!w) return "";
+    const a = w.start.local, b = w.end.local;
+    const ha = parseInt(a.split(":")[0], 10), hb = parseInt(b.split(":")[0], 10);
+    if ((ha < 12) === (hb < 12)) return fmt12(a).replace(/ (AM|PM)$/, "") + " – " + fmt12(b);
+    return fmt12(a) + " – " + fmt12(b);
+  };
+  const LOTUS_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0E7C86" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.2 0-7.3-2.6-8.3-6.3 2.6-.1 4.8.9 6.4 2.6C10.4 13.6 11 10.4 12 7c1 3.4 1.6 6.6 1.9 9.8 1.6-1.7 3.8-2.7 6.4-2.6-1 3.7-4.1 6.3-8.3 6.3z"/><path d="M5 20.5h14"/></svg>`;
+  const MOON_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.2 13.6A8.5 8.5 0 1 1 10.4 3.8a7 7 0 0 0 9.8 9.8z" fill="#F59F00"/></svg>`;
+  const STAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F59F00"/></svg>`;
+  const RISE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F59F00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 9V4.5M9.5 6.5 12 4l2.5 2.5"/></svg>`;
+  const SET_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F59F00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 4.5V9M9.5 6.5 12 9l2.5-2.5"/></svg>`;
+  const CLOCK_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`;
+  const panchCache = {}; // lang -> data or "fail"
+  function renderPanchangam() {
+    const box = $("panchangBox");
+    const cached = panchCache[lang];
+    if (!cached) { box.innerHTML = SKEL_PANCH; return; }
+    const head = `<div class="p-head">${LOTUS_SVG}<span>${t("panchTitle")}</span></div>`;
+    const pDate = new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN",
+      { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: SHOP.timezone }).format(new Date());
+    if (cached === "fail") {
+      const s = window.__htSun;
+      box.innerHTML = head + `<p class="p-date">${pDate}</p>
+        <p class="muted small">${t("panchSoon")}</p>` +
+        (s ? `<div class="p-sun">
+          <div class="p-sun-item">${RISE_SVG}<span><span class="p-k">${t("wSunrise")}</span><span class="p-v2">${fmt12(s.sunrise)}</span></span></div>
+          <div class="p-sun-item">${SET_SVG}<span><span class="p-k">${t("wSunset")}</span><span class="p-v2">${fmt12(s.sunset)}</span></span></div>
+        </div>` : "");
+      return;
+    }
+    const j = cached, p = j.panchang || {};
+    const win = (id) => (j.windows || []).filter((w) => w.id === id)[0];
+    const name = (o) => o ? o.value : "";
+    const sunRow = (icon, k, v) =>
+      `<div class="p-sun-item">${icon}<span><span class="p-k">${k}</span><span class="p-v2">${v}</span></span></div>`;
+    box.innerHTML = head + `
+      <p class="p-date">${pDate}</p>
+      <div class="p-row">${MOON_SVG}<span><span class="p-k">${t("pTithi")}</span><span class="p-v">${name(p.tithi)}</span></span></div>
+      <div class="p-row">${STAR_SVG}<span><span class="p-k">${t("pNakshatra")}</span><span class="p-v">${name(p.nakshatra)}</span></span></div>
+      <div class="p-sun">
+        ${sunRow(RISE_SVG, t("wSunrise"), j.sun ? fmt12(j.sun.sunrise.local) : "—")}
+        ${sunRow(SET_SVG, t("wSunset"), j.sun ? fmt12(j.sun.sunset.local) : "—")}
+      </div>
+      ${win("rahu_kalam") ? `<div class="p-rahu">${CLOCK_SVG}<span class="p-rahu-k">${t("pRahu")}</span><span>${range12(win("rahu_kalam"))}</span></div>` : ""}
+      <p class="p-verify">${t("panchVerify")}</p>`;
+  }
+  async function loadPanchangam() {
+    if (panchCache[lang]) { renderPanchangam(); return; }
+    renderPanchangam();
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: SHOP.timezone });
+    const url = `https://fatcalendar.com/api/v1/calendar/day?tradition=telugu&lang=${lang}&date=${today}` +
+      `&lat=${SHOP.lat}&lon=${SHOP.lon}&tz=${encodeURIComponent(SHOP.timezone)}`;
+    try {
+      const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      // Safety: only trust it if the API resolved OUR location.
+      if (!j.location || Math.abs(j.location.lat - SHOP.lat) > 0.2 || Math.abs(j.location.lon - SHOP.lon) > 0.2)
+        throw new Error("location mismatch");
+      panchCache[lang] = j;
+    } catch (e) { panchCache[lang] = "fail"; }
+    renderPanchangam();
+  }
+
+  /* ================= Ask Teja (rule-based, selected language only) ================= */
+  const AT = {
+    te: {
+      compareHead: "రెండింటి పోలిక:",
+      cameraWin: (n) => "కెమెరా: " + n + " మెరుగు", batteryWin: (n) => "బ్యాటరీ: " + n + " మెరుగు",
+      cheaper: (n) => "ధర తక్కువ: " + n, compareTail: "దుకాణంలో రెండూ చూసి ఎంచుకోండి!",
+      tvHead: "మా దగ్గర ఉన్న TVలు:",
+      tvTail: "రిజర్వ్ చేయాలంటే ఆఫర్లలో నొక్కండి, లేదా WhatsApp చేయండి.",
+      tvNone: "ఆ సైజు TV ప్రస్తుత జాబితాలో లేదు. సిబ్బంది నిర్ధారిస్తారు — WhatsApp: ",
+      accHead: "యాక్సెసరీలు:",
+      exHead: "అవును! ఎక్స్ఛేంజ్ ఆఫర్ ఉంది:",
+      exTail: "మీ పాత ఫోన్ పరిస్థితిని బట్టి తుది విలువ దుకాణంలో నిర్ణయిస్తారు. వివరాలకు WhatsApp చేయండి: ",
+      whyCamera: "కెమెరా కోసం", whyGaming: "గేమింగ్ కోసం", whyBattery: "బ్యాటరీ కోసం", whyGeneral: "మీ కోసం",
+      recos: (why) => why + " నా సూచనలు (మా ధరలతో):",
+      recoTail: "నచ్చితే ఆఫర్లలో Reserve నొక్కండి.",
+      noBudget: (ph) => "ఆ బడ్జెట్‌లో ప్రస్తుత జాబితాలో ఫోన్ లేదు. సిబ్బంది నిర్ధారిస్తారు — WhatsApp " + ph + " కు మెసేజ్ చేయండి.",
+      fallback: (ph) => "నమస్కారం! నేను ఫోన్లు, TVల గురించి చెప్పగలను. ఉదా: \"15000 లోపు మంచి ఫోన్?\", \"కెమెరా ఫోన్ ఏది?\", \"43 inch TV ధర?\" అని అడగండి. ఖచ్చితమైన స్టాక్ కోసం సిబ్బంది నిర్ధారిస్తారు: " + ph,
+      oldPrice: (p) => " (పాత ధర " + p + ")",
+    },
+    en: {
+      compareHead: "Comparing the two:",
+      cameraWin: (n) => "Camera: " + n + " is better", batteryWin: (n) => "Battery: " + n + " is better",
+      cheaper: (n) => "Cheaper: " + n, compareTail: "See both in the shop and choose!",
+      tvHead: "TVs we have:",
+      tvTail: "To reserve, tap an offer above or message us on WhatsApp.",
+      tvNone: "That TV size is not in the current list. Staff will confirm — WhatsApp: ",
+      accHead: "Accessories:",
+      exHead: "Yes! We have an exchange offer:",
+      exTail: "Final value depends on your old phone's condition — the shop team will check it in store. For details, WhatsApp: ",
+      whyCamera: "For camera", whyGaming: "For gaming", whyBattery: "For battery", whyGeneral: "For you",
+      recos: (why) => why + " — my suggestions (at our prices):",
+      recoTail: "Like one? Tap Reserve in Offers.",
+      noBudget: (ph) => "No phone in the current list at that budget. Staff will confirm — message WhatsApp " + ph + ".",
+      fallback: (ph) => "Hello! I can help with phones & TVs. Try: \"Best phone under 15000?\", \"Which camera phone?\", \"43 inch TV price?\". For exact stock, staff will confirm: " + ph,
+      oldPrice: (p) => " (was " + p + ")",
+    },
+  };
+  const phones = () => D.catalog.filter((c) => c.type === "phone");
+  const priceLine = (p) => `${p.name} — ${fmtINR(p.price)}${p.oldPrice ? AT[lang].oldPrice(fmtINR(p.oldPrice)) : ""} • ${p.camera} • ${p.batteryMah ? p.batteryMah + "mAh" : ""}`;
+  function answer(qRaw) {
+    const A = AT[lang];
+    const q = (qRaw || "").toLowerCase();
+    const num = (q.match(/(\d[\d,]{3,})/) || [])[1];
+    const budget = num ? parseInt(num.replace(/,/g, ""), 10) : null;
+
+    if (q.includes(" vs ") || q.includes(" versus ")) {
+      const found = phones().filter((p) =>
+        q.includes(p.brand.toLowerCase()) || q.split(/\s+/).some((tok) => tok.length > 3 && p.name.toLowerCase().includes(tok)));
+      const named = [...new Set(found)];
+      if (named.length >= 2) {
+        const [a, b] = named;
+        return `${A.compareHead}\n• ${priceLine(a)}\n• ${priceLine(b)}\n` +
+          `${A.cameraWin(a.cameraScore >= b.cameraScore ? a.name : b.name)} • ${A.batteryWin(a.batteryMah >= b.batteryMah ? a.name : b.name)} • ${A.cheaper(a.price <= b.price ? a.name : b.name)}.\n${A.compareTail}`;
+      }
+    }
+    if (q.includes("exchange") || q.includes("ఎక్స్ఛేంజ్") || q.includes("పాత ఫోన్")) {
+      const xo = D.offers.find((o) => (o.badgeEn || "").toLowerCase().includes("exchange"));
+      if (xo) {
+        const xp = byId(xo.catalogId);
+        return `${A.exHead}\n• ${xp.name} — ${fmtINR(xp.price)} — ${pick(xo, "validity")}\n${A.exTail}${SHOP.phoneDisplay}`;
+      }
+      return A.exTail + SHOP.phoneDisplay;
+    }
+    if (q.includes("tv") || q.includes("టివి") || q.includes("టీవీ")) {
+      const size = (q.match(/(\d{2})\s*(inch|అంగుళ|")/) || [])[1];
+      let tvs = D.catalog.filter((c) => c.type === "tv");
+      if (size) tvs = tvs.filter((x) => x.sizeInch === parseInt(size, 10));
+      if (budget) tvs = tvs.filter((x) => x.price <= budget);
+      if (tvs.length) return A.tvHead + "\n" + tvs.map((x) =>
+        `• ${x.name} — ${fmtINR(x.price)} — ${pick(x, "note")}`).join("\n") + "\n" + A.tvTail;
+      return A.tvNone + SHOP.phoneDisplay;
+    }
+    let list = phones(), why = A.whyGeneral;
+    if (q.includes("camera") || q.includes("కెమెరా")) { list = [...list].sort((a, b) => b.cameraScore - a.cameraScore); why = A.whyCamera; }
+    else if (q.includes("gaming") || q.includes("గేమింగ్") || q.includes("game")) { list = [...list].sort((a, b) => b.gamingScore - a.gamingScore); why = A.whyGaming; }
+    else if (q.includes("battery") || q.includes("బ్యాటరీ")) { list = [...list].sort((a, b) => b.batteryMah - a.batteryMah); why = A.whyBattery; }
+    else if (q.includes("phone") || q.includes("ఫోన్") || q.includes("mobile") || q.includes("మొబైల్") || budget) { list = [...list].sort((a, b) => a.price - b.price); }
+    else if (q.includes("earbud") || q.includes("charger") || q.includes("ఛార్జర్")) {
+      const acc = D.catalog.filter((c) => c.type === "accessory");
+      return A.accHead + "\n" + acc.map((a) => `• ${a.name} — ${fmtINR(a.price)}`).join("\n");
+    } else {
+      return A.fallback(SHOP.phoneDisplay);
+    }
+    if (budget) list = list.filter((p) => p.price <= budget);
+    if (!list.length) return A.noBudget(SHOP.phoneDisplay);
+    return A.recos(why) + "\n" + list.slice(0, 3).map((p) => `• ${priceLine(p)} — ${pick(p, "note")}`).join("\n") +
+      "\n" + A.recoTail;
+  }
+  function addMsg(text, who) {
+    const div = document.createElement("div");
+    div.className = "msg " + who; div.textContent = text;
+    $("chatLog").appendChild(div); $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  }
+  function resetChat() { $("chatLog").innerHTML = ""; addMsg(t("welcome"), "bot"); }
+  function ask(q) {
+    if (!q.trim()) return;
+    addMsg(q, "user");
+    // Typing indicator (300–600ms) so the rule-based answer feels alive.
+    const typing = document.createElement("div");
+    typing.className = "msg bot typing";
+    typing.innerHTML = "<span></span><span></span><span></span>";
+    typing.setAttribute("aria-hidden", "true");
+    $("chatLog").appendChild(typing); $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    const delay = reducedMotion ? 60 : 300 + Math.random() * 300;
+    setTimeout(() => { typing.remove(); addMsg(answer(q), "bot"); }, delay);
+  }
+  function submitAsk() { ask($("askInput").value); $("askInput").value = ""; }
+  $("askSendBtn").addEventListener("click", submitAsk);
+  $("askInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submitAsk(); }
+  });
+  const CHIP_ICONS = [
+    `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.6 13.4 12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4l2-7 2 14 2-7h2"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>`,
+  ];
+  function renderChips() {
+    $("quickQ").innerHTML = D.quickQuestions.map((x, i) =>
+      `<button class="chip" type="button">${CHIP_ICONS[i % CHIP_ICONS.length]}<span>${x[lang]}</span></button>`).join("");
+    $("quickQ").querySelectorAll(".chip").forEach((ch, i) =>
+      ch.addEventListener("click", () => ask(D.quickQuestions[i][lang])));
+  }
+
+  /* Voice input (Web Speech API) — shared by Ask-view mic and Home mic */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function startVoice(btn) {
+    if (!SR) { switchTab("ask"); return; }
+    const rec = new SR(); rec.lang = lang === "te" ? "te-IN" : "en-IN"; rec.interimResults = false;
+    const wrap = btn.closest(".mic-wrap"); // home card: animate the waveform bars
+    btn.classList.add("listening"); if (wrap) wrap.classList.add("live");
+    const stopUi = () => { btn.classList.remove("listening"); if (wrap) wrap.classList.remove("live"); };
+    rec.onresult = (ev) => { const txt = ev.results[0][0].transcript; $("askInput").value = txt; ask(txt); };
+    rec.onend = rec.onerror = stopUi;
+    try { rec.start(); } catch (e) { stopUi(); }
+  }
+  if (!SR) { $("micBtn").disabled = true; }
+  else $("micBtn").addEventListener("click", () => startVoice($("micBtn")));
+  $("homeMicBtn").addEventListener("click", () => { switchTab("ask"); startVoice($("homeMicBtn")); });
+
+  /* ================= News (attempt RSS, else link-out; never fabricate) ================= */
+  async function tryNews() {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch("https://telugu.abplive.com/rss", { signal: ctl.signal }); clearTimeout(tm);
+      if (!r.ok) throw new Error(r.status);
+      const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
+      const items = [...xml.querySelectorAll("item")].slice(0, 5);
+      if (!items.length) throw new Error("empty");
+      $("newsList").innerHTML = `<div class="stack">` + items.map((it) => {
+        const title = it.querySelector("title")?.textContent || "";
+        const link = it.querySelector("link")?.textContent || "#";
+        const src = it.querySelector("source")?.textContent || "ABP Desam";
+        return `<a class="news-item" target="_blank" rel="noopener" href="${link}"><b>${title}</b><span>${src}</span></a>`;
+      }).join("") + `</div>`;
+    } catch (e) { /* keep link-out — production route is a backend feed cache (see README) */ }
+  }
+
+  /* ================= Language apply / toggle ================= */
+  function renderDate() {
+    // Header date is ALWAYS Telugu script (te-IN), as in the design mock.
+    try {
+      $("todayLine").textContent =
+        new Intl.DateTimeFormat("te-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    } catch (e) { $("todayLine").textContent = new Date().toDateString(); }
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    $("townName").textContent = lang === "te" ? SHOP.townTe : SHOP.town;
+    $("trustAddr").textContent = lang === "te" ? SHOP.addressTe : SHOP.addressEn;
+    $("installBtn").textContent = t("install");
+    $("askInput").placeholder = t("askPlaceholder");
+    $("phoneInput").placeholder = t("phonePlaceholder");
+    $("otpInput").placeholder = t("otpPlaceholder");
+    $("langTe").classList.toggle("active", lang === "te");
+    $("langEn").classList.toggle("active", lang === "en");
+    $("waShopBtn").href = waLink(t("waShopMsg"));
+    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat();
+    loadPanchangam(); // fetch in the newly selected language if not cached
+  }
+  function setLang(l) {
+    if (l === lang) return;
+    lang = l; localStorage.setItem("ht_lang", l); applyLang();
+  }
+  $("langTe").addEventListener("click", () => setLang("te"));
+  $("langEn").addEventListener("click", () => setLang("en"));
+
+  /* ================= PWA install ================= */
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; $("installBtn").classList.remove("hidden"); });
+  $("installBtn").addEventListener("click", async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBtn").classList.add("hidden"); }
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  /* ================= Go ================= */
+  applyLang();
+  loadWeather();
+  loadPanchangam();
+  tryNews();
+})();

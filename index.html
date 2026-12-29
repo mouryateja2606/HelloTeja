@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello Teja! — Teja Mobiles, Chodavaram</title>
+<meta name="description" content="Hello Teja! — Teja Mobiles and Electronics, Chodavaram. Offers, Ask Teja, Chodavaram news, weather and panchangam.">
+<meta name="theme-color" content="#FFF8EE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== Header (on cream, no card; sticky + shrinks on scroll) ===== -->
+  <header class="app-header" id="appHeader">
+    <div class="idol-badge"><img src="assets/icon-192.png" alt="Sri Swayambhu Karya Siddhi Vinayaka, Chodavaram"></div>
+    <div class="header-mid">
+      <h1 class="brand-name">Hello Teja<span class="bang">!</span></h1>
+      <p class="namaste-line"><span data-i18n="namasteLine"></span>
+        <svg class="pin-ic" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <span class="town-name" id="townName"></span></p>
+      <p class="header-date" id="todayLine"></p>
+    </div>
+    <div class="header-right">
+      <div class="lang-toggle" role="group" aria-label="Language / భాష">
+        <button id="langEn" class="lang-btn" type="button">EN</button>
+        <button id="langTe" class="lang-btn" type="button">తెలుగు</button>
+      </div>
+      <div class="header-icons">
+        <button id="bellBtn" class="bell-btn" type="button" aria-label="Offers and alerts">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+          <span class="bell-dot"></span>
+        </button>
+        <button id="loginBtn" class="icon-btn small" type="button" aria-label="Login">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HOME ===== -->
+    <section class="view" id="view-home">
+      <p class="user-line hidden" id="userLine"></p>
+      <button id="installBtn" class="btn btn-soft hidden" type="button"></button>
+
+      <!-- Combined Today card: weather | panchangam -->
+      <div class="card today-card">
+        <div class="today-cols">
+          <div class="weather-col" id="weatherBox"><div class="skel" aria-hidden="true"><span class="skel-line w40"></span><span class="skel-circle"></span><span class="skel-line w70"></span><span class="skel-line w55"></span></div></div>
+          <div class="today-divider" aria-hidden="true"></div>
+          <div class="panch-col" id="panchangBox"><div class="skel" aria-hidden="true"><span class="skel-line w55"></span><span class="skel-line w70"></span><span class="skel-line w60"></span><span class="skel-line w45"></span></div></div>
+        </div>
+        <p class="src-note" data-i18n="srcNote"></p>
+      </div>
+
+      <!-- Quick services (rendered actions wired in app.js) -->
+      <div class="card quick-card">
+        <div class="quick-row">
+          <button class="quick-item" type="button" id="qsRecharge">
+            <span class="quick-circle tint-amber">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            </span><span class="quick-lbl" data-i18n="qsRecharge"></span>
+          </button>
+          <button class="quick-item" type="button" id="qsPhones">
+            <span class="quick-circle tint-teal">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 6l7 3v12H5V9l7-3z"/><path d="M12 6v15" opacity=".45"/><path d="M9 21v-5h6v5"/></svg>
+            </span><span class="quick-lbl" data-i18n="qsPhones"></span>
+          </button>
+          <button class="quick-item" type="button" id="qsRepair">
+            <span class="quick-circle tint-orange">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+            </span><span class="quick-lbl" data-i18n="qsRepair"></span>
+          </button>
+          <button class="quick-item" type="button" id="qsExchange">
+            <span class="quick-circle tint-mint">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+            </span><span class="quick-lbl" data-i18n="qsExchange"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured offer carousel (rendered by app.js) -->
+      <div id="featuredOffer"></div>
+
+      <!-- Ask Teja card -->
+      <div class="card ask-card">
+        <h2 class="ask-h"><span data-i18n="askWord1"></span> <span class="teal-text" data-i18n="askWord2"></span></h2>
+        <p class="ask-te-line" data-i18n="askTeLine"></p>
+        <p class="ask-sub" data-i18n="askSubHome"></p>
+        <div class="mic-wrap">
+          <div class="wave wave-l" aria-hidden="true">
+            <span style="height:14px"></span><span style="height:26px"></span><span style="height:40px"></span><span style="height:20px"></span><span style="height:34px"></span><span style="height:48px"></span><span style="height:24px"></span><span style="height:38px"></span><span style="height:16px"></span><span style="height:28px"></span><span style="height:10px"></span>
+          </div>
+          <div class="mic-ring">
+            <button id="homeMicBtn" class="mic-big" type="button" aria-label="Ask Teja by voice">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+            </button>
+          </div>
+          <div class="wave wave-r" aria-hidden="true">
+            <span style="height:10px"></span><span style="height:28px"></span><span style="height:16px"></span><span style="height:38px"></span><span style="height:24px"></span><span style="height:48px"></span><span style="height:34px"></span><span style="height:20px"></span><span style="height:40px"></span><span style="height:26px"></span><span style="height:14px"></span>
+          </div>
+        </div>
+        <div class="tap-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span data-i18n="tapSpeak"></span>
+        </div>
+      </div>
+
+      <!-- Trust strip: only verified facts — shop name, address, call/WhatsApp -->
+      <div class="trust-strip">
+        <svg class="trust-pin" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <div class="trust-txt">
+          <span class="trust-name" data-i18n="shopName"></span>
+          <span class="trust-addr" id="trustAddr"></span>
+        </div>
+        <a class="trust-btn" href="tel:+919885777106" data-i18n-aria="callShop" aria-label="Call the shop">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+        </a>
+        <a class="trust-btn wa" id="waShopBtn" target="_blank" rel="noopener" aria-label="WhatsApp the shop">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+        </a>
+      </div>
+
+      <p class="foot-note" data-i18n="demoNote"></p>
+    </section>
+
+    <!-- ===== OFFERS ===== -->
+    <section class="view hidden" id="view-offers">
+      <h1 class="view-title" data-i18n="offersTitle"></h1>
+      <div id="offersList" class="stack"></div>
+      <p class="muted small" data-i18n="confirmPrices"></p>
+    </section>
+
+    <!-- ===== ASK ===== -->
+    <section class="view hidden" id="view-ask">
+      <h1 class="view-title" data-i18n="askTitle"></h1>
+      <p class="view-sub" data-i18n="askSub"></p>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div class="quick-q" id="quickQ"></div>
+      <div id="askForm" class="ask-form">
+        <button type="button" id="micBtn" class="icon-btn mic" aria-label="Voice">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+        </button>
+        <input id="askInput" type="text" autocomplete="off">
+        <button type="button" id="askSendBtn" class="btn btn-primary" data-i18n="askBtn"></button>
+      </div>
+    </section>
+
+    <!-- ===== NEWS ===== -->
+    <section class="view hidden" id="view-news">
+      <h1 class="view-title" data-i18n="newsTitle"></h1>
+      <p class="view-sub" data-i18n="newsSub"></p>
+      <div id="newsList"></div>
+      <div class="stack news-links">
+        <a class="btn btn-outline wide" target="_blank" rel="noopener" data-i18n="newsLocal"
+           href="https://news.google.com/search?q=%E0%B0%9A%E0%B1%8B%E0%B0%A1%E0%B0%B5%E0%B0%B0%E0%B0%82&amp;hl=te&amp;gl=IN&amp;ceid=IN:te"></a>
+        <a class="btn btn-outline wide" target="_blank" rel="noopener" data-i18n="newsDistrict"
+           href="https://news.google.com/search?q=%E0%B0%85%E0%B0%A8%E0%B0%95%E0%B0%BE%E0%B0%AA%E0%B0%B2%E0%B1%8D%E0%B0%B2%E0%B0%BF&amp;hl=te&amp;gl=IN&amp;ceid=IN:te"></a>
+        <a class="btn btn-outline wide" target="_blank" rel="noopener" href="https://www.sakshi.com/">Sakshi</a>
+        <a class="btn btn-outline wide" target="_blank" rel="noopener" href="https://telugu.abplive.com/">ABP Desam</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Bottom nav ===== -->
+  <nav class="bottom-nav" aria-label="Main">
+    <button class="nav-btn active" type="button" data-tab="home">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span class="lbl" data-i18n="navHome"></span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="offers">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.6"/></svg>
+      <span class="lbl" data-i18n="navOffers"></span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="ask">
+      <span class="nav-mic-circle">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+      </span>
+      <span class="lbl" data-i18n="navAsk"></span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="news">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+      <span class="lbl" data-i18n="navNews"></span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== Login modal (DEMO OTP) ===== -->
+<div id="loginModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="modal-close" id="loginClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h2 class="modal-title" data-i18n="loginTitle"></h2>
+    <p class="demo-line"><span class="demo-badge">DEMO</span> <span data-i18n="loginDemoNote"></span></p>
+    <div id="phoneStep">
+      <label><span data-i18n="phoneLabel"></span>
+        <input id="phoneInput" type="tel" inputmode="numeric" maxlength="10">
+      </label>
+      <button id="sendOtpBtn" class="btn btn-primary wide" type="button" data-i18n="sendOtp"></button>
+    </div>
+    <div id="otpStep" class="hidden">
+      <p id="demoOtpLine" class="demo-otp"></p>
+      <label><span data-i18n="otpLabel"></span>
+        <input id="otpInput" type="tel" inputmode="numeric" maxlength="4">
+      </label>
+      <button id="verifyOtpBtn" class="btn btn-primary wide" type="button" data-i18n="verifyOtp"></button>
+    </div>
+    <p id="loginMsg" class="login-msg" role="alert"></p>
+    <button id="logoutBtn" class="btn btn-outline wide hidden" type="button" data-i18n="logout"></button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

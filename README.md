@@ -1,0 +1,237 @@
+# Hello Teja! — PWA v4 (local demo build)
+
+Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
+**Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.
+
+## v4 — polish pass (29 Dec 2026)
+Mourya's feedback on v3: "Could be even better." v4 keeps the mock layout
+and every v3 behaviour, and elevates the feel — without adding clutter.
+Demo/placeholder honesty is unchanged: OTP is still a labelled simulation,
+prices in `data.js` are still SAMPLES, Ask Teja is still rule-based
+(not AI), news is still link-out. **The layout has still not been visually
+verified on this machine** (no headless screenshot tool) — first visual
+check is Mourya opening the preview.
+
+- **Motion & micro-interactions:** Home cards fade/slide in on load,
+  staggered (~50 ms steps, ease-out); tab switches get a soft fade;
+  buttons/chips/nav/mic scale to 0.97 on press; the Ask mic has a gentle
+  expanding pulse ring, and the waveform bars animate while voice
+  listening is active. Everything is disabled under
+  `prefers-reduced-motion` (CSS media query + a JS check that also stops
+  the carousel auto-advance).
+- **Skeleton shimmer:** while weather/panchangam load, both halves of the
+  Today card show shimmer placeholders instead of "loading…" text.
+- **Sticky slim header:** on scroll (>24 px) the header sticks, gains a
+  soft shadow + blur, the idol badge shrinks to 40 px, the title shrinks,
+  and the namaste/date lines hide. The language toggle stays.
+- **Quick Services row** (Home, between the Today card and the offers
+  carousel): one slim white pill card with 4 soft-tinted round shortcuts —
+  **Recharge** (→ Offers tab), **New Phones** (→ Ask tab, asks "Best phone
+  under 20000?" in the current language), **Repair** (→ WhatsApp to the
+  shop with a prefilled repair message), **Exchange** (→ Ask tab, asks the
+  exchange question; Ask Teja now has a dedicated exchange answer built
+  from the exchange offer in `data.js`). Labels are in the i18n dictionary
+  (Telugu + English) like everything else.
+- **Offers carousel:** the featured banner now rotates through ALL offers
+  in `data.js` (4 today): slide 1 keeps the mock's CSS-phone visual and
+  "View Offers" button; other slides are simpler gradient variants with
+  their own headline (product name), price/save line and Reserve button
+  (same login-gated WhatsApp Reserve as the Offers tab). Dot indicators,
+  auto-advance every 5 s, pauses on touch/hover, and it doesn't advance
+  while another tab is showing.
+- **Trust strip** (Home bottom, replaces the old contact card): one slim
+  line with ONLY verified facts — shop name, address ("Opp. Shivalayam
+  Arch, Chodavaram", now editable in `data.js` as `addressEn`/`addressTe`),
+  and round Call / WhatsApp buttons. No invented claims (no founding year,
+  no ratings, no "best price"); opening hours are omitted because they are
+  not in the spec/data.
+- **Ask tab polish:** suggestion chips carry small SVG icons; chat bubbles
+  gained soft shadows and small tails; a 3-dot typing indicator shows for
+  300–600 ms before each rule-based answer appears.
+- **Refinements:** tabular figures for temperatures/prices/panchangam
+  times; spacing audited onto an 8 pt scale (8/16/24); `:focus-visible`
+  outlines for keyboard users; touch targets ≥ 44 px (carousel dots are
+  the one visual exception — 8 px dots with a 22 px active pill, standard
+  carousel affordance).
+- Service worker cache bumped to `hello-teja-v4`. Preview rebuilt
+  (`../preview/hello-teja-preview.html`, 169,815 bytes) with the same
+  widget constraints as v3. All v3 verifications re-run and passing:
+  `node --check` on all JS + the preview's inlined scripts, ID parity
+  (41 IDs, incl. runtime-created carousel IDs), I18N parity (68 keys) and
+  AT parity (20 keys) across te/en, data integrity, HTTP 200 for every
+  file, and the exact live API URLs re-fetched (Open-Meteo 200; fatcalendar
+  en + te resolve to 17.832/82.935 and pass the location check).
+
+## v3 — mock-matched design (29 Dec 2026)
+Mourya pointed at the generated clean-UI mock and said "make exactly like
+this". v3 reproduces that mock's Home screen layout; all v2 functionality is
+unchanged (live weather, live verified panchangam, offers + WhatsApp Reserve,
+rule-based Ask Teja, DEMO OTP login, PWA manifest/SW — cache bumped to
+`hello-teja-v3`). Demo/placeholder honesty is unchanged: OTP is still a
+labelled simulation, prices in `data.js` are still SAMPLES, Ask Teja is still
+rule-based (not AI), news is still link-out.
+
+- **Background:** soft cream `#FFF8EE` with subtle blurred peach (top-left)
+  and mint/teal (bottom-right) radial blobs at the edges.
+- **Header (no card, on the cream):** our Chodavaram swayambhu idol
+  (assets/icon-192.png) in a large ~76px white circular badge — NOT the
+  mock's generic Ganesha statue; "Hello Teja!" in bold dark teal `#0B4F5C`
+  with an orange "!"; "Namaste, Chodavaram" with a teal pin; the current
+  date under it **always in Telugu script** (te-IN: weekday, day, month),
+  as in the mock. Right: language pill `[ EN | తెలుగు ]` (active segment
+  filled teal) and a bell with an orange dot (opens Offers); login is a
+  small round icon button next to the bell.
+- **Language default changed:** EN is now the default on first load (the
+  mock's home is English-labelled with Telugu accents). The toggle still
+  switches the ENTIRE UI to Telugu; the choice still persists in
+  `localStorage` (`ht_lang`). This supersedes the v2 note below.
+- **Combined Today card** (white, 24px radius): two columns with a light
+  vertical divider. Left = weather: pin + Chodavaram, sun-with-cloud SVG,
+  huge temperature with small "C", condition word, muted detail line,
+  max/min line, and soft chips for humidity (droplet) and wind — all live
+  from Open-Meteo. Right = panchangam: teal lotus + "PANCHANGAM" in
+  letter-spaced caps, date line, Tithi (moon icon), Nakshatra (star icon),
+  Sunrise/Sunset side by side, and Rahu Kalam as a full-width light-orange
+  pill — all from the live, location-verified fatcalendar fetch, in the
+  selected language, times in 12-hour format. (The compact card no longer
+  lists Yoga/Karana/Yamagandam/Varjyam — the mock doesn't show them.)
+- **Featured Offer banner:** peach/orange → pale-mint gradient card, white
+  "FEATURED OFFER" pill badge with sparkle, big Telugu headline in dark
+  teal with one orange word (from the new `headlineA/B/C` Te/En fields on
+  the featured offer in `data.js`), subline from the product note + price,
+  teal "View Offers →" pill (goes to the Offers tab), "Valid till …" with
+  an orange dot. Right side is a pure HTML/CSS tilted smartphone (teal
+  save header with the offer's real saving, Jio/Airtel/Vi/BSNL rows, orange
+  button), confetti dots, a computed "% OFF" circle badge and a gift badge.
+- **Ask Teja card** (white, centred): "Ask" dark + "Teja" teal, the Telugu
+  line "ఏమి తెలుసుకోవాలి?", muted subline, a big ~84px orange→teal gradient
+  mic button inside a dashed ring, orange (left) and teal (right) CSS
+  waveform bars, and a "Tap to speak • మాట్లాడండి" pill. Tapping the mic
+  goes to the Ask tab and starts voice input where available. In Telugu
+  mode these texts switch to Telugu equivalents.
+- **Bottom nav:** white bar with rounded top corners and soft shadow;
+  Home is orange when active with a small orange dot under the label;
+  Ask sits in a light-teal circle (filled teal when active).
+- **Typography:** headings use "Baloo Tammudu 2" (rounded, friendly) with
+  Noto Sans Telugu / system fallbacks via Google Fonts; if the font fails
+  to load the layout is unaffected.
+- The Ask view's input row is now a `<div>` + button/Enter handlers (no
+  `<form>`), which also keeps the in-chat preview build simple.
+- **Preview rebuilt:** `../preview/hello-teja-preview.html` regenerated
+  from the v3 files by `../preview/build-preview.js` (inlines CSS/JS,
+  icons as base64, in-memory store instead of browser storage, no form /
+  service worker / manifest; preview default language = EN).
+
+## v2 redesign — what changed
+Mourya's feedback on v1: "looks clumsy", didn't like the UI. Main causes: a bulky
+hero header, every string printed in Telugu AND English side-by-side, and one
+long cluttered scroll. v2 fixes all three:
+
+- **Tabs, not one long scroll.** Sticky bottom navigation with 4 tabs —
+  Home / Offers / Ask / News — each a separate view. Home is short on purpose:
+  greeting, one compact "Today in Chodavaram" card (weather + panchangam,
+  a few lines), ONE featured offer, an Ask Teja teaser, and shop contact.
+- **Slim header.** Small Vinayaka icon (assets/icon-64.png) + "Hello Teja!" +
+  language toggle + a round login icon button. The big hero image is gone
+  from the UI (the file is still in assets/, just unused).
+- **Language toggle — ONE language at a time.** A తె / EN segmented toggle in
+  the header. Every UI string lives in an `I18N` dictionary in `app.js` with
+  a Telugu and an English version; switching re-renders the whole UI —
+  section titles, buttons, weather/panchangam labels, offers (notes, badges,
+  validity), quick-question chips, and Ask Teja answers (generated in the
+  selected language only). Product names and prices from `data.js` are
+  unchanged. Default is Telugu; the choice persists in `localStorage`
+  (`ht_lang`). The panchangam is re-fetched per language (fatcalendar
+  `lang=te` / `lang=en`) and cached per language. Voice input follows the
+  selected language (`te-IN` / `en-IN`).
+- **Calmer visual system.** Soft warm background `#FFF9F2`, white cards with
+  20px radius and a very subtle shadow, generous whitespace, max-width 480px
+  centered, one accent (orange) with teal used sparingly, Noto Sans Telugu
+  from Google Fonts (system-font fallback), large touch targets, inline SVG
+  icons — no emoji as UI icons.
+
+**What did NOT change:** all v1 functionality and honesty status below still
+applies — live weather, live verified panchangam, offers + WhatsApp Reserve,
+rule-based Ask Teja, DEMO OTP login, PWA manifest/service worker (cache
+version bumped to `hello-teja-v2`). Demo/placeholder items are unchanged:
+OTP is still a simulation, prices are still samples, Ask Teja is still
+rule-based (not AI), news is still link-out.
+
+## Run it locally
+```bash
+cd ~/workspace/hello-teja/app
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+A static server is required (service worker + manifest do not work from `file://`).
+
+## What is REAL / working
+- **Weather — live.** Open-Meteo API for Chodavaram (lat 17.832, lon 82.935, Asia/Kolkata):
+  current temp, max/min, rain probability, wind, humidity, sunrise/sunset.
+  Verified 2026-12-29: valid JSON, 27.0 °C, max 30.2 / min 20.6, sunrise 06:27, sunset 17:32.
+  Note: Open-Meteo's free tier is non-commercial — switch plan/source before a commercial launch.
+- **Panchangam — live.** fatcalendar.com free API with explicit `lat`/`lon`/`tz` params
+  (the params are `lat`, `lon`, `tz` — NOT `latitude`/`longitude`/`timezone`; wrong names
+  silently fall back to an IP-inferred US location). The app checks the returned
+  `location` matches Chodavaram before trusting the data.
+  Verified 2026-12-29 for Chodavaram: location resolved to 17.832/82.935 IN,
+  tithi షష్ఠి (Shashthi), nakshatra పుబ్బ (Purva Phalguni), Rahu Kalam 14:44–16:06,
+  Yamagandam 09:16–10:38, Varjyam 06:22–07:55, sunrise 06:31 / sunset 17:28
+  (fatcalendar's sunrise differs from Open-Meteo's by ~4 min — different models).
+  If the fetch fails or the location check fails, the UI shows "coming soon" plus
+  only the Open-Meteo sunrise/sunset — it never shows wrong-location panchangam.
+  Per SPEC: verify timings against a printed Telugu calendar before launch.
+- **Offers + catalog** — rendered from `data.js`. Reserve button opens WhatsApp to
+  the shop (+91 98857 77106) with a prefilled message.
+- **PWA** — manifest ("Hello Teja!", theme #e8590c, 192/512 icons generated from the
+  Karya Siddhi Vinayaka idol artwork), service worker caching the app shell,
+  `beforeinstallprompt` install button. iPhone: Safari → Add to Home Screen.
+- **Voice input** — Web Speech API (`te-IN`) where the browser supports it
+  (Chrome/Android). Button disables itself where unsupported.
+
+## What is DEMO / placeholder
+- **Login / OTP — DEMO simulation only.** MSG91 account, DLT registration and
+  WhatsApp Business setup are NOT done yet. The UI generates a random 4-digit code
+  and displays it on screen labelled "DEMO OTP" — no SMS/WhatsApp message is sent.
+  Login state is stored in `localStorage` only. Browsing is free; login is asked
+  only for Reserve actions.
+- **Ask Teja — rule-based demo, NOT a real AI.** It answers from the `data.js`
+  catalog only (budget, camera, gaming, battery, TV size, "X vs Y" comparisons)
+  in Telugu + English. It never invents prices. The real AI backend (grounded in
+  the shop's live catalog/VoxBill) is not connected yet.
+- **Prices in `data.js` are SAMPLE prices.** Staff must replace every price,
+  old price, stock note and offer validity with real shop values before launch.
+- **News — link-out only.** Direct RSS fetches from the browser are CORS-blocked
+  by the publishers, so the section links to Google News searches for
+  చోడవరం / అనకాపల్లి (Telugu edition) and to Sakshi / ABP Desam. The app also
+  *attempts* a direct ABP RSS fetch and renders real headlines only if it
+  succeeds — it never fabricates headlines. Production route (per SPEC):
+  a small backend that fetches Google News RSS + publisher RSS every 30 min,
+  dedupes, and caches headlines for the app.
+
+## Staff editing
+Edit only `data.js`: `catalog` (products + prices) and `offers`. Save → reload.
+No build step.
+
+## Still to do before launch
+1. MSG91 account in the shop's name + DLT (entity/header/OTP template) +
+   WhatsApp Business on +91 98857 77106 + first recharge — then replace the
+   demo OTP in `app.js` with real MSG91 calls via a small backend (keys must
+   never live in this static app).
+2. News backend feed cache (see above).
+3. Real AI backend for Ask Teja, grounded in the live shop catalog.
+4. Replace sample prices in `data.js` with real shop prices/stock.
+5. Domain + HTTPS hosting (PWA requires HTTPS in production; localhost is fine for testing).
+6. Verify panchangam against a printed Telugu calendar; decide weather source
+   for commercial use.
+7. Push notifications (Android web push) + WhatsApp alerts for price-drop /
+   back-in-stock / repair-ready — not in v1.
+
+## Files
+- `index.html` — mock-style header (idol badge, EN|తెలుగు pill, bell) + 4 tab views (Home / Offers / Ask / News) + rounded bottom nav + login modal
+- `styles.css` — v3 visual system (cream #FFF8EE + edge blobs, white 24px-radius cards, 480px column, teal #0B4F5C/#0E7C86, Baloo Tammudu 2 headings)
+- `app.js` — all logic + the `I18N` Telugu/English dictionary and language toggle (EN default)
+- `data.js` — shop info, catalog, offers (staff-editable; notes/badges/headlines in both languages)
+- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v4`)
+- `assets/` — `icon-192.png`, `icon-512.png`, `icon-64.png` (from the idol artwork),
+  `vinayaka-icon-source.webp` (original artwork), `hero.webp` (splash artwork, unused in v2 UI)

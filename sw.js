@@ -1,0 +1,30 @@
+/* Hello Teja! service worker — caches the app shell; live data stays network-first. */
+const VERSION = "hello-teja-v4";
+const SHELL = [
+  "./", "./index.html", "./styles.css", "./app.js", "./data.js",
+  "./manifest.webmanifest",
+  "./assets/icon-192.png", "./assets/icon-512.png", "./assets/icon-64.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) =>
+    Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  // Live data (weather, panchangam, news): always network, never serve stale from SW.
+  if (url.origin !== self.location.origin) return;
+  // App shell: cache-first, refresh in background.
+  e.respondWith(
+    caches.match(e.request).then((hit) => {
+      const net = fetch(e.request).then((res) => {
+        if (res.ok) caches.open(VERSION).then((c) => c.put(e.request, res.clone()));
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
+  );
+});
