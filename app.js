@@ -1,5 +1,16 @@
-/* Hello Teja! — app.js (v4, polish pass on the v3 mock-matched design)
- * v4 adds: staggered load-in motion, skeleton shimmer while weather /
+/* Hello Teja! — app.js (v6, real-browser-test fixes on the v4 polish)
+ * v6 fixes (from a live browser test of the deployed site): decorative
+ * blobs moved into a clipped layer + solid sticky header (no backdrop
+ * blur, no fixed-attachment body gradients — they caused scroll
+ * ghosting and black bands), weather condition on its own line,
+ * panchangam sunrise/sunset grid that shrinks instead of clipping in
+ * Telugu, more clearance above the bottom nav, inline-SVG product art
+ * on offer cards, calmer carousel headline, darker muted text, the
+ * header date follows the SELECTED language, Quick Services now open
+ * real bottom sheets (Recharge / Exchange / Repair) that send a
+ * prefilled WhatsApp message, and Ask Teja no longer duplicates a
+ * repeated question.
+ * v4 added: staggered load-in motion, skeleton shimmer while weather /
  * panchangam load, a sticky shrinking header, a Quick Services row
  * (Recharge / New Phones / Repair / Exchange), the featured banner as a
  * swipeable auto-advancing carousel, a slim trust strip (only verified
@@ -12,8 +23,8 @@
  * Language: ONE language at a time — English (default, as in the mock) or
  * Telugu — via the header toggle. Choice persists in localStorage
  * ("ht_lang"). Every UI string lives in the I18N dictionary below; dynamic
- * sections render in the selected language only. The header date line is
- * always Telugu script (te-IN), as in the mock.
+ * sections render in the selected language only — including the header
+ * date line (v6: it follows the selected language).
  *
  * Real: Open-Meteo weather, fatcalendar panchangam (fetched per language,
  *       location-verified), offers/catalog from data.js, WhatsApp links.
@@ -54,6 +65,36 @@
       qsExchangeQ: "పాత ఫోన్ ఎక్స్ఛేంజ్ చేయవచ్చా?",
       callShop: "దుకాణానికి కాల్ చేయండి",
       waRepairMsg: "నమస్కారం Teja Mobiles! నా ఫోన్‌కు రిపేర్ కావాలి. మోడల్: ",
+      sheetClose: "మూసివేయండి",
+      qsRechargeTitle: "మొబైల్ రీఛార్జ్",
+      qsOperator: "ఆపరేటర్",
+      qsMobileNum: "మొబైల్ నంబర్",
+      qsAmount: "మొత్తం",
+      qsOther: "ఇతర",
+      qsOtherAmt: "ఇతర మొత్తం (₹)",
+      qsAmountPh: "మొత్తం నమోదు చేయండి",
+      qsSendWa: "WhatsApp లో పంపండి",
+      qsErrOperator: "దయచేసి ఆపరేటర్ ఎంచుకోండి.",
+      qsErrAmount: "దయచేసి మొత్తం ఎంచుకోండి.",
+      rechargeMsg: (op, num, amt) => "నమస్కారం Teja Mobiles! దయచేసి రీఛార్జ్ చేయండి — ఆపరేటర్: " + op + ", నంబర్: " + num + ", మొత్తం: ₹" + amt + ".",
+      qsExchangeTitle: "పాత ఫోన్ ఎక్స్ఛేంజ్",
+      exModel: "పాత ఫోన్ మోడల్",
+      exModelPh: "ఉదా: Redmi Note 10",
+      exCondition: "ఫోన్ పరిస్థితి",
+      exCondWorking: "బాగా పనిచేస్తోంది",
+      exCondScreen: "స్క్రీన్ పగిలింది",
+      exCondDead: "ఆన్ అవ్వడం లేదు",
+      exErrModel: "దయచేసి పాత ఫోన్ మోడల్ రాయండి.",
+      exErrCond: "దయచేసి ఫోన్ పరిస్థితి ఎంచుకోండి.",
+      exchangeMsg: (model, cond) => "నమస్కారం Teja Mobiles! నా పాత ఫోన్ ఎక్స్ఛేంజ్ చేయాలనుకుంటున్నాను — మోడల్: " + model + ", పరిస్థితి: " + cond + ". దయచేసి ఎక్స్ఛేంజ్ విలువ చెప్పండి.",
+      qsRepairTitle: "ఫోన్ రిపేర్",
+      rpModel: "ఫోన్ మోడల్",
+      rpModelPh: "ఉదా: Redmi Note 14",
+      rpProblem: "సమస్య ఏమిటి?",
+      rpProblemPh: "ఉదా: స్క్రీన్ పగిలింది, బ్యాటరీ త్వరగా అయిపోతోంది",
+      repairMsg: (model, problem) => "నమస్కారం Teja Mobiles! నా ఫోన్‌కు రిపేర్ కావాలి." +
+        (model ? " మోడల్: " + model + "." : "") + (problem ? " సమస్య: " + problem + "." : "") +
+        " దయచేసి ఖర్చు, సమయం చెప్పండి.",
       demoNote: "డెమో — వివరాలకు README చూడండి.",
       install: "యాప్ ఇన్‌స్టాల్ చేయండి",
       offersTitle: "ఈ రోజు ఆఫర్లు",
@@ -120,6 +161,36 @@
       qsExchangeQ: "Can I exchange my old phone?",
       callShop: "Call the shop",
       waRepairMsg: "Hello Teja Mobiles! I need a repair. My phone model is: ",
+      sheetClose: "Close",
+      qsRechargeTitle: "Mobile Recharge",
+      qsOperator: "Operator",
+      qsMobileNum: "Mobile number",
+      qsAmount: "Amount",
+      qsOther: "Other",
+      qsOtherAmt: "Other amount (₹)",
+      qsAmountPh: "Enter amount",
+      qsSendWa: "Send on WhatsApp",
+      qsErrOperator: "Please choose your operator.",
+      qsErrAmount: "Please choose an amount.",
+      rechargeMsg: (op, num, amt) => "Hello Teja Mobiles! Please do a recharge — Operator: " + op + ", Number: " + num + ", Amount: ₹" + amt + ".",
+      qsExchangeTitle: "Exchange Old Phone",
+      exModel: "Old phone model",
+      exModelPh: "e.g. Redmi Note 10",
+      exCondition: "Phone condition",
+      exCondWorking: "Working well",
+      exCondScreen: "Screen damage",
+      exCondDead: "Not switching on",
+      exErrModel: "Please type your old phone model.",
+      exErrCond: "Please choose the phone condition.",
+      exchangeMsg: (model, cond) => "Hello Teja Mobiles! I want to exchange my old phone — Model: " + model + ", Condition: " + cond + ". Please tell me its exchange value.",
+      qsRepairTitle: "Phone Repair",
+      rpModel: "Phone model",
+      rpModelPh: "e.g. Redmi Note 14",
+      rpProblem: "What is the problem?",
+      rpProblemPh: "e.g. Screen broken, battery draining fast",
+      repairMsg: (model, problem) => "Hello Teja Mobiles! I need a repair." +
+        (model ? " Model: " + model + "." : "") + (problem ? " Problem: " + problem + "." : "") +
+        " Please tell me the cost and time.",
       demoNote: "Demo — see README for what is live vs demo.",
       install: "Install app",
       offersTitle: "Today's Offers",
@@ -188,12 +259,139 @@
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
   $("bellBtn").addEventListener("click", () => switchTab("offers"));
 
-  /* ================= Quick services (Home row) ================= */
-  $("qsRecharge").addEventListener("click", () => switchTab("offers"));
+  /* ================= Quick services (Home row) =================
+   * v6: Recharge / Exchange / Repair open bottom sheets (same styling
+   * as the login sheet) that collect a few details and send them as a
+   * prefilled WhatsApp message in the current language. No login is
+   * needed — WhatsApp is the channel. New Phones still goes to Ask. */
+  function openSheet(title, buildFn) {
+    $("sheetTitle").textContent = title;
+    const body = $("sheetBody");
+    body.innerHTML = "";
+    buildFn(body);
+    $("sheetModal").classList.remove("hidden");
+  }
+  function closeSheet() { $("sheetModal").classList.add("hidden"); }
+  $("sheetClose").addEventListener("click", closeSheet);
+  $("sheetModal").addEventListener("click", (e) => { if (e.target === $("sheetModal")) closeSheet(); });
+
+  function chipGroup(items, onPick) {
+    const wrap = document.createElement("div");
+    wrap.className = "chip-row";
+    let val = null;
+    items.forEach((it) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = it.label;
+      b.addEventListener("click", () => {
+        wrap.querySelectorAll(".chip").forEach((c) => c.classList.remove("sel"));
+        b.classList.add("sel"); val = it.value;
+        if (onPick) onPick(it.value);
+      });
+      wrap.appendChild(b);
+    });
+    wrap.getValue = () => val;
+    return wrap;
+  }
+  function sheetField(labelText, inner) {
+    const d = document.createElement("div");
+    const l = document.createElement("span");
+    l.className = "sheet-lbl"; l.textContent = labelText;
+    d.appendChild(l); d.appendChild(inner);
+    return d;
+  }
+  function sheetLabelInput(labelText, input) {
+    const l = document.createElement("label");
+    const s = document.createElement("span");
+    s.textContent = labelText;
+    l.appendChild(s); l.appendChild(input);
+    return l;
+  }
+  function sheetTextInput(ph, mode) {
+    const i = document.createElement("input");
+    i.type = mode === "number" ? "number" : (mode === "tel" ? "tel" : "text");
+    if (ph) i.placeholder = ph;
+    if (mode === "tel" || mode === "number") i.inputMode = "numeric";
+    return i;
+  }
+  function sheetActions(body, onSend) {
+    const msg = document.createElement("p");
+    msg.className = "login-msg"; msg.setAttribute("role", "alert");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn btn-wa wide"; btn.textContent = t("qsSendWa");
+    btn.addEventListener("click", () => {
+      msg.textContent = "";
+      onSend((m) => { msg.textContent = m; });
+    });
+    body.appendChild(msg); body.appendChild(btn);
+  }
+
+  function openRechargeSheet() {
+    openSheet(t("qsRechargeTitle"), (body) => {
+      const opGroup = chipGroup(["Jio", "Airtel", "Vi", "BSNL"].map((o) => ({ label: o, value: o })));
+      body.appendChild(sheetField(t("qsOperator"), opGroup));
+      const num = sheetTextInput(t("phonePlaceholder"), "tel");
+      num.maxLength = 10;
+      body.appendChild(sheetLabelInput(t("qsMobileNum"), num));
+      const custom = sheetTextInput(t("qsAmountPh"), "number");
+      custom.min = "1";
+      const customWrap = sheetLabelInput(t("qsOtherAmt"), custom);
+      customWrap.classList.add("hidden");
+      const amtGroup = chipGroup(
+        [99, 199, 299, 479].map((a) => ({ label: "₹" + a, value: String(a) }))
+          .concat([{ label: t("qsOther"), value: "other" }]),
+        (v) => customWrap.classList.toggle("hidden", v !== "other"));
+      body.appendChild(sheetField(t("qsAmount"), amtGroup));
+      body.appendChild(customWrap);
+      sheetActions(body, (fail) => {
+        const op = opGroup.getValue();
+        if (!op) return fail(t("qsErrOperator"));
+        const n = num.value.replace(/\D/g, "");
+        if (!/^[6-9]\d{9}$/.test(n)) return fail(t("invalidPhone"));
+        let amt = amtGroup.getValue();
+        if (amt === "other") amt = String(parseInt(custom.value, 10) || "");
+        if (!amt || !(parseInt(amt, 10) > 0)) return fail(t("qsErrAmount"));
+        closeSheet();
+        window.open(waLink(t("rechargeMsg")(op, n, amt)), "_blank");
+      });
+    });
+  }
+  function openExchangeSheet() {
+    openSheet(t("qsExchangeTitle"), (body) => {
+      const model = sheetTextInput(t("exModelPh"));
+      body.appendChild(sheetLabelInput(t("exModel"), model));
+      const condGroup = chipGroup([
+        { label: t("exCondWorking"), value: t("exCondWorking") },
+        { label: t("exCondScreen"), value: t("exCondScreen") },
+        { label: t("exCondDead"), value: t("exCondDead") },
+      ]);
+      body.appendChild(sheetField(t("exCondition"), condGroup));
+      sheetActions(body, (fail) => {
+        const m = model.value.trim();
+        if (!m) return fail(t("exErrModel"));
+        const c = condGroup.getValue();
+        if (!c) return fail(t("exErrCond"));
+        closeSheet();
+        window.open(waLink(t("exchangeMsg")(m, c)), "_blank");
+      });
+    });
+  }
+  function openRepairSheet() {
+    openSheet(t("qsRepairTitle"), (body) => {
+      const model = sheetTextInput(t("rpModelPh"));
+      body.appendChild(sheetLabelInput(t("rpModel"), model));
+      const prob = sheetTextInput(t("rpProblemPh"));
+      body.appendChild(sheetLabelInput(t("rpProblem"), prob));
+      sheetActions(body, () => {
+        closeSheet();
+        window.open(waLink(t("repairMsg")(model.value.trim(), prob.value.trim())), "_blank");
+      });
+    });
+  }
+
+  $("qsRecharge").addEventListener("click", openRechargeSheet);
   $("qsPhones").addEventListener("click", () => { switchTab("ask"); ask(t("qsPhonesQ")); });
-  $("qsRepair").addEventListener("click", () =>
-    window.open(waLink(t("waRepairMsg")), "_blank"));
-  $("qsExchange").addEventListener("click", () => { switchTab("ask"); ask(t("qsExchangeQ")); });
+  $("qsRepair").addEventListener("click", openRepairSheet);
+  $("qsExchange").addEventListener("click", openExchangeSheet);
 
   /* ================= Sticky slim header ================= */
   const headerEl = $("appHeader");
@@ -251,17 +449,52 @@
   /* ================= Offers ================= */
   const byId = (id) => D.catalog.find((c) => c.id === id);
   const pick = (obj, base) => lang === "te" ? obj[base + "Te"] : obj[base + "En"];
+  /* v6: clean inline-SVG product illustrations in the brand palette on
+   * soft tints — drawn simply, one consistent style (96×96 viewBox,
+   * rounded tile). NO external photos, NO fake product photography. */
+  function artFor(p) {
+    const open = `<svg viewBox="0 0 96 96" aria-hidden="true">`;
+    if (p.type === "tv") return open +
+      `<rect width="96" height="96" fill="#FFF1E4"/><circle cx="83" cy="13" r="18" fill="#F59F00" opacity=".14"/>` +
+      `<rect x="13" y="22" width="70" height="44" rx="7" fill="#0B4F5C"/><rect x="18" y="27" width="60" height="34" rx="4" fill="#0E7C86"/>` +
+      `<path d="M43 36l16 8-16 8z" fill="#FFB020"/>` +
+      `<path d="M48 66v6M36 77h24" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+    if (p.type === "accessory" && /airdopes|earbud/i.test(p.id + " " + p.name)) return open +
+      `<rect width="96" height="96" fill="#EAF6F1"/><circle cx="84" cy="82" r="18" fill="#F59F00" opacity=".14"/>` +
+      `<path d="M37 41c-6-2-10-8-9-14 5-1 11 2 13 7 1 4-1 7-4 7z" fill="#0B4F5C"/>` +
+      `<path d="M59 41c6-2 10-8 9-14-5-1-11 2-13 7-1 4 1 7 4 7z" fill="#0B4F5C"/>` +
+      `<path d="M38 39l-2 7M58 39l2 7" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+      `<rect x="26" y="46" width="44" height="34" rx="11" fill="#0E7C86"/><path d="M27 58h42" stroke="#0B4F5C" stroke-width="3"/>` +
+      `<circle cx="48" cy="69" r="3.5" fill="#FFB020"/></svg>`;
+    if (p.type === "accessory") return open + // charger
+      `<rect width="96" height="96" fill="#FFF6E0"/><circle cx="14" cy="13" r="17" fill="#0E7C86" opacity=".12"/>` +
+      `<path d="M43 31V21M53 31V21" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round"/>` +
+      `<rect x="35" y="31" width="26" height="25" rx="8" fill="#0B4F5C"/>` +
+      `<path d="M51 37l-8 11h5l-2 7 9-12h-5l2-6z" fill="#FFB020"/>` +
+      `<path d="M48 56c0 11 15 7 15 17" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+    return open + // phone (default)
+      `<rect width="96" height="96" fill="#E6F4F4"/><circle cx="81" cy="15" r="17" fill="#F59F00" opacity=".16"/>` +
+      `<rect x="32" y="12" width="32" height="72" rx="9" fill="#0B4F5C"/><rect x="36" y="20" width="24" height="48" rx="3" fill="#BFE8EC"/>` +
+      `<circle cx="41.5" cy="25.5" r="2" fill="#0E7C86"/>` +
+      `<path d="M36 60l7-13 4 7 3-4 10 12v6H36z" fill="#0E7C86" opacity=".5"/>` +
+      `<rect x="43" y="73" width="10" height="3.5" rx="1.75" fill="#FFB020"/></svg>`;
+  }
   function offerCard(o) {
     const p = byId(o.catalogId); if (!p) return "";
     const save = p.oldPrice ? p.oldPrice - p.price : 0;
     const emi = o.emiMonths
       ? `<div class="emi">EMI ${fmtINR(Math.round(p.price / o.emiMonths))}${t("perMonth")} × ${o.emiMonths} ${t("months")}</div>` : "";
     return `<article class="offer">
-      <div class="offer-top"><span class="offer-name">${p.name}</span>
-        <span class="badge">${pick(o, "badge")}</span></div>
-      <div class="price-row"><span class="price">${fmtINR(p.price)}</span>
-        ${p.oldPrice ? `<span class="old-price">${fmtINR(p.oldPrice)}</span><span class="save">${t("save")} ${fmtINR(save)}</span>` : ""}</div>
-      ${emi}
+      <div class="offer-main">
+        <div class="art-tile">${artFor(p)}</div>
+        <div class="offer-body">
+          <div class="offer-top"><span class="offer-name">${p.name}</span>
+            <span class="badge">${pick(o, "badge")}</span></div>
+          <div class="price-row"><span class="price">${fmtINR(p.price)}</span>
+            ${p.oldPrice ? `<span class="old-price">${fmtINR(p.oldPrice)}</span><span class="save">${t("save")} ${fmtINR(save)}</span>` : ""}</div>
+          ${emi}
+        </div>
+      </div>
       <p class="offer-note">${pick(p, "note")}</p>
       <p class="offer-meta">${pick(o, "validity")}</p>
       <button class="btn btn-wa" data-reserve="${p.id}">${t("reserve")}</button>
@@ -309,7 +542,7 @@
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0E7C86" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2A1.8 1.8 0 0 1 11 4.6C12 5.4 12 8 12 8zm0 0s4.5.2 4.5-2A1.8 1.8 0 0 0 13 4.6C12 5.4 12 8 12 8z"/></svg>
         </div>
       </div>`;
-    })() : "";
+    })() : `<div class="banner-art">${artFor(p)}</div>`;
     const actionBtn = withPhone
       ? `<button class="btn btn-teal" id="bannerGo" type="button">${t("viewOffers")}
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -416,8 +649,8 @@
       <div class="w-loc">${PIN_SVG}<span>${lang === "te" ? SHOP.townTe : SHOP.town}</span>
         <svg class="w-chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="w-row">${SUN_SVG}
-        <span class="w-temp">${Math.round(c.temperature_2m)}°<sup>C</sup></span>
-        <span class="w-cond">${cond}</span></div>
+        <span class="w-temp">${Math.round(c.temperature_2m)}°<sup>C</sup></span></div>
+      <p class="w-cond">${cond}</p>
       <p class="w-detail">${detail}</p>
       <p class="w-maxmin">${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°C</p>
       <div class="w-chips">
@@ -466,21 +699,23 @@
     const head = `<div class="p-head">${LOTUS_SVG}<span>${t("panchTitle")}</span></div>`;
     const pDate = new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN",
       { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: SHOP.timezone }).format(new Date());
+    // v6: label (small inline icon + text) stacked ABOVE the time, so
+    // long Telugu labels and "5:29 PM" fit their grid half — no clip.
+    const sunRow = (icon, k, v) =>
+      `<div class="p-sun-item"><span class="p-k sun-k"><span class="sun-ic">${icon}</span>${k}</span><span class="p-v2">${v}</span></div>`;
     if (cached === "fail") {
       const s = window.__htSun;
       box.innerHTML = head + `<p class="p-date">${pDate}</p>
         <p class="muted small">${t("panchSoon")}</p>` +
         (s ? `<div class="p-sun">
-          <div class="p-sun-item">${RISE_SVG}<span><span class="p-k">${t("wSunrise")}</span><span class="p-v2">${fmt12(s.sunrise)}</span></span></div>
-          <div class="p-sun-item">${SET_SVG}<span><span class="p-k">${t("wSunset")}</span><span class="p-v2">${fmt12(s.sunset)}</span></span></div>
+          ${sunRow(RISE_SVG, t("wSunrise"), fmt12(s.sunrise))}
+          ${sunRow(SET_SVG, t("wSunset"), fmt12(s.sunset))}
         </div>` : "");
       return;
     }
     const j = cached, p = j.panchang || {};
     const win = (id) => (j.windows || []).filter((w) => w.id === id)[0];
     const name = (o) => o ? o.value : "";
-    const sunRow = (icon, k, v) =>
-      `<div class="p-sun-item">${icon}<span><span class="p-k">${k}</span><span class="p-v2">${v}</span></span></div>`;
     box.innerHTML = head + `
       <p class="p-date">${pDate}</p>
       <div class="p-row">${MOON_SVG}<span><span class="p-k">${t("pTithi")}</span><span class="p-v">${name(p.tithi)}</span></span></div>
@@ -602,9 +837,20 @@
     div.className = "msg " + who; div.textContent = text;
     $("chatLog").appendChild(div); $("chatLog").scrollTop = $("chatLog").scrollHeight;
   }
-  function resetChat() { $("chatLog").innerHTML = ""; addMsg(t("welcome"), "bot"); }
+  // v6: only the welcome bubble is pre-seeded (never a full Q&A), and
+  // asking the SAME question as the immediately previous one does not
+  // append a duplicate pair — the input is focused instead.
+  let lastQ = "";
+  function resetChat() { lastQ = ""; $("chatLog").innerHTML = ""; addMsg(t("welcome"), "bot"); }
   function ask(q) {
-    if (!q.trim()) return;
+    const norm = (q || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!norm) return;
+    if (norm === lastQ) {
+      $("askInput").focus();
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+      return;
+    }
+    lastQ = norm;
     addMsg(q, "user");
     // Typing indicator (300–600ms) so the rule-based answer feels alive.
     const typing = document.createElement("div");
@@ -790,10 +1036,12 @@
 
   /* ================= Language apply / toggle ================= */
   function renderDate() {
-    // Header date is ALWAYS Telugu script (te-IN), as in the design mock.
+    // v6: the header date follows the SELECTED language (the v3 rule
+    // "always Telugu" is removed). EN: "Thu, 31 Dec 2026"; TE: Telugu.
     try {
-      $("todayLine").textContent =
-        new Intl.DateTimeFormat("te-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+      $("todayLine").textContent = lang === "te"
+        ? new Intl.DateTimeFormat("te-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date())
+        : new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date());
     } catch (e) { $("todayLine").textContent = new Date().toDateString(); }
   }
   function applyLang() {

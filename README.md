@@ -1,7 +1,82 @@
-# Hello Teja! — PWA v5 (local demo build)
+# Hello Teja! — PWA v6 (local demo build)
 
 Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
 **Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.
+
+## v6 — browser-test fixes (31 Dec 2026)
+v5 was tested in a REAL browser against the live site. Functionality
+passed (real weather, panchangam, news headlines, Ask answers, login
+sheet) but the visuals failed. v6 fixes each defect found; demo/placeholder
+honesty is unchanged (OTP is still a labelled simulation, prices in
+`data.js` are still SAMPLES, Ask Teja is still rule-based, not AI):
+
+1. **Overlap (header + weather card):** the decorative peach blob sat
+   behind the header text, and the weather condition ("Partly cloudy")
+   sat beside the big temperature and spilled across the divider onto
+   the panchangam date. Blobs now live only inside a clipped `.bg-decor`
+   layer pushed to the corners at low opacity, and the header and cards
+   are solid and stack above it. The weather condition is on its own
+   line under the temperature, with clear spacing.
+2. **Today card wrapping/clipping:** "Sunrise 6:32 AM" / "Sunset
+   5:29 PM" wrapped and the Telugu sunset time was cut off at the right
+   edge. Sunrise/sunset are now a `minmax(0,1fr)` grid with
+   `min-width:0` children; each item stacks its label (small inline
+   icon + text) above the time at a `clamp()`-ed size that shrinks
+   instead of clipping; on screens ≤380 px they stack full-width. The
+   Rahu Kalam pill wraps gracefully (`flex-wrap`). Nothing on the card
+   uses `overflow:hidden`. Designed Telugu-first (the longer language).
+3. **Scroll ghosting + black band/blob:** caused by the sticky header's
+   `backdrop-filter` blur over a semi-transparent background (paints as
+   a black band in real-browser rendering and ghosts the content
+   scrolling under it) and the `background-attachment:fixed` body
+   gradients (repaint ghosting on scroll). The header is now SOLID
+   `var(--bg)` with no backdrop filter at any state; body gradients are
+   gone (blobs are `position:absolute` inside the clipped decor layer,
+   not fixed); no `will-change`/transform sits on any ancestor of the
+   sticky header or fixed nav. Decorative shapes are soft pastel only —
+   nothing dark. The same backdrop-filter header was the black blob
+   seen over the Ask tab.
+4. **Telugu Reserve button under the bottom nav:** `main` bottom
+   padding is now `calc(118px + safe-area)` (nav ≈74 px + clearance)
+   and `html` has matching `scroll-padding-bottom`, so the last element
+   of every view clears the fixed nav in both languages.
+5. **Offer cards had no visuals:** every offer card (Offers list) now
+   carries a clean inline-SVG product illustration — phone, TV,
+   earbuds, charger — drawn simply in the brand palette on soft tints,
+   one consistent 96×96 style; carousel slides 2–4 use a small version.
+   No external photos, no fake product photography.
+6. **Carousel headline too large/cramped:** `.banner-head` is now
+   `clamp(1.32rem, 5.8vw, 1.52rem)` with 1.3 line-height and a 2-line
+   clamp.
+7. **Contrast:** `--muted` darkened `#8A7F76` → `#6B5D4F` (≥4.5:1 on
+   cream); "Namaste," and the header date now use it; the weather
+   chevron was darkened too.
+8. **Header date language:** the v3 "always Telugu date" rule is
+   removed — the date follows the selected language (EN: "Thu, 31 Dec
+   2026"; TE: Telugu long form).
+9. **Quick Services do what they say:** Recharge opens a bottom sheet
+   (operator chips Jio/Airtel/Vi/BSNL, mobile number, amount chips
+   ₹99/₹199/₹299/₹479/Other) → WhatsApp to the shop with a prefilled
+   recharge request in the current language. Exchange opens a sheet
+   (old-phone model + condition chips: Working / Screen damage / Not
+   switching on) → prefilled WhatsApp exchange enquiry. Repair opens
+   the same sheet pattern (model + problem) → prefilled WhatsApp
+   message. New Phones still opens Ask with a prefilled question.
+   Sheets reuse the login sheet's styling, are fully i18n (te+en), and
+   work WITHOUT login — WhatsApp is the channel.
+10. **Ask duplicate Q&A:** the chat is pre-seeded with only the welcome
+    bubble (never a full Q&A), and asking the same question as the
+    immediately previous one no longer appends a duplicate pair — the
+    input is focused and the log scrolls to the existing answer.
+11. **Polish:** consistent 24 px card padding (`.card`, `.offer`,
+    `.ask-card`), tabular numbers kept, focus-visible rings kept,
+    reduced-motion still disables the new animations.
+
+Service worker cache bumped to `hello-teja-v6`. The layout fixes are
+verified in code (grid/min-width/clamp rules above) and by the usual
+checks (syntax, i18n + ID parity, local 200s, live API fetches) — but,
+as before, there is no headless screenshot tool on this machine, so
+the first visual confirmation is a human opening the app.
 
 ## v5 — Google News headlines in the News tab (31 Dec 2026)
 Mourya asked: "Just show Chodavaram news from Google — I hope we do not
@@ -31,8 +106,10 @@ check is Mourya opening the preview.
 - **Skeleton shimmer:** while weather/panchangam load, both halves of the
   Today card show shimmer placeholders instead of "loading…" text.
 - **Sticky slim header:** on scroll (>24 px) the header sticks, gains a
-  soft shadow + blur, the idol badge shrinks to 40 px, the title shrinks,
+  soft shadow, the idol badge shrinks to 40 px, the title shrinks,
   and the namaste/date lines hide. The language toggle stays.
+  (v6: the header background is solid — the original v4 blur was
+  removed; see defect 3 in the v6 section.)
 - **Quick Services row** (Home, between the Today card and the offers
   carousel): one slim white pill card with 4 soft-tinted round shortcuts —
   **Recharge** (→ Offers tab), **New Phones** (→ Ask tab, asks "Best phone

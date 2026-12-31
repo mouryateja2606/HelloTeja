@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Decorative pastel blobs: clipped inside this layer, behind all content -->
+<div class="bg-decor" aria-hidden="true"><span class="blob blob-peach"></span><span class="blob blob-mint"></span></div>
 <div class="phone">
 
   <!-- ===== Header (on cream, no card; sticky + shrinks on scroll) ===== -->
@@ -224,6 +226,17 @@
     </div>
     <p id="loginMsg" class="login-msg" role="alert"></p>
     <button id="logoutBtn" class="btn btn-outline wide hidden" type="button" data-i18n="logout"></button>
+  </div>
+</div>
+
+<!-- ===== Quick-service sheet (Recharge / Exchange / Repair) ===== -->
+<div id="sheetModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="modal-close" id="sheetClose" type="button" data-i18n-aria="sheetClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h2 class="modal-title" id="sheetTitle"></h2>
+    <div id="sheetBody"></div>
   </div>
 </div>
 
