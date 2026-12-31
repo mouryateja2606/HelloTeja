@@ -1,7 +1,16 @@
-# Hello Teja! — PWA v4 (local demo build)
+# Hello Teja! — PWA v5 (local demo build)
 
 Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
 **Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.
+
+## v5 — Google News headlines in the News tab (31 Dec 2026)
+Mourya asked: "Just show Chodavaram news from Google — I hope we do not
+have any legal issues with it." The News tab now shows real Chodavaram /
+Anakapalli headlines **from Google News**, in the legally-safe way —
+see the News bullet under "What is DEMO / placeholder" for the full
+source + legal note. Everything else is unchanged from v4 (OTP demo,
+sample prices, rule-based Ask). Service worker cache bumped to
+`hello-teja-v5`.
 
 ## v4 — polish pass (29 Dec 2026)
 Mourya's feedback on v3: "Could be even better." v4 keeps the mock layout
@@ -201,13 +210,36 @@ A static server is required (service worker + manifest do not work from `file://
   the shop's live catalog/VoxBill) is not connected yet.
 - **Prices in `data.js` are SAMPLE prices.** Staff must replace every price,
   old price, stock note and offer validity with real shop values before launch.
-- **News — link-out only.** Direct RSS fetches from the browser are CORS-blocked
-  by the publishers, so the section links to Google News searches for
-  చోడవరం / అనకాపల్లి (Telugu edition) and to Sakshi / ABP Desam. The app also
-  *attempts* a direct ABP RSS fetch and renders real headlines only if it
-  succeeds — it never fabricates headlines. Production route (per SPEC):
-  a small backend that fetches Google News RSS + publisher RSS every 30 min,
-  dedupes, and caches headlines for the app.
+- **News — Google News headlines, headline + source + link ONLY (legal-safe).**
+  Source: the Google News RSS search feed, Telugu edition
+  (`news.google.com/rss/search` for చోడవరం OR Chodavaram OR అనకాపల్లి,
+  `when:7d`, `hl=te&gl=IN&ceid=IN:te`). A browser cannot fetch Google News
+  RSS directly (CORS, and Google blocks automated fetches), so the app
+  reads the feed through public RSS relays, in order: **rss2json**
+  (free, no key — verified working 31 Dec 2026, returned 10 real items)
+  then **allorigins** raw + client-side XML parsing (returned HTTP 522
+  from this machine on 31 Dec 2026, kept as a second chance — it may work
+  from other networks). Headlines load when the News tab opens, are
+  deduped by title, sorted newest-first (max 20), cached 30 minutes
+  (in-memory + browser storage), with an "Updated HH:MM" line and a
+  refresh button. If both relays fail, the tab shows a short notice and
+  keeps the link-out cards (Google News searches for చోడవరం / అనకాపల్లి,
+  Sakshi, ABP Desam) — headlines are never fabricated.
+  **What is displayed, and why it is low-risk:** only the headline text,
+  the publisher/source name and a relative time ("3 hr ago"). NO article
+  body, NO summary/description text, NO publisher photos or thumbnails
+  (RSS enclosures/media are deliberately not rendered). Every headline
+  links OUT to the story (via its Google News link), and the tab carries
+  a plain-text credit line — "Headlines via Google News — tap a headline
+  to read the full story on the publisher's site." No Google logos are
+  used and nothing implies an official Google product or endorsement.
+  Linking to stories with short headlines + source attribution is the
+  standard, low-risk aggregator pattern. **Honest terms note:** Google
+  offers its RSS feeds for personal, non-commercial use, so this is not
+  a fully-licensed commercial news feed. At this shop's scale (headline
+  linking only, no copied content) the risk is low; if the app grows,
+  switch to a fully-licensed alternative — a paid GNews / NewsAPI plan,
+  or direct publisher RSS feeds / a small backend feed cache.
 
 ## Staff editing
 Edit only `data.js`: `catalog` (products + prices) and `offers`. Save → reload.
@@ -218,7 +250,9 @@ No build step.
    WhatsApp Business on +91 98857 77106 + first recharge — then replace the
    demo OTP in `app.js` with real MSG91 calls via a small backend (keys must
    never live in this static app).
-2. News backend feed cache (see above).
+2. News licensing upgrade (optional, only if the app grows): a paid
+   GNews / NewsAPI plan or a small backend feed cache — see the News
+   bullet above. Headlines already work via Google News RSS + relays.
 3. Real AI backend for Ask Teja, grounded in the live shop catalog.
 4. Replace sample prices in `data.js` with real shop prices/stock.
 5. Domain + HTTPS hosting (PWA requires HTTPS in production; localhost is fine for testing).
@@ -232,6 +266,6 @@ No build step.
 - `styles.css` — v3 visual system (cream #FFF8EE + edge blobs, white 24px-radius cards, 480px column, teal #0B4F5C/#0E7C86, Baloo Tammudu 2 headings)
 - `app.js` — all logic + the `I18N` Telugu/English dictionary and language toggle (EN default)
 - `data.js` — shop info, catalog, offers (staff-editable; notes/badges/headlines in both languages)
-- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v4`)
+- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v5`)
 - `assets/` — `icon-192.png`, `icon-512.png`, `icon-64.png` (from the idol artwork),
   `vinayaka-icon-source.webp` (original artwork), `hero.webp` (splash artwork, unused in v2 UI)

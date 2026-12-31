@@ -318,10 +318,13 @@ main{flex:1;padding:16px 16px 112px}
 .icon-btn.mic.listening{color:#fff;background:var(--danger);border-color:var(--danger)}
 
 /* ---------- News ---------- */
+.news-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.news-updated{color:var(--muted);font-size:.8rem;margin:2px 0 10px;min-height:1.05em}
 .news-item{display:block;background:var(--card);border-radius:16px;box-shadow:var(--shadow);
   padding:16px;color:var(--ink);text-decoration:none}
 .news-item b{display:block;line-height:1.45}
 .news-item span{color:var(--muted);font-size:.85rem}
+.news-credit{color:var(--muted);font-size:.8rem;line-height:1.55;margin:14px 2px 16px}
 .news-links{margin-top:4px}
 
 /* ---------- Bottom nav (rounded white bar) ---------- */

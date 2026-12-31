@@ -18,8 +18,12 @@
  * Real: Open-Meteo weather, fatcalendar panchangam (fetched per language,
  *       location-verified), offers/catalog from data.js, WhatsApp links.
  * Demo: OTP login is simulated (MSG91 not yet connected) — labelled DEMO.
- * Placeholder: Ask Teja is rule-based over data.js (no AI backend yet);
- *       News attempts a direct RSS fetch, otherwise links out.
+ * Placeholder: Ask Teja is rule-based over data.js (no AI backend yet).
+ * News: Google News RSS headlines (Telugu edition) fetched in-browser via
+ *       public relays (rss2json, then allorigins). LEGAL-SAFE display:
+ *       headline + publisher name + relative time ONLY — no article text,
+ *       no summaries, no images; every headline links out to the story.
+ *       The link-out cards below the list remain as the fallback.
  */
 (function () {
   "use strict";
@@ -62,6 +66,15 @@
       newsSub: "వార్త చదవడానికి నొక్కండి — అసలు వార్తా సైట్‌లోనే తెరుచుకుంటుంది.",
       newsLocal: "చోడవరం వార్తలు — Google News",
       newsDistrict: "అనకాపల్లి జిల్లా వార్తలు — Google News",
+      newsCredit: "శీర్షికలు Google News ద్వారా — పూర్తి వార్త చదవడానికి శీర్షికను నొక్కండి, ప్రచురణకర్త సైట్‌లో తెరుచుకుంటుంది.",
+      newsLoading: "శీర్షికలు లోడ్ అవుతున్నాయి…",
+      newsFail: "ప్రస్తుతం శీర్షికలు లోడ్ కాలేదు — క్రింది లింకుల నుండి వార్తలు చదవండి.",
+      newsUpdated: (x) => "అప్‌డేట్: " + x,
+      newsRefresh: "వార్తలు రిఫ్రెష్ చేయండి",
+      relNow: "ఇప్పుడే",
+      relMin: (n) => n + " నిమి. క్రితం",
+      relHour: (n) => n + " గం. క్రితం",
+      relDay: (n) => n + (n === 1 ? " రోజు క్రితం" : " రోజుల క్రితం"),
       navHome: "హోమ్", navOffers: "ఆఫర్లు", navAsk: "అడగండి", navNews: "వార్తలు",
       loginTitle: "లాగిన్",
       loginDemoNote: "ఇది డెమో OTP మాత్రమే — MSG91 ఇంకా సెటప్ కాలేదు, అసలు SMS రాదు.",
@@ -119,6 +132,15 @@
       newsSub: "Tap to read — stories open on the original news site.",
       newsLocal: "Chodavaram news — Google News",
       newsDistrict: "Anakapalli district news — Google News",
+      newsCredit: "Headlines via Google News — tap a headline to read the full story on the publisher's site.",
+      newsLoading: "Loading headlines…",
+      newsFail: "Couldn't load headlines right now — read the news from the links below.",
+      newsUpdated: (x) => "Updated " + x,
+      newsRefresh: "Refresh headlines",
+      relNow: "Just now",
+      relMin: (n) => n + " min ago",
+      relHour: (n) => n + " hr ago",
+      relDay: (n) => n + (n === 1 ? " day ago" : " days ago"),
       navHome: "Home", navOffers: "Offers", navAsk: "Ask", navNews: "News",
       loginTitle: "Login",
       loginDemoNote: "Demo OTP only — MSG91 is not connected yet, no real SMS is sent.",
@@ -160,6 +182,7 @@
     // Soft fade/slide on every tab switch (re-trigger the CSS animation).
     const v = $("view-" + name);
     v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter");
+    if (name === "news") loadNews(false); // fresh headlines when the tab opens (30-min cache)
   }
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -627,23 +650,143 @@
   else $("micBtn").addEventListener("click", () => startVoice($("micBtn")));
   $("homeMicBtn").addEventListener("click", () => { switchTab("ask"); startVoice($("homeMicBtn")); });
 
-  /* ================= News (attempt RSS, else link-out; never fabricate) ================= */
-  async function tryNews() {
+  /* ================= News — Google News headlines (legal-safe) =================
+   * Source: Google News RSS search, Telugu edition (Chodavaram / Anakapalli,
+   * last 7 days). Browsers cannot fetch Google News RSS directly (CORS), so
+   * the feed is read through public relays, in order:
+   *   1) rss2json (RSS -> JSON)   2) allorigins (raw XML, parsed here)
+   * Display rule (the legal-safe part): ONLY the headline text, the
+   * publisher/source name and a relative time are shown. No article body,
+   * no description/summary, no images/thumbnails — and every item links
+   * OUT to the story. Headlines are never fabricated: if both relays fail,
+   * the link-out cards under the list stay and a short notice is shown.
+   * Cache: in-memory + guarded browser storage, 30 minutes. */
+  const NEWS_QUERY = "చోడవరం OR Chodavaram OR అనకాపల్లి when:7d";
+  const NEWS_RSS = "https://news.google.com/rss/search?q=" + encodeURIComponent(NEWS_QUERY) +
+    "&hl=te&gl=IN&ceid=IN:te";
+  const NEWS_TTL = 30 * 60 * 1000;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let newsMem = null;     // { at, items:[{title, source, link, ts}] }
+  let newsFailed = false; // last load failed with nothing cached to show
+  let newsBusy = false;
+
+  function newsCacheRead() {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
-      const r = await fetch("https://telugu.abplive.com/rss", { signal: ctl.signal }); clearTimeout(tm);
-      if (!r.ok) throw new Error(r.status);
-      const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
-      const items = [...xml.querySelectorAll("item")].slice(0, 5);
-      if (!items.length) throw new Error("empty");
-      $("newsList").innerHTML = `<div class="stack">` + items.map((it) => {
-        const title = it.querySelector("title")?.textContent || "";
-        const link = it.querySelector("link")?.textContent || "#";
-        const src = it.querySelector("source")?.textContent || "ABP Desam";
-        return `<a class="news-item" target="_blank" rel="noopener" href="${link}"><b>${title}</b><span>${src}</span></a>`;
-      }).join("") + `</div>`;
-    } catch (e) { /* keep link-out — production route is a backend feed cache (see README) */ }
+      const raw = localStorage.getItem("ht_news_v1");
+      if (!raw) return null;
+      const c = JSON.parse(raw);
+      if (!c || !Array.isArray(c.items) || !c.at) return null;
+      return c;
+    } catch (e) { return null; }
   }
+  function newsCacheWrite(items) {
+    try { localStorage.setItem("ht_news_v1", JSON.stringify({ at: Date.now(), items })); } catch (e) { /* storage full/blocked — in-memory cache still works */ }
+  }
+  // Google News titles arrive as "Headline - Publisher". Split the two so
+  // the publisher can be shown as the source, never as part of the headline.
+  function splitHeadline(rawTitle, knownSource) {
+    let title = String(rawTitle || "").trim();
+    let source = String(knownSource || "").trim();
+    const idx = title.lastIndexOf(" - ");
+    if (idx > 0) {
+      const suffix = title.slice(idx + 3).trim();
+      if (!source) source = suffix;
+      if (suffix && (suffix === source || (!knownSource && suffix.length <= 40))) title = title.slice(0, idx).trim();
+    }
+    return { title, source };
+  }
+  function newsDedupe(items) {
+    const seen = new Set(), out = [];
+    items
+      .filter((it) => it && it.title && it.link && /^https?:\/\//i.test(it.link))
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      .forEach((it) => {
+        const key = it.title.toLowerCase().replace(/\s+/g, " ");
+        if (seen.has(key)) return;
+        seen.add(key); out.push(it);
+      });
+    return out.slice(0, 20); // newest first, max 20
+  }
+  function relTime(ts) {
+    if (!ts) return "";
+    const s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 90) return t("relNow");
+    const m = Math.floor(s / 60); if (m < 60) return t("relMin")(m);
+    const h = Math.floor(m / 60); if (h < 24) return t("relHour")(h);
+    return t("relDay")(Math.floor(h / 24));
+  }
+  const updClock = (ts) => new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN",
+    { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: SHOP.timezone }).format(new Date(ts));
+  function renderNews(items, at) {
+    $("newsList").innerHTML = `<div class="stack">` + items.map((it) => {
+      const meta = [it.source, relTime(it.ts)].filter(Boolean).join(" • ");
+      return `<a class="news-item" target="_blank" rel="noopener" href="${esc(it.link)}"><b>${esc(it.title)}</b>` +
+        (meta ? `<span>${esc(meta)}</span>` : "") + `</a>`;
+    }).join("") + `</div>`;
+    $("newsUpdated").textContent = at ? t("newsUpdated")(updClock(at)) : "";
+  }
+  function renderNewsState() { // re-render on language switch, without fetching
+    if (newsMem) renderNews(newsMem.items, newsMem.at);
+    else if (newsFailed) {
+      $("newsList").innerHTML = `<p class="muted">${t("newsFail")}</p>`;
+      $("newsUpdated").textContent = "";
+    }
+  }
+  async function fetchWithTimeout(url, ms) {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), ms || 9000);
+    try { return await fetch(url, { signal: ctl.signal }); }
+    finally { clearTimeout(tm); }
+  }
+  async function newsViaRss2Json() {
+    const u = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(NEWS_RSS);
+    const r = await fetchWithTimeout(u); if (!r.ok) throw new Error("rss2json " + r.status);
+    const j = await r.json();
+    if (!j || j.status !== "ok" || !Array.isArray(j.items) || !j.items.length) throw new Error("rss2json empty");
+    return j.items.map((it) => {
+      const sp = splitHeadline(it.title, it.author);
+      let ts = Date.parse(String(it.pubDate || "").replace(" ", "T") + (/Z$|[+-]\d{2}:?\d{2}$/.test(it.pubDate || "") ? "" : "Z"));
+      return { title: sp.title, source: sp.source, link: it.link, ts: isNaN(ts) ? 0 : ts };
+    });
+  }
+  async function newsViaAllOrigins() {
+    const u = "https://api.allorigins.win/raw?url=" + encodeURIComponent(NEWS_RSS);
+    const r = await fetchWithTimeout(u); if (!r.ok) throw new Error("allorigins " + r.status);
+    const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
+    const items = [...xml.querySelectorAll("item")];
+    if (!items.length) throw new Error("allorigins empty");
+    return items.map((it) => {
+      const srcEl = it.querySelector("source");
+      const sp = splitHeadline(it.querySelector("title")?.textContent, srcEl ? srcEl.textContent : "");
+      const ts = Date.parse(it.querySelector("pubDate")?.textContent || "");
+      return { title: sp.title, source: sp.source, link: it.querySelector("link")?.textContent || "", ts: isNaN(ts) ? 0 : ts };
+    });
+  }
+  async function loadNews(force) {
+    const cached = newsMem || newsCacheRead();
+    if (cached && cached.items && cached.items.length) newsMem = cached;
+    if (!force && newsMem && Date.now() - newsMem.at < NEWS_TTL) { renderNews(newsMem.items, newsMem.at); return; }
+    if (newsBusy) return;
+    if (newsMem) renderNews(newsMem.items, newsMem.at); // stale-while-revalidate
+    else $("newsList").innerHTML = `<p class="muted">${t("newsLoading")}</p>`;
+    newsBusy = true;
+    try {
+      let items = null;
+      try { items = await newsViaRss2Json(); } catch (e) { /* fall through to relay 2 */ }
+      if (!items || !items.length) { try { items = await newsViaAllOrigins(); } catch (e) { /* both relays failed */ } }
+      items = items ? newsDedupe(items) : [];
+      if (!items.length) throw new Error("no headlines");
+      newsMem = { at: Date.now(), items };
+      newsFailed = false;
+      newsCacheWrite(items);
+      renderNews(items, newsMem.at);
+    } catch (e) {
+      if (!newsMem) { newsFailed = true; renderNewsState(); }
+      // with stale items on screen, keep them — never blank the tab
+    } finally { newsBusy = false; }
+  }
+  $("newsRefreshBtn").addEventListener("click", () => loadNews(true));
 
   /* ================= Language apply / toggle ================= */
   function renderDate() {
@@ -666,7 +809,7 @@
     $("langTe").classList.toggle("active", lang === "te");
     $("langEn").classList.toggle("active", lang === "en");
     $("waShopBtn").href = waLink(t("waShopMsg"));
-    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat();
+    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); renderNewsState();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
   function setLang(l) {
@@ -688,5 +831,5 @@
   applyLang();
   loadWeather();
   loadPanchangam();
-  tryNews();
+  // News loads when the News tab is first opened (see switchTab) — not at startup.
 })();
