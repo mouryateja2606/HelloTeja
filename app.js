@@ -1,4 +1,13 @@
-/* Hello Teja! — app.js (v6, real-browser-test fixes on the v4 polish)
+/* Hello Teja! — app.js (v7, phone-width fixes + de-clutter on v6)
+ * v7 fixes (from a phone-width browser hunt on the live site): ALL
+ * decorative shapes removed from tab views/headings (the pastel wash
+ * now sits only behind the header); carousel slides restructured —
+ * badge row on top (tag + OFF badge), heading never line-clamped,
+ * price on its own row, small 72px art slot instead of the CSS phone
+ * that clipped slide 1's heading; sunrise/sunset pair given a clear
+ * 16px gap; SW cache bumped to hello-teja-v7 with a full purge of
+ * older hello-teja caches; tiny "Hello Teja! v7" label in the Home
+ * footer so the owner can confirm the update landed.
  * v6 fixes (from a live browser test of the deployed site): decorative
  * blobs moved into a clipped layer + solid sticky header (no backdrop
  * blur, no fixed-attachment body gradients — they caused scroll
@@ -507,43 +516,28 @@
         requireLogin(() => window.open(waLink(t("waReserveMsg")(p.name, fmtINR(p.price))), "_blank"));
       }));
   }
-  /* Featured banner — mock style: gradient card + CSS phone (slide 1).
-   * v4: the banner is a swipeable carousel over ALL offers (when 2+),
-   * auto-advancing every 5s, pausing on touch, with dot indicators.
-   * Slides 2+ are simpler gradient cards with their own Reserve button. */
+  /* Featured banner — v4: a swipeable carousel over ALL offers
+   * (when 2+), auto-advancing every 5s, pausing on touch, with dot
+   * indicators. Slide 1's button goes to the Offers tab; other
+   * slides carry their own Reserve button.
+   * v7 restructure (phone-width hunt): ONE message per slide — badge
+   * row (offer tag + % OFF badge) → heading → one subline (the
+   * product note only) → price row → one button — plus a small 72px
+   * art tile in a fixed corner slot. The old slide-1 CSS phone is
+   * gone: it ate the heading's width and clipped it with an
+   * ellipsis, and its floating OFF badge crowded the subline. The
+   * heading is never line-clamped; the text block always wins. */
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let carIdx = 0, carTimer = null;
-  function featuredSlide(o, withPhone, gradClass) {
+  function featuredSlide(o, isFirst, gradClass) {
     const p = byId(o.catalogId); if (!p) return "";
     const save = p.oldPrice ? p.oldPrice - p.price : 0;
     const pct = p.oldPrice ? Math.round((save / p.oldPrice) * 100) : 0;
     const head = o["headlineA" + (lang === "te" ? "Te" : "En")]
       ? `${pick(o, "headlineA")}<span class="hl">${pick(o, "headlineB")}</span>${pick(o, "headlineC")}`
       : p.name;
-    const badgeTxt = withPhone ? t("featuredBadge") : pick(o, "badge");
-    const right = withPhone ? (() => {
-      const ops = [["Jio", "#0A2885", "J"], ["Airtel", "#E40000", "A"], ["Vi", "#7B2CBF", "V"], ["BSNL", "#0E7C86", "B"]];
-      const rows = ops.map((x) =>
-        `<div class="cp-row"><span class="cp-dot" style="background:${x[1]}">${x[2]}</span>${x[0]}<span class="cp-chev">›</span></div>`).join("");
-      const confetti = [["18%", "12%", "#F59F00"], ["46%", "6%", "#0E7C86"], ["8%", "58%", "#0E7C86"],
-        ["62%", "20%", "#F59F00"], ["30%", "82%", "#E8590C"], ["78%", "64%", "#F59F00"]]
-        .map((d) => `<span class="cf" style="top:${d[1]};left:${d[0]};background:${d[2]}"></span>`).join("");
-      return `<div class="banner-right" aria-hidden="true">
-        ${confetti}
-        <div class="css-phone">
-          <div class="cp-notch"></div>
-          <div class="cp-brand">Hello Teja!</div>
-          <div class="cp-save"><small>${t("save")}</small><b>${fmtINR(save)}</b></div>
-          <div class="cp-rows">${rows}</div>
-          <div class="cp-btn">${t("grabOffer")}</div>
-        </div>
-        ${pct ? `<div class="pct-badge">${pct}%<small>OFF</small></div>` : ""}
-        <div class="gift-badge">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0E7C86" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2A1.8 1.8 0 0 1 11 4.6C12 5.4 12 8 12 8zm0 0s4.5.2 4.5-2A1.8 1.8 0 0 0 13 4.6C12 5.4 12 8 12 8z"/></svg>
-        </div>
-      </div>`;
-    })() : `<div class="banner-art">${artFor(p)}</div>`;
-    const actionBtn = withPhone
+    const tagTxt = isFirst ? t("featuredBadge") : pick(o, "badge");
+    const actionBtn = isFirst
       ? `<button class="btn btn-teal" id="bannerGo" type="button">${t("viewOffers")}
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>`
@@ -551,15 +545,19 @@
     return `<div class="car-slide">
     <div class="banner ${gradClass}">
       <div class="banner-left">
-        <span class="banner-badge">${badgeTxt}
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="#F59F00" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
-        </span>
+        <div class="banner-badge-row">
+          <span class="banner-badge">${tagTxt}
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="#F59F00" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          </span>
+          ${pct ? `<span class="banner-off">${pct}% OFF</span>` : ""}
+        </div>
         <h2 class="banner-head">${head}</h2>
-        <p class="banner-sub">${pick(p, "note")} • ${fmtINR(p.price)}${save ? ` • ${t("save")} ${fmtINR(save)}` : ""}</p>
+        <p class="banner-sub">${pick(p, "note")}</p>
+        <div class="banner-price"><span class="bp-price">${fmtINR(p.price)}</span>
+          ${p.oldPrice ? `<span class="bp-old">${fmtINR(p.oldPrice)}</span><span class="bp-save">${t("save")} ${fmtINR(save)}</span>` : ""}</div>
         ${actionBtn}
-        <p class="banner-valid"><span class="odot"></span>${pick(o, "validity")}</p>
       </div>
-      ${right}
+      <div class="banner-art">${artFor(p)}</div>
     </div></div>`;
   }
   function carGo(i) {
@@ -646,8 +644,7 @@
     const w = WMO[c.weather_code] || { te: "", en: "", dTe: "", dEn: "" };
     const cond = w[lang], detail = lang === "te" ? w.dTe : w.dEn;
     $("weatherBox").innerHTML = `
-      <div class="w-loc">${PIN_SVG}<span>${lang === "te" ? SHOP.townTe : SHOP.town}</span>
-        <svg class="w-chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="w-loc">${PIN_SVG}<span>${lang === "te" ? SHOP.townTe : SHOP.town}</span></div>
       <div class="w-row">${SUN_SVG}
         <span class="w-temp">${Math.round(c.temperature_2m)}°<sup>C</sup></span></div>
       <p class="w-cond">${cond}</p>

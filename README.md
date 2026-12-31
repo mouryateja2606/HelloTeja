@@ -1,7 +1,68 @@
-# Hello Teja! — PWA v6 (local demo build)
+# Hello Teja! — PWA v7 (local demo build)
 
 Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
 **Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.
+
+## v7 — phone-width overlap fixes + de-clutter (31 Dec 2026)
+v6 was re-hunted in a real browser at PHONE width (540px, the width
+the desktop-width retest missed). The owner also said the app "looks
+bit clumpsy". v7 fixes each finding; demo/placeholder honesty is
+unchanged (OTP is still a labelled simulation, prices in `data.js`
+are still SAMPLES, Ask Teja is still rule-based, not AI):
+
+1. **SEVERE — headings struck through by a decoration:** on the
+   Offers and News tabs a thick dark curved swoosh (with an orange
+   shape behind it) crossed the section heading and subline. ALL
+   decorative swoosh/blob shapes are now removed from section
+   headings and tab views entirely — headings are clean typography
+   on a plain background. The only remaining decoration is the soft
+   pastel page wash, now confined to a clipped 210px layer behind
+   the header area; an app-wide audit confirms nothing dark/black
+   and nothing crossing text anywhere (remaining shapes are the mic
+   rings and the product illustrations, both clear of text).
+2. **HIGH — carousel slide-1 heading clipped:** "Bumper offer on
+   Redmi Note 14 5G!" was truncated with an ellipsis where the big
+   CSS phone illustration began. Slides are restructured: the text
+   block has full priority, the illustration is a small 72px art
+   tile in a fixed corner slot that never eats text width, and the
+   heading has NO line-clamp/ellipsis — it wraps to 2 full lines.
+   The CSS phone, confetti dots, floating % badge and gift badge
+   are deleted.
+3. **HIGH — OFF badge crowding the subline:** the "11% OFF" badge
+   sat at the end of the subline's first line. It now lives in a
+   badge row ABOVE the heading, alongside the offer tag
+   (FEATURED OFFER / Price Drop / …), never inline with text.
+4. **MEDIUM — Telugu sunrise/sunset labels touching:** సూర్యోదయం and
+   సూర్యాస్తమయం sat almost touching with the icon squeezed between.
+   The pair is now two columns with a clear 16px column gap at
+   every width (the old ≤380px full-width stacking is gone); each
+   column is icon + label on one line with the time below, and the
+   label font shrinks slightly via `clamp()` instead of touching.
+5. **Stale service-worker cache:** a phone could be served an old
+   shell (old amounts/headings). Cache bumped to `hello-teja-v7`;
+   the SW calls `skipWaiting()` on install and `clients.claim()`
+   on activate, and on activate deletes ALL older `hello-teja-*`
+   caches. A tiny "Hello Teja! v7" label now sits in the Home
+   footer (under the trust strip) so the owner can visually
+   confirm the update arrived on his phone.
+
+**De-clutter pass** (same approved premium look and layout order —
+idol badge, cream/peach/teal/orange, EN default + full Telugu):
+- One spacing rhythm: 20px section gaps, 20px card padding,
+  nothing else (view/stack gaps and `.card`/`.offer`/Today/Ask
+  padding all unified).
+- Today card: weather left / panchangam right kept; the
+  non-functional chevron on the weather location line removed;
+  humidity/wind chips kept but quiet; dividers are hairline
+  (`--line`) only.
+- Carousel: one message per slide — badge row, heading, ONE
+  subline (product note), price row, ONE button. (Validity text
+  moved off the slides; it still shows on the Offers-tab cards.)
+- Quick services: circles 56px → 48px, labels single-line.
+- Shadows: ONE soft shadow (`--shadow`) app-wide — the coloured
+  teal button shadow, heavy orange mic shadow, art-tile drop
+  shadow and assorted tinted shadows are gone.
+- No background blobs remain inside any card or view.
 
 ## v6 — browser-test fixes (31 Dec 2026)
 v5 was tested in a REAL browser against the live site. Functionality
@@ -343,6 +404,6 @@ No build step.
 - `styles.css` — v3 visual system (cream #FFF8EE + edge blobs, white 24px-radius cards, 480px column, teal #0B4F5C/#0E7C86, Baloo Tammudu 2 headings)
 - `app.js` — all logic + the `I18N` Telugu/English dictionary and language toggle (EN default)
 - `data.js` — shop info, catalog, offers (staff-editable; notes/badges/headlines in both languages)
-- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v5`)
+- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v7`)
 - `assets/` — `icon-192.png`, `icon-512.png`, `icon-64.png` (from the idol artwork),
   `vinayaka-icon-source.webp` (original artwork), `hero.webp` (splash artwork, unused in v2 UI)

@@ -11,13 +11,25 @@
    painted as a black band in real-browser screenshots), Today card
    grids use minmax(0,1fr) + min-width:0 so Telugu never clips,
    muted text darkened for contrast, bigger scroll clearance above
-   the bottom nav. */
+   the bottom nav.
+   v7 phone-width fixes + de-clutter: a phone-width (540px) browser
+   hunt found a dark swoosh decoration striking through the Offers /
+   News headings, the carousel slide-1 heading clipped by the CSS
+   phone, and the OFF badge crowding the subline. v7 removes ALL
+   decorative shapes from tab views and headings (the pastel wash now
+   lives ONLY behind the header, clipped), restructures carousel
+   slides (badge row on top, heading never clamped, OFF badge in the
+   badge row, small 72px art slot), gives the sunrise/sunset pair a
+   real 16px gap, and simplifies the whole sheet to one rhythm:
+   20px section gaps, 20px card padding, ONE soft shadow, hairline
+   dividers. */
 :root{
   --orange:#E8590C; --orange-dark:#C24E02; --orange-soft:#FFF1E4; --amber:#F59F00;
   --teal:#0E7C86; --teal-deep:#0B4F5C; --teal-dark:#095E6E; --teal-soft:#E6F4F4;
   --bg:#FFF8EE; --card:#FFFFFF; --ink:#26221F; --ink-soft:#17323B; --muted:#6B5D4F;
   --line:#F3E8DB; --wa:#22B358; --danger:#C92A2A;
-  --shadow:0 6px 24px rgba(160,90,20,.07), 0 1px 3px rgba(160,90,20,.05);
+  /* v7: ONE soft shadow style app-wide (coloured/heavy shadows removed). */
+  --shadow:0 4px 18px rgba(120,72,20,.07);
   --radius:24px;
   --font-head:"Baloo Tammudu 2","Noto Sans Telugu",system-ui,"Segoe UI",Roboto,sans-serif;
 }
@@ -30,16 +42,17 @@ body{
   background:var(--bg);
   position:relative;
 }
-/* v6: decorative blobs live ONLY in this clipped layer (pastel, low
-   opacity, pushed to the corners) — never behind text: the header and
-   cards are solid and stack above it. Not fixed, no transforms on any
-   ancestor of the sticky header. */
+/* v7: the pastel wash lives ONLY behind the header area (this layer is
+   210px tall, clipped, top of page) — tab views and section headings
+   have NO decorative shapes at all, so nothing can ever cross text
+   further down the page. Pastel only, never dark. Not fixed, no
+   transforms on any ancestor of the sticky header. */
 .bg-decor{position:absolute;top:0;left:50%;transform:translateX(-50%);
-  width:min(100%,560px);height:100dvh;overflow:hidden;z-index:0;pointer-events:none}
+  width:min(100%,560px);height:210px;overflow:hidden;z-index:0;pointer-events:none}
 .bg-decor .blob{position:absolute;border-radius:50%}
-.blob-peach{width:340px;height:340px;top:-150px;left:-130px;
+.blob-peach{width:340px;height:340px;top:-190px;left:-130px;
   background:radial-gradient(circle,rgba(255,183,120,.42),rgba(255,183,120,0) 68%)}
-.blob-mint{width:380px;height:380px;bottom:-170px;right:-150px;
+.blob-mint{width:380px;height:380px;top:-230px;right:-150px;
   background:radial-gradient(circle,rgba(150,225,205,.42),rgba(150,225,205,0) 68%)}
 .phone{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
   position:relative;z-index:1}
@@ -53,14 +66,14 @@ button{font-family:inherit}
   position:sticky;top:0;z-index:30;background:var(--bg);
   transition:padding .25s ease,box-shadow .25s ease}
 .app-header.scrolled{
-  box-shadow:0 6px 20px rgba(160,90,20,.10);padding-top:10px;padding-bottom:10px;align-items:center}
+  box-shadow:var(--shadow);padding-top:10px;padding-bottom:10px;align-items:center}
 .app-header.scrolled .idol-badge{width:40px;height:40px;padding:2px}
 .app-header.scrolled .brand-name{font-size:1.18rem}
 .app-header.scrolled .namaste-line,.app-header.scrolled .header-date{display:none}
 .app-header.scrolled .header-icons .bell-btn{width:36px;height:36px}
 .idol-badge,.brand-name{transition:width .25s ease,height .25s ease,font-size .25s ease}
 .idol-badge{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;
-  box-shadow:0 4px 14px rgba(160,90,20,.16);padding:4px}
+  box-shadow:var(--shadow);padding:4px}
 .idol-badge img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .header-mid{flex:1;min-width:0;padding-top:2px}
 .brand-name{font-family:var(--font-head);font-size:1.62rem;font-weight:800;line-height:1.1;
@@ -73,7 +86,7 @@ button{font-family:inherit}
 .header-date{margin:2px 0 0;color:var(--muted);font-size:.93rem}
 .header-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex:none}
 .lang-toggle{display:flex;background:#fff;border-radius:999px;padding:3px;
-  box-shadow:0 2px 10px rgba(160,90,20,.12)}
+  box-shadow:var(--shadow)}
 .lang-btn{border:none;background:transparent;padding:6px 14px;border-radius:999px;
   font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer;min-height:34px}
 .lang-btn.active{background:var(--teal);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
@@ -84,20 +97,22 @@ button{font-family:inherit}
   background:var(--orange);border:2px solid var(--bg)}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;
   border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.icon-btn.small{width:38px;height:38px;box-shadow:0 2px 8px rgba(160,90,20,.10)}
+.icon-btn.small{width:38px;height:38px;box-shadow:var(--shadow)}
 .icon-btn.logged-in{color:var(--teal-dark);border-color:var(--teal)}
 
 /* ---------- Layout (8pt spacing scale: 8 / 16 / 24) ---------- */
 /* v6: bottom padding = nav height (~74px) + safe-area + generous
    clearance, so the last button (e.g. Telugu Reserve) is never hidden
    under the fixed bottom nav in either language. */
-main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
-.view{display:flex;flex-direction:column;gap:16px}
+main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
+/* v7: ONE spacing rhythm — 20px section gaps, 20px card padding. */
+.view{display:flex;flex-direction:column;gap:20px}
 .view-title{font-family:var(--font-head);font-size:1.5rem;color:var(--ink-soft)}
-.view-sub{margin:-12px 0 0;color:var(--muted)}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;position:relative}
+.view-sub{margin:-14px 0 0;color:var(--muted)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;position:relative}
 .card-title{font-size:1.05rem;font-weight:700}
-.stack{display:flex;flex-direction:column;gap:16px}
+.stack{display:flex;flex-direction:column;gap:20px}
+.version-line{text-align:center;color:var(--muted);font-size:.72rem;letter-spacing:.05em;margin:0}
 
 /* ---------- v4 motion: load-in stagger + tab fade ---------- */
 @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -139,7 +154,7 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
   justify-content:center;gap:8px;min-height:48px}
 .btn-primary{background:var(--teal);color:#fff}
 .btn-primary:active{background:var(--teal-deep)}
-.btn-teal{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(14,124,134,.28)}
+.btn-teal{background:var(--teal);color:#fff}
 .btn-teal:active{background:var(--teal-deep)}
 .btn-soft{background:var(--orange-soft);color:var(--orange-dark)}
 .btn-outline{background:#fff;border:1.5px solid var(--teal);color:var(--teal-dark)}
@@ -147,13 +162,12 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .btn.wide{width:100%}
 
 /* ---------- Today card (weather | panchangam) ---------- */
-.today-card{padding:24px}
+.today-card{padding:20px}
 .today-cols{display:flex;align-items:stretch}
 .weather-col{flex:1.08;min-width:0}
 .panch-col{flex:1;min-width:0}
-.today-divider{width:1px;background:#F1E7D8;margin:2px 15px}
+.today-divider{width:1px;background:var(--line);margin:2px 15px}
 .w-loc{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--teal-deep);font-size:1rem}
-.w-chev{margin-left:auto;color:#A08B6D;flex:none}
 /* v6: icon + temperature share a row; the condition gets its OWN line
    below (it used to sit beside the temperature and spill over the
    divider onto the panchangam date). */
@@ -178,37 +192,39 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .p-v{display:block;font-weight:700;font-size:.97rem;line-height:1.3;color:var(--ink-soft);overflow-wrap:break-word}
 .p-v2{display:block;font-weight:700;font-size:clamp(.78rem,3.6vw,.92rem);line-height:1.3;
   color:var(--ink-soft);white-space:nowrap}
-/* v6: sunrise/sunset are a minmax(0,1fr) grid; each item stacks its
-   label (with a small inline icon) above the time, so Telugu labels
-   and "5:29 PM" shrink/wrap inside their half instead of clipping
-   at the card's right edge. No overflow:hidden anywhere on this card. */
-.p-sun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;margin-top:13px}
+/* v7: sunrise/sunset stay two columns at EVERY width with a clear
+   16px gap between them (in Telugu the long labels సూర్యోదయం /
+   సూర్యాస్తమయం used to sit almost touching with the icon squeezed
+   between). Each column: icon + label on one line, time below. The
+   label font shrinks slightly via clamp() rather than touching, and
+   nothing on this card uses overflow:hidden. */
+.p-sun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;margin-top:13px}
 .p-sun-item{min-width:0}
-.sun-k{display:flex;align-items:center;gap:5px}
+.sun-k{display:flex;align-items:center;gap:5px;min-width:0;
+  font-size:clamp(.68rem,3vw,.78rem);white-space:nowrap}
 .sun-ic{display:inline-flex;flex:none}
 .sun-ic svg{width:15px;height:15px;display:block}
+.p-sun-item .p-v2{margin-top:3px}
 .p-rahu{margin-top:15px;background:#FFF1DE;border-radius:10px;padding:9px 12px;
   display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:.86rem;font-weight:600;color:#5C4318}
 .p-rahu>span{min-width:0}
 .p-rahu-k{color:var(--orange-dark);font-weight:800}
-@media(max-width:380px){
-  /* Very narrow phones: stack sunrise above sunset, full column width. */
-  .p-sun{grid-template-columns:minmax(0,1fr)}
-}
 .p-verify{font-size:.68rem;color:var(--muted);margin:10px 0 0}
 
 /* ---------- v4 Quick services row ---------- */
-.quick-card{padding:16px 8px}
+.quick-card{padding:14px 8px}
 .quick-row{display:flex}
-.quick-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;
+.quick-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;
   border:none;background:none;cursor:pointer;padding:8px 2px;min-height:44px;border-radius:16px}
-.quick-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;
+.quick-circle{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;box-shadow:inset 0 0 0 1px rgba(160,90,20,.05)}
+.quick-circle svg{width:21px;height:21px}
 .quick-circle.tint-amber{background:#FFF1D6;color:#B97A06}
 .quick-circle.tint-teal{background:var(--teal-soft);color:var(--teal-dark)}
 .quick-circle.tint-orange{background:var(--orange-soft);color:var(--orange-dark)}
 .quick-circle.tint-mint{background:#EAF6F1;color:#087F5B}
-.quick-lbl{font-size:.82rem;font-weight:700;color:var(--ink-soft);line-height:1.25;text-align:center}
+.quick-lbl{font-size:.8rem;font-weight:700;color:var(--ink-soft);line-height:1.25;
+  text-align:center;white-space:nowrap}
 
 /* ---------- Featured offer banner / v4 carousel ---------- */
 .carousel{position:relative}
@@ -220,62 +236,40 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .car-dot{width:8px;height:8px;border-radius:999px;border:none;background:#E4D3B8;
   cursor:pointer;padding:0;min-width:8px}
 .car-dot.active{width:22px;background:var(--orange)}
+/* v7 slide structure — ONE message per slide, nothing decorative
+   inside: badge row (tag + OFF badge) → heading → one subline →
+   price row → one button, with a small 72px art tile in a fixed
+   corner slot. The old CSS phone, confetti dots, floating % badge
+   and gift badge are GONE: the phone ate the heading's width and
+   clipped it with an ellipsis, and the floating OFF badge crowded
+   the subline. The heading has NO line-clamp — it wraps to 2 full
+   lines and the text block always wins the width. */
 .banner{position:relative;overflow:hidden;border-radius:var(--radius);
   background:linear-gradient(105deg,#FFE3C2 0%,#FFF3E0 46%,#DFF5EC 100%);
-  box-shadow:var(--shadow);padding:24px;display:flex}
+  box-shadow:var(--shadow);padding:20px;display:flex;gap:14px;align-items:flex-start}
 .banner.alt-mint{background:linear-gradient(105deg,#DFF5EC 0%,#F2FBF6 55%,#FFE9D2 100%)}
 .banner.alt-sky{background:linear-gradient(105deg,#DDEFF5 0%,#F4FAFB 55%,#FFE9D2 100%)}
 .banner.alt-rose{background:linear-gradient(105deg,#FFE4D6 0%,#FFF6EC 55%,#DFF5EC 100%)}
-.car-slide .banner-left{flex:1}
-.banner-left{flex:1.12;min-width:0;z-index:2;display:flex;flex-direction:column;align-items:flex-start}
+.banner-left{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.banner-badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .banner-badge{background:#fff;color:var(--orange-dark);border-radius:999px;padding:5px 12px;
-  font-size:.7rem;font-weight:800;letter-spacing:.09em;display:inline-flex;gap:6px;align-items:center;
-  box-shadow:0 2px 8px rgba(160,90,20,.10)}
-/* v6: headline calmed down — comfortable size, max 2 lines. */
+  font-size:.7rem;font-weight:800;letter-spacing:.09em;display:inline-flex;gap:6px;align-items:center}
+.banner-off{background:var(--orange);color:#fff;border-radius:999px;padding:5px 11px;
+  font-size:.72rem;font-weight:800;letter-spacing:.05em;white-space:nowrap}
 .banner-head{font-family:var(--font-head);font-size:clamp(1.32rem,5.8vw,1.52rem);line-height:1.3;font-weight:800;
-  color:var(--teal-deep);margin-top:12px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  color:var(--teal-deep);margin-top:12px}
 .banner-head .hl{color:var(--orange)}
-.banner-sub{margin:10px 0 0;color:#5C5348;font-size:.97rem;line-height:1.5}
-.banner-left .btn-teal{margin-top:16px}
-.banner-valid{margin:15px 0 0;color:#6D6156;font-size:.88rem;display:flex;gap:8px;align-items:center}
-.odot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
-.banner-right{flex:.88;position:relative;min-height:248px}
-/* v6: carousel slides 2+ get a small product illustration instead of
-   the CSS phone (same SVG art as the Offers list tiles). */
-.banner-art{flex:none;width:88px;height:88px;align-self:center;margin-left:10px}
-.banner-art svg{width:100%;height:100%;display:block;border-radius:20px;
-  box-shadow:0 10px 22px rgba(90,50,0,.14)}
-.cf{position:absolute;width:7px;height:7px;border-radius:50%;opacity:.85;z-index:1}
-.css-phone{position:absolute;right:4px;top:8px;width:118px;background:#fff;z-index:2;
-  border:2.5px solid #2B2B2B;border-radius:20px;padding:15px 9px 10px;
-  transform:rotate(7deg);box-shadow:0 14px 28px rgba(90,50,0,.18)}
-.cp-notch{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:36px;height:5px;
-  border-radius:3px;background:#2B2B2B}
-.cp-brand{font-size:.58rem;font-weight:800;color:var(--teal-deep);text-align:center;letter-spacing:.02em}
-.cp-save{background:linear-gradient(120deg,#0E7C86,#12A5A0);color:#fff;border-radius:10px;
-  padding:7px 9px;margin-top:6px}
-.cp-save small{display:block;font-size:.54rem;opacity:.88;line-height:1.2}
-.cp-save b{font-size:.95rem;line-height:1.25}
-.cp-rows{margin-top:7px;display:flex;flex-direction:column;gap:5px}
-.cp-row{display:flex;align-items:center;gap:6px;font-size:.62rem;font-weight:700;color:#3D4750;
-  background:#FAFAF7;border-radius:7px;padding:4px 6px}
-.cp-dot{width:14px;height:14px;border-radius:50%;color:#fff;font-size:.5rem;font-weight:800;
-  display:flex;align-items:center;justify-content:center;flex:none}
-.cp-chev{margin-left:auto;color:#B9B0A4;font-size:.8rem}
-.cp-btn{margin-top:8px;background:var(--orange);color:#fff;text-align:center;border-radius:8px;
-  font-size:.62rem;font-weight:800;padding:7px 2px}
-.pct-badge{position:absolute;left:-4px;top:96px;width:52px;height:52px;background:#fff;z-index:3;
-  border-radius:50%;box-shadow:0 6px 16px rgba(160,90,20,.18);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;color:var(--orange-dark);font-weight:800;
-  font-size:.82rem;line-height:1.05}
-.pct-badge small{font-size:.5rem;letter-spacing:.06em}
-.gift-badge{position:absolute;right:0;bottom:22px;width:46px;height:46px;background:#fff;z-index:3;
-  border-radius:12px;box-shadow:0 6px 16px rgba(160,90,20,.18);display:flex;align-items:center;
-  justify-content:center;transform:rotate(-6deg)}
+.banner-sub{margin:8px 0 0;color:#5C5348;font-size:.97rem;line-height:1.5}
+.banner-price{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:10px}
+.bp-price{font-size:1.3rem;font-weight:800;color:var(--orange-dark);font-variant-numeric:tabular-nums}
+.bp-old{text-decoration:line-through;color:var(--muted);font-variant-numeric:tabular-nums}
+.bp-save{color:#087F5B;font-weight:700;font-size:.88rem}
+.banner-left .btn-teal{margin-top:14px}
+.banner-art{flex:none;width:72px;height:72px}
+.banner-art svg{width:100%;height:100%;display:block;border-radius:18px}
 
 /* ---------- Ask Teja home card ---------- */
-.ask-card{text-align:center;padding:24px}
+.ask-card{text-align:center;padding:20px}
 .ask-h{font-family:var(--font-head);font-size:1.75rem;font-weight:800;color:var(--ink-soft);line-height:1.15}
 .teal-text{color:var(--teal)}
 .ask-te-line{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--ink-soft);margin:5px 0 0;line-height:1.3}
@@ -297,7 +291,7 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .mic-big{width:84px;height:84px;border-radius:50%;border:3px solid #fff;position:relative;z-index:1;
   background:linear-gradient(140deg,#F59F00 0%,#E8590C 48%,#0E7C86 105%);color:#fff;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:0 10px 24px rgba(200,110,20,.35)}
+  box-shadow:var(--shadow)}
 .mic-big.listening{background:var(--danger)}
 .tap-pill{margin-top:18px;display:inline-flex;gap:7px;align-items:center;background:#FBF3E4;
   color:#6D6156;border-radius:999px;padding:8px 16px;font-size:.88rem;font-weight:600}
@@ -316,7 +310,7 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .trust-btn.wa{background:#E5F7EC;color:#128C4B}
 
 /* ---------- Offers ---------- */
-.offer{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;position:relative}
+.offer{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;position:relative}
 /* v6: every offer card gets a clean inline-SVG product illustration
    (brand palette on a soft tint — no external photos). */
 .offer-main{display:flex;gap:14px;align-items:flex-start}
@@ -381,7 +375,7 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
 .bottom-nav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
   display:flex;background:#fff;border-radius:24px 24px 0 0;
-  box-shadow:0 -4px 22px rgba(160,90,20,.10);
+  box-shadow:0 -4px 18px rgba(120,72,20,.07);
   padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20;
 }
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -430,11 +424,9 @@ main{flex:1;padding:16px 16px calc(118px + env(safe-area-inset-bottom))}
   .skel-line,.skel-circle{animation:none;background:#F6EBDA}
 }
 
-/* Very small screens: keep the banner phone tidy */
+/* Very small screens: shrink the slide's art slot, never the text */
 @media(max-width:360px){
-  .banner-right{min-height:230px}
-  .css-phone{width:104px}
-  .banner-art{width:70px;height:70px}
+  .banner-art{width:60px;height:60px}
   .brand-name{font-size:1.42rem}
   .idol-badge{width:64px;height:64px}
 }
