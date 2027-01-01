@@ -1,4 +1,24 @@
-/* Hello Teja! — app.js (v13, staff data routes + live Supabase catalog)
+/* Hello Teja! — app.js (v15.1, 3D colour category icons in the grid)
+ * v15.1: the Home category grid shows the owner's 3D colour icon
+ * images (CAT_IMGS — each already sits in its pastel disc) instead
+ * of the v15 SVG glyphs, and two grid labels follow the owner's
+ * screenshot (Shop / Directory instead of Today / Businesses; the
+ * slim chip bar keeps Today / Businesses). Presentation only —
+ * destinations and wiring unchanged.
+ * (was: v15, Grab-style restyle in the mascot's orange)
+ * v15: SKIN ONLY — no behaviour changes. The owner approved the
+ * Grab super-app layout from the mock (solid header, search card
+ * overlapping the header's bottom edge, round pastel icon grid for
+ * the 8 categories, soft-grey body, white cards), then changed the
+ * colour from Grab green to the mascot logo's orange (header
+ * gradient #FF9E2C → #F07013; brand #F07013, brand-dark #C2570A,
+ * tint #FFF1E2 — all in styles.css; the SVG art palette in this
+ * file swapped to the same warm family). The header carries the
+ * mascot avatar; the real idol photo + name moves to a white card
+ * on Home under the new #catGrid (renderCatGrid — same CAT_CATS /
+ * CAT_VIEWS / goCat wiring as the slim header bar, which now hides
+ * on Home). WhatsApp green stays only on WhatsApp buttons.
+ * (was: v13, staff data routes + live Supabase catalog)
  * v13: three staff data routes + business maintenance. (1) Price
  * sheet importer (staff/import-prices.mjs — offline tooling).
  * (2) A discreet Staff view (footer link only) with an in-memory
@@ -139,6 +159,8 @@
       searchPlaceholder: "ఫోన్లు, TVలు, యాక్సెసరీలు వెతకండి…",
       searchLabel: "వెతకండి",
       namasteLine: "నమస్కారం,",
+      idolName: "శ్రీ స్వయంభూ కార్య సిద్ధి వినాయక స్వామి",
+      idolSub: "చోడవరం ప్రసిద్ధ వినాయక దేవాలయం",
       loadingWeather: "వాతావరణం లోడ్ అవుతోంది…",
       loadingPanchang: "పంచాంగం లోడ్ అవుతోంది…",
       srcNote: "వాతావరణం: Open-Meteo • పంచాంగం: fatcalendar.com",
@@ -242,6 +264,7 @@
       catToday: "ఈ రోజు", catOffers: "ఆఫర్లు", catAsk: "తేజాను అడగండి",
       catNews: "వార్తలు", catBiz: "వ్యాపారాలు", catBus: "బస్సు సమయాలు",
       catMovies: "సినిమాలు", catEmergency: "అత్యవసరం",
+      catGridShop: "షాపు", catGridBiz: "డైరెక్టరీ",
       busTitle: "బస్సు సమయాలు",
       busSub: "చోడవరం నుండి APSRTC బస్సులు — గమ్యం ఎంచుకోండి.",
       busFrom: "చోడవరం నుండి",
@@ -332,12 +355,22 @@
       staffAddBizTitle: "కొత్త వ్యాపారం జోడించండి",
       staffEmpty: "జాబితా ఖాళీగా ఉంది.",
       staffNameRequired: "ముందు పేరు రాయండి.",
+      staffPhoto: "ఫోటో",
+      staffUploadPhoto: "ఫోటో అప్‌లోడ్ చేయండి",
+      staffRemovePhoto: "ఫోటో తీసేయండి",
+      staffPhotoSaved: "ఫోటో సేవ్ అయింది ✓",
+      staffPhotoTooLarge: "ఫోటో చాలా పెద్దది. చిన్న ఫోటో ప్రయత్నించండి.",
+      staffPhotoFail: "ఫోటో అప్‌లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.",
+      staffPhotoNameFirst: "ఫోటో కోసం ముందు పేరు రాయండి.",
+      staffPhotoUploading: "ఫోటో అప్‌లోడ్ అవుతోంది…",
     },
     en: {
       shopName: "Teja Mobiles and Electronics, Chodavaram",
       searchPlaceholder: "Search phones, TVs, accessories…",
       searchLabel: "Search",
       namasteLine: "Namaste,",
+      idolName: "Sri Swayambhu Karya Siddhi Vinayaka Swamy",
+      idolSub: "Chodavaram's famous Vinayaka temple",
       loadingWeather: "Loading weather…",
       loadingPanchang: "Loading panchangam…",
       srcNote: "Weather: Open-Meteo • Panchangam: fatcalendar.com",
@@ -441,6 +474,7 @@
       catToday: "Today", catOffers: "Offers", catAsk: "Ask Teja",
       catNews: "News", catBiz: "Businesses", catBus: "Bus Timings",
       catMovies: "Movies", catEmergency: "Emergency",
+      catGridShop: "Shop", catGridBiz: "Directory",
       busTitle: "Bus Timings",
       busSub: "APSRTC buses from Chodavaram — pick a destination.",
       busFrom: "From Chodavaram",
@@ -531,6 +565,14 @@
       staffAddBizTitle: "Add a new business",
       staffEmpty: "The list is empty.",
       staffNameRequired: "Enter a name first.",
+      staffPhoto: "Photo",
+      staffUploadPhoto: "Upload photo",
+      staffRemovePhoto: "Remove photo",
+      staffPhotoSaved: "Photo saved ✓",
+      staffPhotoTooLarge: "Photo is too large. Try a smaller photo.",
+      staffPhotoFail: "Photo upload failed. Please try again.",
+      staffPhotoNameFirst: "Enter the name first, then add a photo.",
+      staffPhotoUploading: "Uploading photo…",
     },
   };
   let lang = localStorage.getItem("ht_lang") === "te" ? "te" : "en"; // EN default (mock)
@@ -577,6 +619,23 @@
     today: "catToday", offers: "catOffers", ask: "catAsk", news: "catNews",
     biz: "catBiz", bus: "catBus", movies: "catMovies", emergency: "catEmergency",
   };
+  /* v15.1: the GRID uses two owner-approved labels that differ
+   * from the slim chip bar — Shop / Directory instead of Today /
+   * Businesses (from the owner's screenshot). Every other grid
+   * label reuses the bar's key; the bar itself is unchanged. */
+  const CAT_GRID_LABEL_KEYS = { today: "catGridShop", biz: "catGridBiz" };
+  /* v15.1: images for the Home category GRID — the owner's 3D
+   * colour icons, each already inside its pastel disc (assets/
+   * cat-*.png, 200×200, shown as a circle via .cat-img in
+   * styles.css). Presentation only — the grid and the slim header
+   * bar render the same CAT_CATS entries, share catActive, and
+   * wire every button to the same goCat(). */
+  const CAT_IMGS = {
+    today: "assets/cat-shop.png", offers: "assets/cat-offers.png",
+    ask: "assets/cat-ask.png", news: "assets/cat-news.png",
+    biz: "assets/cat-directory.png", bus: "assets/cat-bus.png",
+    movies: "assets/cat-movies.png", emergency: "assets/cat-emergency.png",
+  };
   let catActive = "today";
   function renderCatBar() {
     const host = $("catBar");
@@ -586,6 +645,20 @@
       b.addEventListener("click", () => goCat(b.dataset.cat)));
     const act = host.querySelector(".cat-chip.active");
     if (act) act.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // v15: on Home the round icon grid (below) carries the
+    // categories, so the slim header bar steps aside there.
+    host.classList.toggle("hidden", currentView === "home");
+    renderCatGrid();
+  }
+  function renderCatGrid() {
+    const grid = $("catGrid");
+    if (!grid) return;
+    grid.innerHTML = CAT_CATS.map((c) =>
+      `<button class="cat-cell${catActive === c ? " active" : ""}" type="button" data-cat="${c}" aria-pressed="${catActive === c}">` +
+      `<img class="cat-img" src="${CAT_IMGS[c]}" alt="" width="64" height="64">` +
+      `<span class="cat-lbl">${esc(t(CAT_GRID_LABEL_KEYS[c] || CAT_LABEL_KEYS[c]))}</span></button>`).join("");
+    grid.querySelectorAll("[data-cat]").forEach((b) =>
+      b.addEventListener("click", () => goCat(b.dataset.cat)));
   }
   function syncCatBar(forceCat) {
     // The Staff view is not a category — keep whatever chip was
@@ -815,6 +888,20 @@
   /* ================= Offers ================= */
   const byId = (id) => D.catalog.find((c) => c.id === id);
   const pick = (obj, base) => lang === "te" ? obj[base + "Te"] : obj[base + "En"];
+  /* v14: staff-uploaded photos. A photo is shown ONLY when the item
+   * carries a valid http(s) imageUrl (from the Supabase tables via
+   * the v13 merge, or data.js). The <img> is layered OVER the SVG
+   * illustration inside the same fixed-size tile, so the layout can
+   * never jump; if the photo fails to load it removes itself and
+   * the illustration underneath shows — no broken-image icons. */
+  const validImgUrl = (u) =>
+    typeof u === "string" && /^https?:\/\/\S+$/i.test(u.trim());
+  function photoImg(url, alt) {
+    return `<img class="prod-photo" src="${esc(url)}" alt="${esc(alt || "")}" loading="lazy" onerror="this.remove()">`;
+  }
+  function artOrPhoto(p) {
+    return artFor(p) + (validImgUrl(p.imageUrl) ? photoImg(p.imageUrl, p.name) : "");
+  }
   /* v6: clean inline-SVG product illustrations in the brand palette on
    * soft tints — drawn simply, one consistent style (96×96 viewBox,
    * rounded tile). NO external photos, NO fake product photography.
@@ -823,29 +910,29 @@
   function artFor(p) {
     const open = `<svg viewBox="0 0 96 96" aria-hidden="true">`;
     if (p.type === "tv") return open +
-      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="83" cy="13" r="18" fill="#0B5FA5" opacity=".14"/>` +
-      `<rect x="13" y="22" width="70" height="44" rx="7" fill="#084A82"/><rect x="18" y="27" width="60" height="34" rx="4" fill="#0B5FA5"/>` +
-      `<path d="M43 36l16 8-16 8z" fill="#7FB2DE"/>` +
-      `<path d="M48 66v6M36 77h24" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+      `<rect width="96" height="96" fill="#FFF1E2"/><circle cx="83" cy="13" r="18" fill="#F07013" opacity=".14"/>` +
+      `<rect x="13" y="22" width="70" height="44" rx="7" fill="#C2570A"/><rect x="18" y="27" width="60" height="34" rx="4" fill="#F07013"/>` +
+      `<path d="M43 36l16 8-16 8z" fill="#FFB25E"/>` +
+      `<path d="M48 66v6M36 77h24" stroke="#C2570A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
     if (p.type === "accessory" && /airdopes|earbud/i.test(p.id + " " + p.name)) return open +
-      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="84" cy="82" r="18" fill="#0B5FA5" opacity=".14"/>` +
-      `<path d="M37 41c-6-2-10-8-9-14 5-1 11 2 13 7 1 4-1 7-4 7z" fill="#084A82"/>` +
-      `<path d="M59 41c6-2 10-8 9-14-5-1-11 2-13 7-1 4 1 7 4 7z" fill="#084A82"/>` +
-      `<path d="M38 39l-2 7M58 39l2 7" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/>` +
-      `<rect x="26" y="46" width="44" height="34" rx="11" fill="#0B5FA5"/><path d="M27 58h42" stroke="#084A82" stroke-width="3"/>` +
-      `<circle cx="48" cy="69" r="3.5" fill="#7FB2DE"/></svg>`;
+      `<rect width="96" height="96" fill="#FFF1E2"/><circle cx="84" cy="82" r="18" fill="#F07013" opacity=".14"/>` +
+      `<path d="M37 41c-6-2-10-8-9-14 5-1 11 2 13 7 1 4-1 7-4 7z" fill="#C2570A"/>` +
+      `<path d="M59 41c6-2 10-8 9-14-5-1-11 2-13 7-1 4 1 7 4 7z" fill="#C2570A"/>` +
+      `<path d="M38 39l-2 7M58 39l2 7" stroke="#C2570A" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+      `<rect x="26" y="46" width="44" height="34" rx="11" fill="#F07013"/><path d="M27 58h42" stroke="#C2570A" stroke-width="3"/>` +
+      `<circle cx="48" cy="69" r="3.5" fill="#FFB25E"/></svg>`;
     if (p.type === "accessory") return open + // charger
-      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="14" cy="13" r="17" fill="#0B5FA5" opacity=".12"/>` +
-      `<path d="M43 31V21M53 31V21" stroke="#084A82" stroke-width="4" stroke-linecap="round"/>` +
-      `<rect x="35" y="31" width="26" height="25" rx="8" fill="#084A82"/>` +
-      `<path d="M51 37l-8 11h5l-2 7 9-12h-5l2-6z" fill="#7FB2DE"/>` +
-      `<path d="M48 56c0 11 15 7 15 17" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+      `<rect width="96" height="96" fill="#FFF1E2"/><circle cx="14" cy="13" r="17" fill="#F07013" opacity=".12"/>` +
+      `<path d="M43 31V21M53 31V21" stroke="#C2570A" stroke-width="4" stroke-linecap="round"/>` +
+      `<rect x="35" y="31" width="26" height="25" rx="8" fill="#C2570A"/>` +
+      `<path d="M51 37l-8 11h5l-2 7 9-12h-5l2-6z" fill="#FFB25E"/>` +
+      `<path d="M48 56c0 11 15 7 15 17" stroke="#C2570A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
     return open + // phone (default)
-      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="81" cy="15" r="17" fill="#0B5FA5" opacity=".16"/>` +
-      `<rect x="32" y="12" width="32" height="72" rx="9" fill="#084A82"/><rect x="36" y="20" width="24" height="48" rx="3" fill="#CFE3F2"/>` +
-      `<circle cx="41.5" cy="25.5" r="2" fill="#0B5FA5"/>` +
-      `<path d="M36 60l7-13 4 7 3-4 10 12v6H36z" fill="#0B5FA5" opacity=".5"/>` +
-      `<rect x="43" y="73" width="10" height="3.5" rx="1.75" fill="#7FB2DE"/></svg>`;
+      `<rect width="96" height="96" fill="#FFF1E2"/><circle cx="81" cy="15" r="17" fill="#F07013" opacity=".16"/>` +
+      `<rect x="32" y="12" width="32" height="72" rx="9" fill="#C2570A"/><rect x="36" y="20" width="24" height="48" rx="3" fill="#FFE3C2"/>` +
+      `<circle cx="41.5" cy="25.5" r="2" fill="#F07013"/>` +
+      `<path d="M36 60l7-13 4 7 3-4 10 12v6H36z" fill="#F07013" opacity=".5"/>` +
+      `<rect x="43" y="73" width="10" height="3.5" rx="1.75" fill="#FFB25E"/></svg>`;
   }
   function offerCard(o) {
     const p = byId(o.catalogId); if (!p) return "";
@@ -854,7 +941,7 @@
       ? `<div class="emi">EMI ${fmtINR(Math.round(p.price / o.emiMonths))}${t("perMonth")} × ${o.emiMonths} ${t("months")}</div>` : "";
     return `<article class="offer">
       <div class="offer-main">
-        <div class="art-tile">${artFor(p)}</div>
+        <div class="art-tile">${artOrPhoto(p)}</div>
         <div class="offer-body">
           <div class="offer-top"><span class="offer-name">${p.name}</span>
             <span class="badge">${pick(o, "badge")}</span></div>
@@ -906,7 +993,7 @@
       <div class="banner-left">
         <div class="banner-badge-row">
           <span class="banner-badge">${tagTxt}
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="#0B5FA5" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="#F07013" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
           </span>
           ${pct ? `<span class="banner-off">${pct}% OFF</span>` : ""}
         </div>
@@ -916,7 +1003,7 @@
           ${p.oldPrice ? `<span class="bp-old">${fmtINR(p.oldPrice)}</span><span class="bp-save">${t("save")} ${fmtINR(save)}</span>` : ""}</div>
         ${actionBtn}
       </div>
-      <div class="banner-art">${artFor(p)}</div>
+      <div class="banner-art">${artOrPhoto(p)}</div>
     </div></div>`;
   }
   function carGo(i) {
@@ -985,14 +1072,14 @@
     95: { te: "ఉరుములతో వర్షం", en: "Thunderstorm", dTe: "ఉరుములు, మెరుపులతో వర్షం", dEn: "Thunderstorms" },
   };
   const hhmm = (iso) => iso ? iso.slice(11, 16) : "—";
-  const PIN_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" fill="#0B5FA5" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
+  const PIN_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" fill="#F07013" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
   const SUN_SVG = `<svg viewBox="0 0 64 64" class="w-icon" aria-hidden="true">
-      <g stroke="#7FB2DE" stroke-width="3.4" stroke-linecap="round"><path d="M25 5v4M8 22h4M12 9l2.8 2.8M38 9l-2.8 2.8"/></g>
-      <circle cx="25" cy="23" r="10.5" fill="#7FB2DE"/>
-      <path d="M19 47a9 9 0 0 1-.9-17.9A11.5 11.5 0 0 1 40.6 31 8.5 8.5 0 0 1 39 47H19z" fill="#C9DCEC"/>
+      <g stroke="#FFB25E" stroke-width="3.4" stroke-linecap="round"><path d="M25 5v4M8 22h4M12 9l2.8 2.8M38 9l-2.8 2.8"/></g>
+      <circle cx="25" cy="23" r="10.5" fill="#FFB25E"/>
+      <path d="M19 47a9 9 0 0 1-.9-17.9A11.5 11.5 0 0 1 40.6 31 8.5 8.5 0 0 1 39 47H19z" fill="#FFD9AE"/>
     </svg>`;
-  const DROP_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#0B5FA5" aria-hidden="true"><path d="M12 2.7S5.8 10.4 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 2.7 12 2.7z"/></svg>`;
-  const WIND_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0B5FA5" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>`;
+  const DROP_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#F07013" aria-hidden="true"><path d="M12 2.7S5.8 10.4 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 2.7 12 2.7z"/></svg>`;
+  const WIND_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#F07013" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>`;
   const SKEL_WEATHER = `<div class="skel" aria-hidden="true"><span class="skel-line w40"></span><span class="skel-circle"></span><span class="skel-line w70"></span><span class="skel-line w55"></span></div>`;
   const SKEL_PANCH = `<div class="skel" aria-hidden="true"><span class="skel-line w55"></span><span class="skel-line w70"></span><span class="skel-line w60"></span><span class="skel-line w45"></span></div>`;
   let weatherData = null, weatherFailed = false;
@@ -1041,11 +1128,11 @@
     if ((ha < 12) === (hb < 12)) return fmt12(a).replace(/ (AM|PM)$/, "") + " – " + fmt12(b);
     return fmt12(a) + " – " + fmt12(b);
   };
-  const LOTUS_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0B5FA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.2 0-7.3-2.6-8.3-6.3 2.6-.1 4.8.9 6.4 2.6C10.4 13.6 11 10.4 12 7c1 3.4 1.6 6.6 1.9 9.8 1.6-1.7 3.8-2.7 6.4-2.6-1 3.7-4.1 6.3-8.3 6.3z"/><path d="M5 20.5h14"/></svg>`;
-  const MOON_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.2 13.6A8.5 8.5 0 1 1 10.4 3.8a7 7 0 0 0 9.8 9.8z" fill="#0B5FA5"/></svg>`;
-  const STAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#0B5FA5"/></svg>`;
-  const RISE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B5FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 9V4.5M9.5 6.5 12 4l2.5 2.5"/></svg>`;
-  const SET_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B5FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 4.5V9M9.5 6.5 12 9l2.5-2.5"/></svg>`;
+  const LOTUS_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#F07013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.2 0-7.3-2.6-8.3-6.3 2.6-.1 4.8.9 6.4 2.6C10.4 13.6 11 10.4 12 7c1 3.4 1.6 6.6 1.9 9.8 1.6-1.7 3.8-2.7 6.4-2.6-1 3.7-4.1 6.3-8.3 6.3z"/><path d="M5 20.5h14"/></svg>`;
+  const MOON_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.2 13.6A8.5 8.5 0 1 1 10.4 3.8a7 7 0 0 0 9.8 9.8z" fill="#F07013"/></svg>`;
+  const STAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F07013"/></svg>`;
+  const RISE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F07013" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 9V4.5M9.5 6.5 12 4l2.5 2.5"/></svg>`;
+  const SET_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F07013" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 4.5V9M9.5 6.5 12 9l2.5-2.5"/></svg>`;
   const CLOCK_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`;
   const panchCache = {}; // lang -> data or "fail"
   function renderPanchangam() {
@@ -1679,6 +1766,7 @@
     const feat = (D.businesses || []).find((b) => b.featured);
     if (!feat) { host.innerHTML = ""; return; }
     host.innerHTML = `<article class="card biz-featured">
+        ${validImgUrl(feat.imageUrl) ? `<div class="biz-feat-photo">${photoImg(feat.imageUrl, feat.name)}</div>` : ""}
         <span class="banner-badge">${esc(t("bizFeatured"))}</span>
         <h2 class="biz-feat-name">${esc(lang === "te" ? SHOP.nameTe || feat.name : SHOP.name)}</h2>
         <p class="biz-feat-addr">${esc(lang === "te" ? SHOP.addressTe : SHOP.addressEn)}, ${esc(lang === "te" ? SHOP.townTe : SHOP.town)}</p>
@@ -1763,7 +1851,10 @@
       ? `<a class="biz-act" href="tel:${esc(b.phone)}" aria-label="${esc(t("bizCall"))}: ${esc(b.name)}">
            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
          </a>` : "";
+    const thumb = validImgUrl(b.imageUrl)
+      ? `<span class="biz-thumb"><span class="biz-thumb-ph">${NAV_SVG}</span>${photoImg(b.imageUrl, b.name)}</span>` : "";
     return `<article class="biz-row${b.highlight ? " biz-row-hl" : ""}">
+        ${thumb}
         <div class="biz-row-main">
           <p class="biz-name">${esc(b.name)}${rating}${famous}</p>
           <p class="biz-sub">${esc(sub)}</p>
@@ -1889,8 +1980,9 @@
    * BASE. On boot (and after every staff save) the Supabase tables
    * are fetched with the anon key and MERGED over the base:
    *  - name match (case-insensitive) → the table row wins for the
-   *    fields the table owns (products: price / oldPrice / noteEn;
-   *    businesses: cat / phone / area / featured); every other
+   *    fields the table owns (products: price / oldPrice / noteEn /
+   *    imageUrl; businesses: cat / phone / area / featured /
+   *    imageUrl); every other
    *    field (camera, scores, tags, noteTe, highlight…) stays from
    *    data.js, because the table simply doesn't carry them.
    *  - a row with active=false HIDES its data.js twin (tombstone)
@@ -1920,6 +2012,7 @@
       oldPrice: typeof r.old_price === "number" ? r.old_price : null,
       camera: "", cameraScore: null, batteryMah: null, gamingScore: null,
       tags: tags, noteTe: "", noteEn: r.note || "",
+      imageUrl: r.image_url || "",
       _sbId: r.id, _sbSort: r.sort || 0,
     };
   }
@@ -1937,6 +2030,9 @@
       if (typeof r.price === "number") c.price = r.price;
       c.oldPrice = typeof r.old_price === "number" ? r.old_price : null;
       if (r.note) c.noteEn = r.note; // noteTe stays from data.js
+      // v14: the table owns the photo too — a present column wins
+      // ("" clears a data.js photo); an absent column leaves it be.
+      if ("image_url" in r) c.imageUrl = r.image_url || "";
       c._sbId = r.id; c._sbSort = r.sort || 0;
       out.push(c);
     }
@@ -1961,6 +2057,7 @@
       if ("phone" in r) c.phone = r.phone || undefined;
       if (r.area) c.area = r.area;
       c.featured = r.featured === true;
+      if ("image_url" in r) c.imageUrl = r.image_url || ""; // v14 photo
       c._sbId = r.id; c._sbSort = r.sort || 0;
       out.push(c);
     }
@@ -1970,6 +2067,7 @@
       if (r.phone) nb.phone = r.phone;
       if (r.area) nb.area = r.area;
       if (r.featured === true) nb.featured = true;
+      if (r.image_url) nb.imageUrl = r.image_url;
       out.push(nb);
     }
     return out;
@@ -2102,7 +2200,7 @@
     staffToast(t("staffSaveFail"));
     return false;
   }
-  async function staffSaveRow(entity, row, fields) {
+  async function staffSaveRow(entity, row, fields, okMsg) {
     const payload = Object.assign({}, fields);
     if (row.sbId) payload.id = row.sbId;
     payload.sort = row.sort || 0;
@@ -2110,7 +2208,7 @@
     body[entity === "business" ? "business" : "product"] = payload;
     try {
       const r = await staffPost(body);
-      return staffHandleWriteResult(r, entity, t("staffSavedToast"));
+      return staffHandleWriteResult(r, entity, okMsg || t("staffSavedToast"));
     } catch (e) { staffToast(t("staffSaveFail")); return false; }
   }
   async function staffDeleteRow(entity, row) {
@@ -2120,6 +2218,169 @@
       const r = await staffPost({ pin: staffPin, entity: entity, action: "delete", id: row.sbId });
       staffHandleWriteResult(r, entity, t("staffDeletedToast"));
     } catch (e) { staffToast(t("staffSaveFail")); }
+  }
+
+  /* ---------- v14: staff photo upload ----------
+   * Flow: pick a photo → downscale in the browser (canvas, max
+   * 900px long edge, JPEG q0.82 — always JPEG, so the stored file
+   * stays small and every phone can show it) → base64 → staff-save
+   * action "upload_image" (PIN-checked; the service key stays
+   * server-side) → the returned public Storage URL is put on the
+   * row and the row is auto-saved through the normal upsert, so
+   * the photo persists and goes live like any other field. The
+   * server caps uploads at ~1.5MB (413 image_too_large). */
+  const IMG_MAX_EDGE = 900;
+  const IMG_JPEG_QUALITY = 0.82;
+  // Pure helpers (unit-tested in node).
+  function imgTargetSize(w, h, maxEdge) {
+    const m = Math.max(w || 0, h || 0);
+    if (!m || m <= maxEdge) return { w: w, h: h };
+    const s = maxEdge / m;
+    return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) };
+  }
+  function b64FromDataUrl(u) {
+    const s = String(u == null ? "" : u);
+    const i = s.indexOf(",");
+    return i < 0 ? "" : s.slice(i + 1);
+  }
+  function buildUploadBody(pin, kind, slugName, dataUrl) {
+    return {
+      pin: pin, action: "upload_image",
+      kind: kind === "business" ? "business" : "product",
+      slug: slugName || "item", ext: "jpg",
+      dataBase64: b64FromDataUrl(dataUrl),
+    };
+  }
+  function classifyUploadResult(status, data) {
+    if (data && data.ok && data.url) return "ok";
+    if (status === 413 || (data && data.error === "image_too_large")) return "too_large";
+    if (status === 401) return "bad_pin";
+    return "fail";
+  }
+  function imageFileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const sz = imgTargetSize(img.naturalWidth || img.width,
+            img.naturalHeight || img.height, IMG_MAX_EDGE);
+          const cv = document.createElement("canvas");
+          cv.width = sz.w; cv.height = sz.h;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff"; // JPEG has no alpha — matte on white
+          ctx.fillRect(0, 0, sz.w, sz.h);
+          ctx.drawImage(img, 0, 0, sz.w, sz.h);
+          URL.revokeObjectURL(url);
+          resolve(cv.toDataURL("image/jpeg", IMG_JPEG_QUALITY));
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad_image")); };
+      img.src = url;
+    });
+  }
+  async function staffUploadImage(file, kind, slugName) {
+    const dataUrl = await imageFileToDataUrl(file);
+    const r = await staffPost(buildUploadBody(staffPin, kind, slugName, dataUrl));
+    const cls = classifyUploadResult(r.status, r.data);
+    if (cls === "ok") return r.data.url;
+    const err = new Error(cls);
+    err.code = cls;
+    throw err;
+  }
+  function staffPhotoError(e) {
+    if (e && e.code === "too_large") staffToast(t("staffPhotoTooLarge"));
+    else if (e && e.code === "bad_pin") { // PIN stopped working — re-lock
+      staffVerified = false; staffPin = "";
+      staffToast(t("staffPinWrong"));
+      renderStaff();
+    } else staffToast(t("staffPhotoFail"));
+  }
+  const STAFF_IMG_PH_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  function staffThumbInner(url, name) {
+    return validImgUrl(url)
+      ? `<img src="${esc(url)}" alt="${esc(name || "")}" loading="lazy" onerror="this.remove()">`
+      : `<span class="staff-img-ph">${STAFF_IMG_PH_SVG}</span>`;
+  }
+  function staffImgHTML(r) {
+    const dis = staffCanSave() ? "" : " disabled";
+    return `<div class="staff-img">
+      <div class="staff-img-thumb" data-imgthumb>${staffThumbInner(r.imageUrl, r.name)}</div>
+      <div class="staff-img-btns">
+        <label class="btn btn-outline staff-up-btn${staffCanSave() ? "" : " is-disabled"}">${esc(t("staffUploadPhoto"))}<input type="file" accept="image/*" data-imgfile hidden${dis}></label>
+        <button class="btn btn-outline" type="button" data-imgremove${dis}>${esc(t("staffRemovePhoto"))}</button>
+      </div>
+    </div>`;
+  }
+  // Field collectors shared by Save, photo auto-save and Remove.
+  function prodFieldsFrom(rowEl) {
+    const f = readRowFields(rowEl);
+    return {
+      name: f.name, brand: f.brand, type: f.type,
+      price: numOrNull(f.price), oldPrice: numOrNull(f.oldPrice),
+      note: f.note, active: !!f.active, imageUrl: rowEl.dataset.imgurl || "",
+    };
+  }
+  function bizFieldsFrom(rowEl) {
+    const f = readRowFields(rowEl);
+    return {
+      name: f.name, cat: f.cat, phone: f.phone, area: f.area,
+      featured: !!f.featured, active: !!f.active,
+      imageUrl: rowEl.dataset.imgurl || "",
+    };
+  }
+  let staffUploadBusy = false;
+  async function staffPhotoPicked(entity, rowEl, row, file) {
+    if (!file || staffUploadBusy) return;
+    const nameInput = rowEl.querySelector('[data-f="name"]');
+    const slugName = (nameInput && nameInput.value.trim()) || row.name || "";
+    if (!slugName) { staffToast(t("staffPhotoNameFirst")); return; }
+    staffUploadBusy = true;
+    staffToast(t("staffPhotoUploading"));
+    try {
+      const url = await staffUploadImage(file, entity, slugName);
+      rowEl.dataset.imgurl = url;
+      const thumb = rowEl.querySelector("[data-imgthumb]");
+      if (thumb) thumb.innerHTML = staffThumbInner(url, slugName);
+      // Persist immediately through the row's normal upsert.
+      const fields = entity === "business" ? bizFieldsFrom(rowEl) : prodFieldsFrom(rowEl);
+      if (!fields.name) { staffToast(t("staffNameRequired")); return; }
+      await staffSaveRow(entity, row, fields, t("staffPhotoSaved"));
+    } catch (e) { staffPhotoError(e); }
+    finally { staffUploadBusy = false; }
+  }
+  async function staffPhotoRemove(entity, rowEl, row) {
+    rowEl.dataset.imgurl = "";
+    const thumb = rowEl.querySelector("[data-imgthumb]");
+    if (thumb) thumb.innerHTML = staffThumbInner("", row.name);
+    const fields = entity === "business" ? bizFieldsFrom(rowEl) : prodFieldsFrom(rowEl);
+    if (!fields.name) { staffToast(t("staffNameRequired")); return; }
+    await staffSaveRow(entity, row, fields);
+  }
+  /* Add-form photos: uploaded first (the row doesn't exist yet);
+   * the URL is kept here and attached when staff tap Add. */
+  const staffAddImgUrl = { product: "", business: "" };
+  function setAddThumb(kind, url, name) {
+    const host = $(kind === "business" ? "sbImgThumb" : "spImgThumb");
+    if (host) host.innerHTML = staffThumbInner(url, name);
+  }
+  async function staffAddPhotoPicked(kind, file) {
+    if (!file || staffUploadBusy) return;
+    const name = $(kind === "business" ? "sbName" : "spName").value.trim();
+    if (!name) {
+      staffToast(t("staffPhotoNameFirst"));
+      $(kind === "business" ? "sbName" : "spName").focus();
+      return;
+    }
+    staffUploadBusy = true;
+    staffToast(t("staffPhotoUploading"));
+    try {
+      const url = await staffUploadImage(file, kind, name);
+      staffAddImgUrl[kind] = url;
+      setAddThumb(kind, url, name);
+      staffToast(t("staffPhotoSaved"));
+    } catch (e) { staffPhotoError(e); }
+    finally { staffUploadBusy = false; }
   }
 
   /* Editor rows: the MERGED lists, plus tombstoned table rows (so a
@@ -2132,6 +2393,7 @@
     const out = D.catalog.map((p, i) => ({
       sbId: p._sbId || null, name: p.name, brand: p.brand || "", type: p.type || "phone",
       price: p.price, oldPrice: p.oldPrice, note: p.noteEn || "",
+      imageUrl: p.imageUrl || "",
       active: true, sort: p._sbSort != null ? p._sbSort : i,
     }));
     const seen = new Set(out.map((r) => r.name.toLowerCase()));
@@ -2140,6 +2402,7 @@
         out.push({
           sbId: r.id, name: r.name, brand: r.brand || "", type: r.type || "phone",
           price: r.price, oldPrice: r.old_price, note: r.note || "",
+          imageUrl: r.image_url || "",
           active: false, sort: r.sort || 0,
         });
       }
@@ -2150,6 +2413,7 @@
     const out = (D.businesses || []).map((b, i) => ({
       sbId: b._sbId || null, name: b.name, cat: b.cat || "food",
       phone: b.phone || "", area: b.area || "", featured: !!b.featured,
+      imageUrl: b.imageUrl || "",
       active: true, sort: b._sbSort != null ? b._sbSort : i,
     }));
     const seen = new Set(out.map((r) => r.name.toLowerCase()));
@@ -2158,6 +2422,7 @@
         out.push({
           sbId: r.id, name: r.name, cat: r.cat || "food",
           phone: r.phone || "", area: r.area || "", featured: r.featured === true,
+          imageUrl: r.image_url || "",
           active: false, sort: r.sort || 0,
         });
       }
@@ -2178,7 +2443,8 @@
     const dis = staffCanSave() ? "" : " disabled";
     const typeOpts = STAFF_TYPES.map((ty) =>
       `<option value="${ty}"${r.type === ty ? " selected" : ""}>${esc(t(staffTypeKey(ty)))}</option>`).join("");
-    return `<div class="card staff-row" data-prow="${i}">
+    return `<div class="card staff-row" data-prow="${i}" data-imgurl="${esc(r.imageUrl || "")}">
+      ${staffImgHTML(r)}
       ${staffField(t("staffName"), staffTextInput("name", r.name))}
       <div class="staff-2col">
         ${staffField(t("staffBrand"), staffTextInput("brand", r.brand))}
@@ -2200,7 +2466,8 @@
     const dis = staffCanSave() ? "" : " disabled";
     const catOpts = BIZ_CAT_ORDER.map((c) =>
       `<option value="${c}"${r.cat === c ? " selected" : ""}>${esc(bizCatLabel(c))}</option>`).join("");
-    return `<div class="card staff-row" data-brow="${i}">
+    return `<div class="card staff-row" data-brow="${i}" data-imgurl="${esc(r.imageUrl || "")}">
+      ${staffImgHTML(r)}
       ${staffField(t("staffName"), staffTextInput("name", r.name))}
       <div class="staff-2col">
         ${staffField(t("staffCat"), `<select data-f="cat">${catOpts}</select>`)}
@@ -2256,6 +2523,13 @@
     const dis = !staffCanSave();
     $("staffProdAddBtn").disabled = dis;
     $("staffBizAddBtn").disabled = dis;
+    // v14: the add-form photo controls follow the same gating.
+    $("spImgFile").disabled = dis;
+    $("sbImgFile").disabled = dis;
+    $("spImgRemove").disabled = dis;
+    $("sbImgRemove").disabled = dis;
+    $("spImgLabel").classList.toggle("is-disabled", dis);
+    $("sbImgLabel").classList.toggle("is-disabled", dis);
   }
   function renderStaffWa() {
     $("staffWaPrice").href = waLink(t("staffWaPriceMsg"));
@@ -2284,33 +2558,60 @@
     if (e.key === "Enter") { e.preventDefault(); staffVerify(); }
   });
   $("staffProdList").addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-imgremove]");
+    if (rm && !rm.disabled) {
+      const rowEl = rm.closest("[data-prow]");
+      const row = staffProdRowsCache[Number(rowEl.dataset.prow)];
+      if (row) staffPhotoRemove("product", rowEl, row);
+      return;
+    }
     const btn = e.target.closest("[data-act]");
     if (!btn || btn.disabled) return;
     const rowEl = btn.closest("[data-prow]");
     const row = staffProdRowsCache[Number(rowEl.dataset.prow)];
     if (!row) return;
     if (btn.dataset.act === "del") { staffDeleteRow("product", row); return; }
-    const f = readRowFields(rowEl);
+    const f = prodFieldsFrom(rowEl);
     if (!f.name) { staffToast(t("staffNameRequired")); return; }
-    staffSaveRow("product", row, {
-      name: f.name, brand: f.brand, type: f.type,
-      price: numOrNull(f.price), oldPrice: numOrNull(f.oldPrice),
-      note: f.note, active: !!f.active,
-    });
+    staffSaveRow("product", row, f);
+  });
+  $("staffProdList").addEventListener("change", (e) => {
+    const inp = e.target.closest("[data-imgfile]");
+    if (!inp) return;
+    const file = inp.files && inp.files[0];
+    inp.value = "";
+    if (!file) return;
+    const rowEl = inp.closest("[data-prow]");
+    const row = staffProdRowsCache[Number(rowEl.dataset.prow)];
+    if (row) staffPhotoPicked("product", rowEl, row, file);
   });
   $("staffBizList").addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-imgremove]");
+    if (rm && !rm.disabled) {
+      const rowEl = rm.closest("[data-brow]");
+      const row = staffBizRowsCache[Number(rowEl.dataset.brow)];
+      if (row) staffPhotoRemove("business", rowEl, row);
+      return;
+    }
     const btn = e.target.closest("[data-act]");
     if (!btn || btn.disabled) return;
     const rowEl = btn.closest("[data-brow]");
     const row = staffBizRowsCache[Number(rowEl.dataset.brow)];
     if (!row) return;
     if (btn.dataset.act === "del") { staffDeleteRow("business", row); return; }
-    const f = readRowFields(rowEl);
+    const f = bizFieldsFrom(rowEl);
     if (!f.name) { staffToast(t("staffNameRequired")); return; }
-    staffSaveRow("business", row, {
-      name: f.name, cat: f.cat, phone: f.phone, area: f.area,
-      featured: !!f.featured, active: !!f.active,
-    });
+    staffSaveRow("business", row, f);
+  });
+  $("staffBizList").addEventListener("change", (e) => {
+    const inp = e.target.closest("[data-imgfile]");
+    if (!inp) return;
+    const file = inp.files && inp.files[0];
+    inp.value = "";
+    if (!file) return;
+    const rowEl = inp.closest("[data-brow]");
+    const row = staffBizRowsCache[Number(rowEl.dataset.brow)];
+    if (row) staffPhotoPicked("business", rowEl, row, file);
   });
   $("staffProdAddBtn").addEventListener("click", () => {
     const name = $("spName").value.trim();
@@ -2319,8 +2620,12 @@
       name: name, brand: $("spBrand").value.trim(), type: $("spType").value,
       price: numOrNull($("spPrice").value), oldPrice: numOrNull($("spOld").value),
       note: $("spNote").value.trim(), active: $("spActive").checked,
+      imageUrl: staffAddImgUrl.product,
     }).then((ok) => {
-      if (ok) { $("spName").value = ""; $("spBrand").value = ""; $("spPrice").value = ""; $("spOld").value = ""; $("spNote").value = ""; }
+      if (ok) {
+        $("spName").value = ""; $("spBrand").value = ""; $("spPrice").value = ""; $("spOld").value = ""; $("spNote").value = "";
+        staffAddImgUrl.product = ""; setAddThumb("product", "", "");
+      }
     });
   });
   $("staffBizAddBtn").addEventListener("click", () => {
@@ -2330,9 +2635,29 @@
       name: name, cat: $("sbCat").value, phone: $("sbPhone").value.trim(),
       area: $("sbArea").value.trim(), featured: $("sbFeatured").checked,
       active: $("sbActive").checked,
+      imageUrl: staffAddImgUrl.business,
     }).then((ok) => {
-      if (ok) { $("sbName").value = ""; $("sbPhone").value = ""; $("sbArea").value = ""; }
+      if (ok) {
+        $("sbName").value = ""; $("sbPhone").value = ""; $("sbArea").value = "";
+        staffAddImgUrl.business = ""; setAddThumb("business", "", "");
+      }
     });
+  });
+  $("spImgFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) staffAddPhotoPicked("product", file);
+  });
+  $("sbImgFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) staffAddPhotoPicked("business", file);
+  });
+  $("spImgRemove").addEventListener("click", () => {
+    staffAddImgUrl.product = ""; setAddThumb("product", "", "");
+  });
+  $("sbImgRemove").addEventListener("click", () => {
+    staffAddImgUrl.business = ""; setAddThumb("business", "", "");
   });
 
   /* ================= Language apply / toggle ================= */

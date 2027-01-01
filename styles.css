@@ -1,41 +1,45 @@
-/* Hello Teja! — v8: RETAIL layout + Royal Sea Blue (owner-chosen).
-   The owner approved the "G retail" mock layout (solid brand header
-   band, search bar, category circles, white cards) and chose Royal
-   Sea Blue as the colour — a deep Bay-of-Bengal blue — after
-   rejecting the v3–v7 peach/cream/teal/orange system and several
-   other palettes (marigold amber was picked first, then overruled
-   by the owner in favour of blue — blue is the final decision).
-   Tokens: --brand #0B5FA5 (royal sea blue), --brand-dark #084A82
-   (contrast for buttons/text accents), --brand-tint #E4EFF9 (icon
-   circles, chips, badge fills), white bg/surfaces, hairline #E8E2D9,
-   ink #1F1B16, muted #6B5D4F. WhatsApp green is used ONLY for
-   WhatsApp buttons. NO gradients, NO peach/cream background, NO teal
-   anywhere. One soft shadow style (carried from v7).
-   All v7 overlap fixes are kept: no decorations anywhere near text
-   (the old .bg-decor wash is deleted entirely), solid sticky header
-   (no backdrop blur — v6 ghosting lesson), Today card grids use
-   minmax(0,1fr) + min-width:0 so Telugu never clips, sunrise/sunset
-   keep their 16px gap, carousel headings are never line-clamped,
-   the OFF badge lives in the badge row, and main keeps its generous
+/* Hello Teja! — v15: GRAB-STYLE layout in the mascot's ORANGE
+   (owner-approved). The owner approved the Grab super-app mock's
+   LAYOUT (solid brand header, search card overlapping the header's
+   bottom edge, round pastel icon grid for the categories, soft
+   grey body, white cards) and then changed the colour from Grab
+   green to the orange of the funny-Ganesh mascot logo: header
+   gradient #FF9E2C → #F07013 (the logo's sampled background is
+   #F07013), brand #F07013, brand-dark #C2570A (text accents and
+   prices — deep enough to read on white), tint #FFF1E2. This
+   supersedes the v8 Royal Sea Blue skin entirely; blue survives
+   nowhere. WhatsApp green is used ONLY for WhatsApp buttons.
+   Category circles keep a multi-colour pastel family, harmonised
+   to warm tones (amber / orange / rose / gold / terracotta /
+   pink / red). Cards: white, 16px radius, one soft warm shadow,
+   no borders (the grey body gives the definition). All v7/v8
+   overlap fixes are kept: solid sticky header (no blur — v6
+   ghosting lesson), Today card grids use minmax(0,1fr) +
+   min-width:0 so Telugu never clips, sunrise/sunset keep their
+   16px gap, carousel headings are never line-clamped, the OFF
+   badge lives in the badge row, and main keeps its generous
    bottom clearance above the fixed nav. */
 :root{
-  --brand:#0B5FA5; --brand-dark:#084A82; --brand-tint:#E4EFF9;
-  --bg:#FFFFFF; --card:#FFFFFF; --line:#E8E2D9;
-  --ink:#1F1B16; --muted:#6B5D4F;
+  --brand:#F07013; --brand-dark:#C2570A; --brand-tint:#FFF1E2;
+  --brand-grad:linear-gradient(180deg,#FF9E2C 0%,#F07013 100%);
+  --bg:#F7F7F5; --card:#FFFFFF; --line:#EDE8E1;
+  --ink:#1C1C1E; --ink-2:#5B564E; --muted:#6B7280;
   --wa:#22B358; --danger:#C92A2A;
-  /* ONE soft shadow style app-wide (v7 rule, kept). */
-  --shadow:0 4px 18px rgba(8,52,90,.07);
-  --radius:20px;
-  /* v12.1 scroll-anchor offset — derived from the sticky header in its
-     SCROLLED (slim) state, the state it is in whenever an anchor jump
-     lands (any real scroll puts scrollY past the 24px slim threshold):
+  /* ONE soft shadow style app-wide (v7 rule, kept; warmed). */
+  --shadow:0 4px 18px rgba(122,52,4,.08);
+  --radius:16px;
+  /* v12.1 scroll-anchor offset — derived from the sticky header in
+     its SCROLLED (slim) state, the state it is in whenever an
+     anchor jump lands (any real scroll puts scrollY past the 24px
+     slim threshold). v15 header order: top row, slim catbar,
+     search card (hidden when scrolled):
        header padding (10 top + 10 bottom)              =  20px
        header-top row = tallest child, .header-right
-         (lang toggle 43 + gap 9 + icon row 38)         =  90px
+         (lang toggle 40 + gap 9 + icon row 38)         =  87px
        category bar (margin-top 14 + padding 2+2
          + chip min-height 40)                          =  58px
-       sticky header total                              = 168px
-       + breathing room                                 =  12px
+       sticky header total                              = 165px
+       + breathing room                                 =  15px
        → --anchor-offset                                = 180px */
   --anchor-offset:180px;
   --font-head:"Baloo Tammudu 2","Noto Sans Telugu",system-ui,"Segoe UI",Roboto,sans-serif;
@@ -46,7 +50,7 @@ body{
   margin:0; color:var(--ink);
   font-family:"Noto Sans Telugu",system-ui,"Segoe UI",Roboto,sans-serif;
   line-height:1.55; font-size:16px;
-  background:var(--bg);
+  background:#ECECE9;
 }
 .phone{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
   position:relative;background:var(--bg)}
@@ -55,33 +59,36 @@ button{font-family:inherit}
 .hidden{display:none!important}
 .muted{color:var(--muted)} .small{font-size:.85rem}
 
-/* ---------- Header: solid royal-blue retail band (sticky, solid) ----------
-   Row 1: idol badge | brand + greeting + date | toggle + icons.
-   Row 2: the search bar (white pill on the band). On scroll the band
-   slims: greeting/date/search hide, badge + title shrink. The band is
-   always fully opaque — no blur, no transparency (v6 ghosting). */
-.app-header{position:sticky;top:0;z-index:30;background:var(--brand);
-  padding:16px 18px 16px;transition:padding .25s ease,box-shadow .25s ease}
+/* ---------- Header: warm-orange gradient band (sticky, solid) ----------
+   Row 1: mascot avatar | brand + greeting + date | toggle + icons.
+   Row 2: the slim category bar (hidden on Home — the grid there
+   replaces it). Row 3: the search CARD, pulled down by a negative
+   bottom margin so it straddles the band's bottom edge, Grab-style.
+   On scroll the band slims: greeting/date/search hide, avatar +
+   title shrink. The band is always fully opaque — no blur, no
+   transparency (v6 ghosting). */
+.app-header{position:sticky;top:0;z-index:30;background:var(--brand-grad);
+  padding:16px 18px 0;transition:padding .25s ease,box-shadow .25s ease}
 .header-top{display:flex;align-items:flex-start;gap:12px}
 .app-header.scrolled{box-shadow:var(--shadow);padding-top:10px;padding-bottom:10px}
 .app-header.scrolled .header-top{align-items:center}
-.app-header.scrolled .idol-badge{width:40px;height:40px;padding:2px}
+.app-header.scrolled .mascot-avatar{width:40px;height:40px;padding:2px}
 .app-header.scrolled .brand-name{font-size:1.18rem}
 .app-header.scrolled .namaste-line,.app-header.scrolled .header-date,
 .app-header.scrolled .search-bar{display:none}
 .app-header.scrolled .header-icons .bell-btn{width:36px;height:36px}
-.idol-badge,.brand-name{transition:width .25s ease,height .25s ease,font-size .25s ease}
-.idol-badge{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;
-  padding:4px}
-.idol-badge img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.mascot-avatar,.brand-name{transition:width .25s ease,height .25s ease,font-size .25s ease}
+.mascot-avatar{flex:none;width:64px;height:64px;border-radius:50%;background:#fff;
+  padding:3px;box-shadow:0 2px 10px rgba(122,52,4,.25)}
+.mascot-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .header-mid{flex:1;min-width:0;padding-top:2px}
 .brand-name{font-family:var(--font-head);font-size:1.62rem;font-weight:800;line-height:1.1;
   color:#fff;letter-spacing:.01em;white-space:nowrap}
 .namaste-line{margin:5px 0 0;display:flex;align-items:center;gap:5px;
-  color:rgba(255,255,255,.88);font-size:.95rem;white-space:nowrap}
+  color:rgba(255,255,255,.9);font-size:.95rem;white-space:nowrap}
 .namaste-line .pin-ic{color:#fff;flex:none}
 .town-name{color:#fff;font-weight:700}
-.header-date{margin:2px 0 0;color:rgba(255,255,255,.85);font-size:.93rem}
+.header-date{margin:2px 0 0;color:rgba(255,255,255,.88);font-size:.93rem}
 .header-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex:none}
 .lang-toggle{display:flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:3px}
 .lang-btn{border:none;background:transparent;padding:6px 14px;border-radius:999px;
@@ -98,9 +105,11 @@ button{font-family:inherit}
   border-color:rgba(255,255,255,.7);color:#fff}
 .icon-btn.logged-in{color:#fff;border-color:#fff;background:rgba(255,255,255,.18)}
 
-/* ---------- Search bar (retail: white pill under the header row) ---------- */
-.search-bar{display:flex;align-items:center;gap:8px;margin-top:14px;background:#fff;
-  border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;min-height:48px}
+/* ---------- Search card (Grab-style: white card overlapping the
+   header's bottom edge; submits to Ask Teja as before) ---------- */
+.search-bar{display:flex;align-items:center;gap:8px;margin:14px 0 -26px;background:#fff;
+  border-radius:14px;padding:4px 4px 4px 16px;min-height:48px;
+  box-shadow:var(--shadow);position:relative;z-index:2}
 .search-ic{color:var(--muted);flex:none;display:inline-flex}
 .search-bar input{flex:1;min-width:0;border:none;outline:none;background:transparent;
   font-family:inherit;font-size:1rem;color:var(--ink);min-height:40px}
@@ -108,15 +117,16 @@ button{font-family:inherit}
 .search-go{flex:none;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;
   background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center}
 
-/* ---------- Layout (v7 rhythm: 20px gaps, 20px card padding) ---------- */
-/* Bottom padding = nav height (~74px) + safe-area + generous clearance,
-   so the last button (e.g. Telugu Reserve) is never hidden under the
-   fixed bottom nav in either language. */
-main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
+/* ---------- Layout (20px gaps, 20px card padding) ---------- */
+/* Top padding clears the overlapping search card (26px) + gap.
+   Bottom padding = nav height (~74px) + safe-area + generous
+   clearance, so the last button (e.g. Telugu Reserve) is never
+   hidden under the fixed bottom nav in either language. */
+main{flex:1;padding:44px 16px calc(118px + env(safe-area-inset-bottom))}
 .view{display:flex;flex-direction:column;gap:20px}
 .view-title{font-family:var(--font-head);font-size:1.5rem;color:var(--ink)}
 .view-sub{margin:-14px 0 0;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+.card{background:var(--card);border-radius:var(--radius);
   box-shadow:var(--shadow);padding:20px;position:relative}
 .card-title{font-size:1.05rem;font-weight:700}
 .stack{display:flex;flex-direction:column;gap:20px}
@@ -133,12 +143,12 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .view-enter{animation:viewIn .28s ease both}
 
 /* ---------- Press feedback + focus ---------- */
-.btn,.chip,.nav-btn,.quick-item,.mic-big,.lang-btn,.icon-btn,.bell-btn,.car-dot,.modal-close,.search-go,.install-close,.install-strip-btn{
+.btn,.chip,.nav-btn,.quick-item,.cat-cell,.mic-big,.lang-btn,.icon-btn,.bell-btn,.car-dot,.modal-close,.search-go,.install-close,.install-strip-btn{
   transition:transform .13s ease,background .15s ease,color .15s ease,box-shadow .15s ease}
-.btn:active,.chip:active,.nav-btn:active,.quick-item:active,.mic-big:active,
+.btn:active,.chip:active,.nav-btn:active,.quick-item:active,.cat-cell:active,.mic-big:active,
 .lang-btn:active,.icon-btn:active,.bell-btn:active,.search-go:active,.install-close:active,.install-strip-btn:active{transform:scale(.97)}
 :focus{outline:none}
-:focus-visible{outline:3px solid rgba(11,95,165,.55);outline-offset:2px;border-radius:10px}
+:focus-visible{outline:3px solid rgba(240,112,19,.55);outline-offset:2px;border-radius:10px}
 
 /* ---------- Tabular numbers ---------- */
 .w-temp,.w-maxmin,.price,.old-price,.p-v,.p-v2,.bp-price,.bp-old,.emi,.trust-addr{font-variant-numeric:tabular-nums}
@@ -147,7 +157,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .skel{display:flex;flex-direction:column;gap:10px;padding:4px 0;min-height:120px}
 .skel-line{display:block;height:13px;border-radius:7px}
 .skel-circle{width:52px;height:52px;border-radius:50%}
-.skel-line,.skel-circle{background:linear-gradient(100deg,#E7EDF3 40%,#F4F8FB 50%,#E7EDF3 60%);
+.skel-line,.skel-circle{background:linear-gradient(100deg,#F3E9DC 40%,#FBF4EA 50%,#F3E9DC 60%);
   background-size:200% 100%;animation:shimmer 1.3s linear infinite}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-80% 0}}
 .skel .w40{width:40%}.skel .w45{width:45%}.skel .w55{width:55%}
@@ -160,16 +170,47 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .btn{appearance:none;border:none;border-radius:999px;padding:13px 20px;font-size:1rem;
   font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
   justify-content:center;gap:8px;min-height:48px}
-.btn-primary{background:var(--brand-dark);color:#fff}
-.btn-primary:active{background:var(--brand)}
-.btn-teal{background:var(--brand-dark);color:#fff}
-.btn-teal:active{background:var(--brand)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:active{background:var(--brand-dark)}
+.btn-teal{background:var(--brand);color:#fff}
+.btn-teal:active{background:var(--brand-dark)}
 .btn-soft{background:var(--brand-tint);color:var(--brand-dark)}
 .btn-outline{background:#fff;border:1.5px solid var(--brand-dark);color:var(--brand-dark)}
 .btn-wa{background:var(--wa);color:#fff}
 .btn.wide{width:100%}
 
-/* ---------- Today card (weather | panchangam) — white, thin border ---------- */
+/* ---------- Category icon grid (v15, Home; v15.1 images) ----------
+   The 8 categories as round icons, 4 per row, icon + label
+   under — the Grab super-app pattern. Same entries, wiring and
+   active state as the slim header bar (renderCatGrid /
+   renderCatBar in app.js). v15.1: each cell shows the owner's
+   3D colour icon image (assets/cat-*.png — the icon already
+   sits in its pastel disc on white corners, so a circular
+   crop shows just the disc). Active = orange ring around the
+   image + dark-orange label. */
+.catgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;
+  padding:4px 2px 0}
+.cat-cell{display:flex;flex-direction:column;align-items:center;gap:8px;
+  border:none;background:none;cursor:pointer;padding:2px 0;min-width:0;border-radius:16px}
+.cat-img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;
+  display:block;background:#fff}
+.cat-lbl{font-size:.82rem;font-weight:700;color:var(--ink);line-height:1.25;text-align:center}
+.cat-cell.active .cat-img{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--brand)}
+.cat-cell.active .cat-lbl{color:var(--brand-dark)}
+
+/* ---------- Idol card (v15, Home) ----------
+   The real Swayambhu Vinayaka photo + name as a clean white card
+   under the search/grid area — the recognition anchor stays on
+   Home now that the header carries the mascot. */
+.idol-card{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.idol-photo{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;
+  display:block;border:2px solid var(--brand-tint)}
+.idol-txt{flex:1;min-width:0}
+.idol-name{margin:0;font-family:var(--font-head);font-weight:800;font-size:1.08rem;
+  line-height:1.3;color:var(--ink)}
+.idol-sub{margin:3px 0 0;color:var(--muted);font-size:.88rem;line-height:1.35}
+
+/* ---------- Today card (weather | panchangam) — white card ---------- */
 .today-card{padding:20px}
 .today-cols{display:flex;align-items:stretch}
 .weather-col{flex:1.08;min-width:0}
@@ -187,9 +228,9 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .w-detail{margin:5px 0 0;color:var(--muted);font-size:1rem}
 .w-maxmin{margin:2px 0 0;color:var(--muted);font-size:.9rem}
 .w-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.chip-soft{display:inline-flex;align-items:center;gap:6px;background:var(--brand-tint);color:#46586C;
+.chip-soft{display:inline-flex;align-items:center;gap:6px;background:var(--brand-tint);color:var(--ink-2);
   border-radius:10px;padding:7px 11px;font-size:.85rem;font-weight:600}
-.chip-soft.mint{background:#EEF3F8}
+.chip-soft.mint{background:#FBF0E4}
 .p-head{display:flex;align-items:center;gap:7px;color:var(--brand-dark);font-weight:800;
   letter-spacing:.14em;font-size:.85rem}
 .p-date{margin:9px 0 0;font-weight:800;font-size:1.02rem;color:var(--ink)}
@@ -213,12 +254,12 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .sun-ic svg{width:15px;height:15px;display:block}
 .p-sun-item .p-v2{margin-top:3px}
 .p-rahu{margin-top:15px;background:var(--brand-tint);border-radius:10px;padding:9px 12px;
-  display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:.86rem;font-weight:600;color:#3D4E63}
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:.86rem;font-weight:600;color:var(--ink-2)}
 .p-rahu>span{min-width:0}
 .p-rahu-k{color:var(--brand-dark);font-weight:800}
 .p-verify{font-size:.68rem;color:var(--muted);margin:10px 0 0}
 
-/* ---------- Quick services → retail category circles ---------- */
+/* ---------- Quick services → category circles in a white card ---------- */
 .quick-card{padding:14px 8px}
 .quick-row{display:flex}
 .quick-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;
@@ -229,25 +270,24 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .quick-lbl{font-size:.8rem;font-weight:700;color:var(--ink);line-height:1.25;
   text-align:center;white-space:nowrap}
 
-/* ---------- Featured offer banner / carousel — white retail card ---------- */
+/* ---------- Featured offer banner / carousel — white card ---------- */
 .carousel{position:relative}
-.car-viewport{overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
+.car-viewport{overflow:hidden;border-radius:var(--radius);
   box-shadow:var(--shadow)}
 .car-track{display:flex;transition:transform .45s cubic-bezier(.22,.8,.32,1)}
 .car-slide{min-width:100%}
-.car-slide .banner{border-radius:0;box-shadow:none;border:none;height:100%}
+.car-slide .banner{border-radius:0;box-shadow:none;height:100%}
 .car-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.car-dot{width:8px;height:8px;border-radius:999px;border:none;background:#CFE0EE;
+.car-dot{width:8px;height:8px;border-radius:999px;border:none;background:#F5D7B8;
   cursor:pointer;padding:0;min-width:8px}
 .car-dot.active{width:22px;background:var(--brand)}
 /* v7 slide structure — ONE message per slide: badge row (tag + OFF
    badge) → heading → one subline → price row → one button, with a
    small 72px art tile in a fixed corner slot. The heading has NO
    line-clamp — it wraps to 2 full lines and the text block always
-   wins the width. v8: flat white card (the old gradient washes and
-   alt-* variants are gone — every slide is the same clean white). */
+   wins the width. Flat white card, same as every other card. */
 .banner{position:relative;overflow:hidden;border-radius:var(--radius);
-  background:#fff;border:1px solid var(--line);
+  background:#fff;
   box-shadow:var(--shadow);padding:20px;display:flex;gap:14px;align-items:flex-start}
 .banner-left{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .banner-badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -258,28 +298,30 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .banner-head{font-family:var(--font-head);font-size:clamp(1.32rem,5.8vw,1.52rem);line-height:1.3;font-weight:800;
   color:var(--ink);margin-top:12px}
 .banner-head .hl{color:var(--brand-dark)}
-.banner-sub{margin:8px 0 0;color:#46586C;font-size:.97rem;line-height:1.5}
+.banner-sub{margin:8px 0 0;color:var(--ink-2);font-size:.97rem;line-height:1.5}
 .banner-price{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:10px}
 .bp-price{font-size:1.3rem;font-weight:800;color:var(--brand-dark);font-variant-numeric:tabular-nums}
 .bp-old{text-decoration:line-through;color:var(--muted);font-variant-numeric:tabular-nums}
 .bp-save{color:var(--brand-dark);font-weight:700;font-size:.88rem}
 .banner-left .btn-teal{margin-top:14px}
-.banner-art{flex:none;width:72px;height:72px}
+.banner-art{flex:none;width:72px;height:72px;position:relative}
 .banner-art svg{width:100%;height:100%;display:block;border-radius:18px}
+.banner-art img.prod-photo{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;border-radius:18px}
 
 /* ---------- Ask Teja home card ---------- */
 .ask-card{text-align:center;padding:20px}
 .ask-h{font-family:var(--font-head);font-size:1.75rem;font-weight:800;color:var(--ink);line-height:1.15}
-.teal-text{color:var(--brand-dark)}
+.accent-text{color:var(--brand-dark)}
 .ask-te-line{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--ink);margin:5px 0 0;line-height:1.3}
 .ask-sub{color:var(--muted);margin:5px 0 0}
 .mic-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px}
 .wave{display:flex;align-items:center;gap:3px;height:56px;flex:none}
 .wave span{width:3.5px;border-radius:2px;background:var(--brand);display:block}
 .mic-ring{position:relative;padding:11px;flex:none}
-.mic-ring::before{content:"";position:absolute;inset:0;border:1.5px dashed rgba(11,95,165,.45);
+.mic-ring::before{content:"";position:absolute;inset:0;border:1.5px dashed rgba(240,112,19,.45);
   border-radius:50%}
-.mic-ring::after{content:"";position:absolute;inset:-9px;border:1.5px solid rgba(11,95,165,.12);
+.mic-ring::after{content:"";position:absolute;inset:-9px;border:1.5px solid rgba(240,112,19,.12);
   border-radius:50%;animation:micPulse 2.6s ease-out infinite}
 @keyframes micPulse{0%{transform:scale(.92);opacity:.7}70%{transform:scale(1.12);opacity:0}100%{transform:scale(1.12);opacity:0}}
 .mic-wrap.live .wave span{animation:waveDance .6s ease-in-out infinite alternate;transform-origin:center}
@@ -295,7 +337,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   color:var(--brand-dark);border-radius:999px;padding:8px 16px;font-size:.88rem;font-weight:600}
 
 /* ---------- Trust strip (verified facts only) ---------- */
-.trust-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+.trust-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;
   border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
 .trust-pin{color:var(--brand-dark);flex:none}
 .trust-txt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -325,14 +367,16 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   color:var(--brand-dark);font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit}
 
 /* ---------- Offers ---------- */
-.offer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+.offer{background:var(--card);border-radius:var(--radius);
   box-shadow:var(--shadow);padding:20px;position:relative}
 /* v6: every offer card gets a clean inline-SVG product illustration
    (brand palette on a soft tint — no external photos). */
 .offer-main{display:flex;gap:14px;align-items:flex-start}
 .offer-body{flex:1;min-width:0}
-.art-tile{flex:none;width:76px;height:76px;border-radius:18px;overflow:hidden}
+.art-tile{flex:none;width:76px;height:76px;border-radius:18px;overflow:hidden;position:relative}
 .art-tile svg{width:100%;height:100%;display:block}
+.art-tile img.prod-photo{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block}
 .offer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .offer-name{font-weight:700;font-size:1.08rem;line-height:1.35}
 .badge{background:var(--brand-tint);color:var(--brand-dark);border-radius:999px;
@@ -342,7 +386,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .old-price{text-decoration:line-through;color:var(--muted)}
 .save{color:var(--brand-dark);font-weight:700;font-size:.88rem}
 .emi{color:var(--brand-dark);font-weight:600;margin-top:2px}
-.offer-note{margin:8px 0 0;color:#46586C}
+.offer-note{margin:8px 0 0;color:var(--ink-2)}
 .offer-meta{margin:6px 0 0;color:var(--muted);font-size:.86rem}
 .offer .btn{margin-top:14px;width:100%}
 
@@ -351,7 +395,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   background:#fff;border:1px solid var(--line);border-radius:var(--radius);
   box-shadow:var(--shadow);padding:16px;min-height:120px}
 .msg{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;font-size:.97rem;
-  position:relative;box-shadow:0 3px 10px rgba(8,52,90,.08)}
+  position:relative;box-shadow:0 3px 10px rgba(122,52,4,.08)}
 .msg.user{align-self:flex-end;background:var(--brand-tint);color:var(--ink);border-bottom-right-radius:5px}
 .msg.user::after{content:"";position:absolute;right:-5px;bottom:0;border:6px solid transparent;
   border-left-color:var(--brand-tint);border-bottom:0}
@@ -361,7 +405,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   border-right-color:#fff;border-bottom:0}
 .msg.typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
 .msg.typing::after{display:none}
-.msg.typing span{width:7px;height:7px;border-radius:50%;background:#B9CCDF;
+.msg.typing span{width:7px;height:7px;border-radius:50%;background:#F0C9A6;
   animation:typingBounce 1.1s ease-in-out infinite}
 .msg.typing span:nth-child(2){animation-delay:.15s}
 .msg.typing span:nth-child(3){animation-delay:.3s}
@@ -382,7 +426,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .news-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #newsRefreshBtn{background:#fff;border-color:var(--brand);color:var(--brand-dark)}
 .news-updated{color:var(--muted);font-size:.8rem;margin:2px 0 10px;min-height:1.05em}
-.news-item{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;
+.news-item{display:block;background:var(--card);border-radius:16px;
   box-shadow:var(--shadow);padding:16px;color:var(--ink);text-decoration:none}
 .news-item b{display:block;line-height:1.45}
 .news-item span{color:var(--muted);font-size:.85rem}
@@ -395,7 +439,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   font-size:.95rem;font-weight:700;padding:9px 10px;border-radius:999px;cursor:pointer;min-height:42px}
 .seg-btn.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
 .news-deck{margin-top:4px}
-.news-slide{background:var(--card);border:1px solid var(--line);border-radius:20px;
+.news-slide{background:var(--card);border-radius:20px;
   box-shadow:var(--shadow);padding:22px 20px 18px;min-height:300px;display:flex;flex-direction:column}
 .news-slide.from-right{animation:newsInR .28s ease}
 .news-slide.from-left{animation:newsInL .28s ease}
@@ -424,7 +468,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .biz-chips{margin-top:0}
 .biz-list{gap:12px}
 .biz-row{display:flex;align-items:center;gap:10px;background:var(--card);
-  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 14px 16px}
+  border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 14px 16px}
 .biz-row-main{flex:1;min-width:0}
 .biz-name{margin:0;font-weight:700;font-size:1.02rem;line-height:1.35;color:var(--ink)}
 .biz-rating{display:inline-block;margin-left:8px;background:var(--brand-tint);color:var(--brand-dark);
@@ -435,9 +479,17 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   justify-content:center;background:#fff;border:1.5px solid var(--brand-dark);color:var(--brand-dark);
   transition:transform .13s ease}
 .biz-act:active{transform:scale(.97)}
+.biz-thumb{position:relative;flex:none;width:52px;height:52px;border-radius:14px;
+  overflow:hidden;background:var(--brand-tint);display:inline-flex;
+  align-items:center;justify-content:center;color:var(--brand)}
+.biz-thumb img.prod-photo{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block}
 .biz-featured{padding:20px}
+.biz-feat-photo{height:150px;border-radius:14px;overflow:hidden;
+  background:var(--brand-tint);margin-bottom:14px}
+.biz-feat-photo img.prod-photo{width:100%;height:100%;object-fit:cover;display:block}
 .biz-feat-name{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--ink);margin-top:12px;line-height:1.25}
-.biz-feat-addr{margin:6px 0 0;color:#46586C}
+.biz-feat-addr{margin:6px 0 0;color:var(--ink-2)}
 .biz-feat-phone{margin:2px 0 0;color:var(--brand-dark);font-weight:700;font-variant-numeric:tabular-nums}
 .biz-actions{display:flex;gap:10px;margin-top:16px}
 .biz-actions .btn{flex:1}
@@ -446,15 +498,13 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .biz-empty{text-align:center;padding:18px 0;margin:0}
 .biz-famous{display:inline-block;margin-left:8px;background:#FBF0D3;color:#8A6410;
   border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800;vertical-align:2px;white-space:nowrap}
-.biz-row-hl{border-color:#E4C87F;background:#FFFDF4}
+.biz-row-hl{border:1px solid #E4C87F;background:#FFFDF4}
 
-/* ---------- Emergency & important numbers (v11) ----------
-   The one deliberate non-blue accent in the app: a soft red tint so
-   the card reads "urgent" at a glance, kept pale, never alarming. */
-/* ---------- Category selector bar (v12) ----------
-   Horizontally scrollable chip row inside the sticky blue header,
-   below the search bar. Single line, chips never wrap, so nothing
-   can overlap the header text. Active chip = white pill. */
+/* ---------- Category selector bar (v12; slim form, v15) ----------
+   Horizontally scrollable chip row inside the sticky orange
+   header, above the search card. Single line, chips never wrap,
+   so nothing can overlap the header text. Active chip = white
+   pill. Hidden on Home (the icon grid replaces it there). */
 .catbar{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:2px 1px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catbar::-webkit-scrollbar{display:none}
@@ -494,10 +544,9 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
    Any element a jump can land on (the Emergency chip's
    scrollIntoView, view sections, first content cards) keeps its
    heading clear of the sticky header + category bar via
-   --anchor-offset (derivation in :root above). This replaces the
-   v12 one-off #bizEmergency 170px rule. #installCard is deliberately
-   excluded: it is scrolled with block:"center", which already
-   guarantees full visibility. */
+   --anchor-offset (derivation in :root above). #installCard is
+   deliberately excluded: it is scrolled with block:"center",
+   which already guarantees full visibility. */
 .view,#bizEmergency,#bizFeatured,#busCard,#movCard{scroll-margin-top:var(--anchor-offset)}
 
 /* ---------- Businesses → Bus/Movies entry cards (v12) ---------- */
@@ -511,6 +560,9 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .go-sub{color:var(--muted);font-size:.88rem}
 .go-arrow{flex:none;font-size:1.5rem;color:var(--brand-dark);font-weight:700}
 
+/* ---------- Emergency & important numbers (v11) ----------
+   The one deliberate red accent in the app: a soft red tint so
+   the card reads "urgent" at a glance, kept pale, never alarming. */
 .biz-emergency{border:1px solid #F0C4BC;background:#FFF8F6;padding:20px}
 .emg-title{color:#A93226}
 .emg-nat{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid #F3D9D4}
@@ -526,11 +578,13 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .emg-local-row{box-shadow:none}
 .emg-act{border-color:#B03A2E;color:#B03A2E}
 
-/* ---------- Bottom nav (white bar, hairline top) ---------- */
+/* ---------- Bottom nav (white bar, hairline top) ----------
+   v15: active tab = orange icon on a soft tint pill + orange
+   label and dot (the Ask tab's mic keeps its filled circle). */
 .bottom-nav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
   display:flex;background:#fff;border-top:1px solid var(--line);
-  box-shadow:0 -4px 18px rgba(8,52,90,.07);
+  box-shadow:0 -4px 18px rgba(122,52,4,.07);
   padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20;
 }
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -541,6 +595,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .bottom-nav .nav-btn{font-size:.72rem}
 .nav-btn .lbl{position:relative;padding-bottom:2px;white-space:nowrap}
 .nav-btn.active{color:var(--brand-dark)}
+.nav-btn.active>svg{background:var(--brand-tint);border-radius:999px;padding:6px;margin:-6px}
 .nav-btn.active .lbl::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
   bottom:-5px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
 .nav-mic-circle{width:44px;height:44px;border-radius:50%;background:var(--brand-tint);
@@ -550,7 +605,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .nav-btn[data-tab="ask"].active .lbl::after{background:var(--brand)}
 
 /* ---------- Login modal + sheets ---------- */
-.modal{position:fixed;inset:0;background:rgba(10,30,50,.5);display:flex;align-items:flex-end;
+.modal{position:fixed;inset:0;background:rgba(40,22,4,.5);display:flex;align-items:flex-end;
   justify-content:center;z-index:50}
 .modal-box{background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 28px;width:100%;
   max-width:480px;max-height:92dvh;overflow:auto;position:relative}
@@ -558,7 +613,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .modal-close{position:absolute;top:12px;right:12px;background:none;border:none;cursor:pointer;
   color:var(--muted);width:40px;height:40px;display:flex;align-items:center;justify-content:center}
 .modal-title{font-size:1.3rem}
-.demo-line{margin:10px 0 0;color:#46586C}
+.demo-line{margin:10px 0 0;color:var(--ink-2)}
 .demo-badge{background:#FFE066;color:#664D03;border-radius:6px;padding:1px 8px;font-weight:800}
 .modal-box label{display:block;font-weight:600;margin-top:18px}
 .modal-box input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;
@@ -571,7 +626,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 /* ---------- Quick-service sheets (Recharge / Exchange / Repair) ----------
    Bottom sheets reuse the .modal / .modal-box styling of the login
    sheet; these rules add selectable chip groups and field labels.
-   v8 chips: tint fill; selected = brand border + brand-dark text. */
+   Chips: tint fill; selected = brand border + brand-dark text. */
 .sheet-lbl{display:block;font-weight:600;margin-top:18px}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip-row .chip{background:var(--brand-tint);border-color:transparent;color:var(--ink)}
@@ -580,7 +635,9 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 /* ---------- Staff view (v13) ----------
    Footer-link entry only. Editor rows reuse the card + button
    system; fields follow the modal input styling (1.5px line border,
-   12–14px radius). The toast floats above the bottom nav. */
+   12–14px radius). The toast floats above the bottom nav. Plainer
+   than the customer views, but the same fonts, buttons and brand
+   colour, so it never clashes. */
 .staff-link-line{text-align:center;margin:2px 0 10px}
 .staff-link{background:none;border:none;cursor:pointer;color:var(--muted);
   font-size:.82rem;text-decoration:underline;padding:6px 10px}
@@ -598,6 +655,18 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .staff-row-btns{display:flex;gap:10px;margin-top:16px}
 .staff-row-btns .btn{flex:1}
 .staff-add .btn{margin-top:16px}
+/* v14: photo control (editor rows + Add forms). Fixed 84px thumb so
+   the row never changes height; the label is the upload button (the
+   file input inside it is hidden). */
+.staff-img{display:flex;gap:12px;align-items:center;margin-top:4px}
+.staff-img-thumb{flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;
+  background:var(--brand-tint);display:flex;align-items:center;justify-content:center}
+.staff-img-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.staff-img-ph{color:var(--brand);display:inline-flex}
+.staff-img-btns{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.staff-img-btns .btn{width:100%}
+.staff-up-btn{cursor:pointer;text-align:center}
+.staff-up-btn.is-disabled{opacity:.45;pointer-events:none}
 #view-staff .btn:disabled{opacity:.45}
 .staff-toast{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;
@@ -609,12 +678,13 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .skel-line,.skel-circle{animation:none;background:#E7EDF3}
+  .skel-line,.skel-circle{animation:none;background:#F3E9DC}
 }
 
 /* Very small screens: shrink the slide's art slot, never the text */
 @media(max-width:360px){
   .banner-art{width:60px;height:60px}
   .brand-name{font-size:1.42rem}
-  .idol-badge{width:64px;height:64px}
+  .mascot-avatar{width:56px;height:56px}
+  .cat-img{width:56px;height:56px}
 }

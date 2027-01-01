@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hello Teja! — Teja Mobiles, Chodavaram</title>
 <meta name="description" content="Hello Teja! — Teja Mobiles and Electronics, Chodavaram. Offers, Ask Teja, Chodavaram news, weather and panchangam.">
-<meta name="theme-color" content="#0B5FA5">
+<meta name="theme-color" content="#F07013">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -17,12 +17,16 @@
 <body>
 <div class="phone">
 
-  <!-- ===== Header: solid Royal Sea Blue retail band (sticky, solid;
-       shrinks on scroll). Row 1: badge | brand | toggle+icons.
-       Row 2: search bar. v8. ===== -->
+  <!-- ===== Header: Grab-style (v15, owner-approved from the Grab
+       mock; colour changed to the mascot's orange by the owner).
+       Warm-orange gradient band, sticky + solid, shrinks on scroll.
+       Row 1: mascot avatar | brand + greeting + date | toggle+icons.
+       Row 2: slim category selector (hidden on Home — the round
+       icon grid there takes its place). Row 3: the search card,
+       which OVERLAPS the band's bottom edge onto the page body. ===== -->
   <header class="app-header" id="appHeader">
    <div class="header-top">
-    <div class="idol-badge"><img src="assets/icon-192.png" alt="Sri Swayambhu Karya Siddhi Vinayaka, Chodavaram"></div>
+    <div class="mascot-avatar"><img src="assets/icon-192.png" alt="Hello Teja! mascot"></div>
     <div class="header-mid">
       <h1 class="brand-name">Hello Teja<span class="bang">!</span></h1>
       <p class="namaste-line"><span data-i18n="namasteLine"></span>
@@ -46,7 +50,18 @@
       </div>
     </div>
    </div>
-    <!-- Search: typing a query + Enter (or the go button) sends it to Ask Teja -->
+    <!-- Category selector bar (v12; slim form in v15): the owner's
+         model — a list of categories; tapping one shows the
+         corresponding data. Rendered by app.js (renderCatBar) so
+         labels follow the language toggle. Lives inside the sticky
+         header ABOVE the search card (so the card can overlap the
+         band's bottom edge), scrolls horizontally, never wraps.
+         Hidden on Home, where the round icon grid (#catGrid)
+         carries the same entries. -->
+    <nav class="catbar" id="catBar" aria-label="Categories"></nav>
+    <!-- Search card: typing a query + Enter (or the go button) sends
+         it to Ask Teja. v15: a white card overlapping the header's
+         bottom edge (Grab-style). -->
     <div class="search-bar">
       <span class="search-ic" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
@@ -56,13 +71,6 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
-    <!-- Category selector bar (v12): the owner's model — a list of
-         categories; tapping one shows the corresponding data.
-         Rendered by app.js (renderCatBar) so labels follow the
-         language toggle. Lives inside the sticky header, below the
-         search row, and scrolls horizontally — it never wraps over
-         or overlaps header text. -->
-    <nav class="catbar" id="catBar" aria-label="Categories"></nav>
   </header>
 
   <main>
@@ -99,6 +107,25 @@
         <button id="installClose" class="install-close" type="button" data-i18n-aria="installDismiss" aria-label="Dismiss">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+      </div>
+
+      <!-- Category icon grid (v15, Grab-style): the same 8 entries
+           as the header selector bar (CAT_CATS / CAT_VIEWS in
+           app.js), as round pastel icon circles in a 4-col grid.
+           Rendered by app.js (renderCatGrid) so labels + active
+           state follow the language toggle and current view. On
+           Home this grid replaces the slim chip bar's role. -->
+      <nav class="catgrid" id="catGrid" aria-label="Categories"></nav>
+
+      <!-- Idol card (v15): the real Swayambhu Vinayaka photo + name,
+           kept on Home as its own clean white card under the
+           search/grid area (the header now carries the mascot). -->
+      <div class="card idol-card">
+        <img class="idol-photo" src="assets/idol-192.png" alt="Sri Swayambhu Karya Siddhi Vinayaka, Chodavaram">
+        <div class="idol-txt">
+          <p class="idol-name" data-i18n="idolName"></p>
+          <p class="idol-sub" data-i18n="idolSub"></p>
+        </div>
       </div>
 
       <!-- Combined Today card: weather | panchangam -->
@@ -142,7 +169,7 @@
 
       <!-- Ask Teja card -->
       <div class="card ask-card">
-        <h2 class="ask-h"><span data-i18n="askWord1"></span> <span class="teal-text" data-i18n="askWord2"></span></h2>
+        <h2 class="ask-h"><span data-i18n="askWord1"></span> <span class="accent-text" data-i18n="askWord2"></span></h2>
         <p class="ask-te-line" data-i18n="askTeLine"></p>
         <p class="ask-sub" data-i18n="askSubHome"></p>
         <div class="mic-wrap">
@@ -184,7 +211,7 @@
       </div>
 
       <p class="foot-note" data-i18n="demoNote"></p>
-      <p class="version-line">Hello Teja! v13</p>
+      <p class="version-line">Hello Teja! v15.1</p>
       <!-- Staff entry (v13): footer link ONLY — deliberately discreet,
            not a bottom tab and not a category chip. -->
       <p class="staff-link-line"><button id="staffLink" class="staff-link" type="button">Staff · సిబ్బంది</button></p>
@@ -330,7 +357,11 @@
          again). Below it: WhatsApp price-change shortcuts, the
          product editor and the business editor. Lists show the
          MERGED data (Supabase tables over data.js); saves go
-         through staff-save and refresh the app immediately. -->
+         through staff-save and refresh the app immediately.
+         v14: every editor row and both Add forms carry a photo
+         control — photos are downscaled in the browser and
+         uploaded through staff-save into the public "images"
+         Storage bucket; the URL rides the normal upsert. -->
     <section class="view hidden" id="view-staff">
       <h1 class="view-title" data-i18n="staffTitle"></h1>
       <p class="view-sub" data-i18n="staffSub"></p>
@@ -370,6 +401,13 @@
       <div id="staffProdList" class="stack"></div>
       <div class="card staff-add">
         <h3 class="card-title" data-i18n="staffAddProductTitle"></h3>
+        <div class="staff-img">
+          <div class="staff-img-thumb" id="spImgThumb"><span class="staff-img-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
+          <div class="staff-img-btns">
+            <label class="btn btn-outline staff-up-btn" id="spImgLabel"><span data-i18n="staffUploadPhoto"></span><input type="file" id="spImgFile" accept="image/*" hidden></label>
+            <button class="btn btn-outline" type="button" id="spImgRemove" data-i18n="staffRemovePhoto"></button>
+          </div>
+        </div>
         <label class="staff-f"><span data-i18n="staffName"></span>
           <input id="spName" type="text"></label>
         <div class="staff-2col">
@@ -394,6 +432,13 @@
       <div id="staffBizList" class="stack"></div>
       <div class="card staff-add">
         <h3 class="card-title" data-i18n="staffAddBizTitle"></h3>
+        <div class="staff-img">
+          <div class="staff-img-thumb" id="sbImgThumb"><span class="staff-img-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
+          <div class="staff-img-btns">
+            <label class="btn btn-outline staff-up-btn" id="sbImgLabel"><span data-i18n="staffUploadPhoto"></span><input type="file" id="sbImgFile" accept="image/*" hidden></label>
+            <button class="btn btn-outline" type="button" id="sbImgRemove" data-i18n="staffRemovePhoto"></button>
+          </div>
+        </div>
         <label class="staff-f"><span data-i18n="staffName"></span>
           <input id="sbName" type="text"></label>
         <div class="staff-2col">

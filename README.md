@@ -1,4 +1,148 @@
-# Hello Teja! — PWA v13 (local demo build)
+# Hello Teja! — PWA v15.1 (local demo build)
+
+## v15.1 — 3D colour category icons in the Home grid (2 Jan 2027)
+**Presentation only — destinations and wiring unchanged.** The
+owner supplied a screenshot of colourful 3D-style category icons
+("use the color images like this or even better") and it was
+sliced into 8 round icons (`assets/cat-shop.png`, `cat-offers`,
+`cat-ask`, `cat-news`, `cat-directory`, `cat-bus`, `cat-movies`,
+`cat-emergency` — each 200×200, the icon already inside its
+pastel disc on white corners). The Home grid (`renderCatGrid`)
+now shows each image as a circle (`.cat-img`, 64px,
+`border-radius:50%` + `object-fit:cover`, so the white corners
+crop away) instead of the v15 SVG glyph in a pastel CSS circle;
+the v15 `.cat-circle`/`.cc-*` styles and the `CAT_ICONS` SVG
+map are gone. Active state unchanged: orange ring around the
+image + dark-orange label. Grid labels follow the owner's
+screenshot for two entries — **Shop** (షాపు) and **Directory**
+(డైరెక్టరీ), via new i18n keys `catGridShop`/`catGridBiz` —
+while the other six reuse the existing labels; the slim chip
+bar on other views keeps **Today / Businesses** (split via
+`CAT_GRID_LABEL_KEYS`, grid-only). The 8 PNGs join the service
+worker shell list. Footer label reads "Hello Teja! v15.1";
+cache bumped to `hello-teja-v15.1`.
+
+## v15 — Grab-style restyle in the mascot's orange (2 Jan 2027)
+**Skin only — no behaviour changes.** The owner approved the
+**Grab super-app layout** from the reference mock, then changed
+the colour from Grab green to **the mascot logo's orange**. This
+supersedes the v8 Royal Sea Blue skin (kept below as history);
+the v14.1 mascot icon stays.
+
+**Layout (Grab pattern)**: solid brand header band → **search
+card overlapping the header's bottom edge** (white card, 14px
+radius, soft shadow, negative bottom margin; it still submits to
+Ask Teja exactly as before) → **round icon grid** for the 8
+categories → soft-grey body (`#F7F7F5`), **white cards, 16px
+radius, one soft warm shadow, no card borders**. The header now
+carries the **mascot** (`assets/icon-192.png`) as a round avatar;
+the **real idol stays on Home** as a clean white card (photo +
+name, new i18n keys `idolName`/`idolSub`) under the grid.
+
+**Category navigation**: the grid (`#catGrid` in Home,
+`renderCatGrid` in app.js) renders the same `CAT_CATS` entries
+with the same `CAT_VIEWS` wiring, `goCat()` handler and active
+state as the header chip bar — pastel circles (warm family:
+amber / orange / rose / gold / terracotta / pink / red; active =
+orange ring). The slim chip bar remains in the header for all
+other views and is hidden on Home, where the grid takes its
+role. To let the search card overlap, the slim bar moved above
+it inside the header; the scrolled-header height is unchanged
+in effect, so `--anchor-offset` stays 180px (derivation updated
+in styles.css).
+
+**Colour tokens**: header gradient `#FF9E2C → #F07013` (the
+logo's sampled background is `#F07013`); `--brand #F07013`,
+`--brand-dark #C2570A` (buttons' active state, text accents,
+prices), `--brand-tint #FFF1E2`, ink `#1C1C1E`, muted `#6B7280`.
+Primary buttons, active states and icon accents are orange;
+the SVG product/weather art palette in app.js was swapped to
+the same warm family (presentation strings only). Bottom nav:
+white, active tab = orange icon on a tint pill + orange label
+(Ask keeps its filled circle). **WhatsApp buttons stay WhatsApp
+green — the only green left.** Manifest `theme_color` is now
+`#F07013`. Staff view keeps the same fonts/buttons in the new
+tokens (plainer, but no clash).
+
+Verified: `node --check` (app.js / data.js / sw.js); i18n
+parity **238 te = 238 en** (2 new idol keys in both); a node
+extraction smoke test (**107/107**) over the real functions —
+all 8 `CAT_CATS` resolve through `CAT_VIEWS` to real views,
+grid + slim bar render 8 entries with correct labels in both
+languages, the slim bar hides on Home and returns off Home,
+grid/bar clicks route through `goCat` (Bus → bus, Emergency →
+biz + active chip, Movies → movies), all views and the staff
+markup intact, `$()` ID parity (only the 5 known
+runtime-generated IDs are non-static, same as v14); local
+server returned HTTP 200 for every app file. Footer label
+reads "Hello Teja! v15"; service-worker cache bumped to
+`hello-teja-v15`. **Not visually verified** — there is no
+headless screenshot tool on this machine; the first visual
+check is opening v15 on a phone (header overlap, grid and
+Telugu label fit at ~360–480px widths).
+
+## v14 — Staff photo uploads for products & businesses (2 Jan 2027)
+Staff can now put a **real photo** on any product or business, from
+the same Staff page — no other tool needed.
+
+**Storage & flow**: photos live in the public Supabase Storage
+bucket **`images`** (public read; the URL shape is
+`https://cpxzhvdcacrllmnnhcbd.supabase.co/storage/v1/object/public/images/<kind>/<slug>-<stamp>.jpg`).
+Uploads go **only** through staff-save **v3**
+(`backend/supabase/functions/staff-save/index.ts`): `POST {pin,
+action: "upload_image", kind: "product"|"business", slug: <item
+name>, ext: "jpg", dataBase64}` → `{ok: true, url}` or `{error}`
+(**413 `image_too_large`** above ~1.5MB). The function writes with
+the service-role key — the app never touches Storage directly.
+Both tables gained an **`image_url`** column, and upsert payloads
+now accept `imageUrl` on the product/business object, so the URL
+persists through the row's normal save.
+
+**Client-side sizing**: on pick, the photo is downscaled in the
+browser (canvas, **max 900px on the long edge, JPEG quality
+0.82** — always JPEG, so files stay small and every phone can
+display them) and sent as base64. A normal phone photo lands far
+under the server cap; the 413 path still exists and shows a clear
+"photo too large" message (wrong PIN and network failures get
+their own bilingual messages).
+
+**Editor**: every product/business row — and both Add-new forms —
+has a photo block: current thumbnail (or a camera placeholder),
+**Upload photo** (file picker, `accept="image/*"`) and **Remove**.
+Uploading sets the row's photo and **auto-saves the row** through
+the normal upsert ("Photo saved ✓"); Remove clears it and saves
+the same way. Add forms upload first using the entered name as the
+slug (a name is required first — the control says so) and attach
+the URL when staff tap Add. Controls follow the usual gating:
+disabled until the PIN verifies / when the backend is off.
+
+**Merge & display**: the v13 merge now also carries the table's
+`image_url` → `imageUrl` (a present column wins — `""` clears a
+data.js photo; an absent column leaves data.js untouched;
+appended rows carry it too). Wherever a product shows its SVG
+illustration (offer cards, the featured banner) or a business
+appears in the directory (rows, and the featured business card as
+a photo strip), a valid http(s) `imageUrl` is rendered as a photo
+layered **over** the existing illustration inside the same
+fixed-size tile: `object-fit: cover`, `loading="lazy"`, no layout
+shift, and `onerror` removes the `<img>` so the illustration
+underneath shows — never a broken-image icon. Items without a
+photo look exactly as they did in v13.
+
+Verified: `node --check`; i18n parity 236 te = 236 en (8 new photo
+keys); a node extraction smoke test (59/59) over the real
+functions — `validImgUrl` accept/reject cases, photo rendering in
+offer card / featured slide / business row (and clean fallback
+for empty or invalid URLs), merge carrying/clearing/preserving
+`imageUrl` for both entities plus tombstones, the pure upload
+helpers (`imgTargetSize`, `b64FromDataUrl`, `buildUploadBody`
+contract shape, `classifyUploadResult` ok/too_large/bad_pin/fail),
+`staffUploadImage` against a stub post + stubbed resize (payload
+captured and checked; 413→too_large, 401→bad_pin), and the staff
+editor rendering photo controls for both entities (thumb,
+`data-imgurl`, disabled state when saves are off). Footer label
+reads "Hello Teja! v14"; service-worker cache bumped to
+`hello-teja-v14`.
 
 ## v13 — Staff data routes: sheet importer, in-app Staff admin (products + businesses), WhatsApp updates (1 Jan 2027)
 Shop staff can now keep prices, products and the business directory

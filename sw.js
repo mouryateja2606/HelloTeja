@@ -1,9 +1,12 @@
 /* Hello Teja! service worker — caches the app shell; live data stays network-first. */
-const VERSION = "hello-teja-v13";
+const VERSION = "hello-teja-v15.1";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./data.js",
   "./manifest.webmanifest",
   "./assets/icon-192.png", "./assets/icon-512.png", "./assets/icon-64.png",
+  "./assets/cat-shop.png", "./assets/cat-offers.png", "./assets/cat-ask.png",
+  "./assets/cat-news.png", "./assets/cat-directory.png", "./assets/cat-bus.png",
+  "./assets/cat-movies.png", "./assets/cat-emergency.png",
 ];
 
 self.addEventListener("install", (e) => {
