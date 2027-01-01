@@ -1,4 +1,49 @@
-# Hello Teja! — PWA v10 (local demo build)
+# Hello Teja! — PWA v11 (local demo build)
+
+## v11 — Emergency numbers + Temples, Schools & Colleges, Function Halls (1 Jan 2027)
+The Businesses tab grows in the two directions the owner picked
+first from the expansion list: an emergency section and three new
+directory categories. Everything else (v10 data/UI, the v9 Gemini
+wiring) is untouched.
+
+- **Emergency & Important Numbers card** — rendered at the very top
+  of the Businesses view, above the featured Teja Mobiles card, in a
+  soft red tint (the one deliberate non-blue accent in the app, so
+  it reads "urgent" at a glance). National numbers are a constant
+  in `app.js` (`NATIONAL_EMERGENCY`) — **Police 112, Ambulance 108,
+  Fire 101, Child Helpline 1098, Women's Helpline 181** — each a
+  big whole-row `tel:` link, because in an emergency nobody should
+  hunt for a button. Below them, local offices from
+  `emergencyLocal` in `data.js` in the same row style as business
+  listings (Call only when a phone exists, Directions always).
+- **Local emergency data:** Places search (`local-search` +
+  `places details`), 1 Jan 2027 — **3 entries, 2 with phones**:
+  Chodavaram Police Station (Venkannapalem, +91 61842 32750),
+  Post Office (Kottur–S.Peta Road, +91 89342 45470), MRO Office
+  (SH-38, Chodavaram Road — no phone returned, Directions only).
+  Searched but **not returned by the tool, so deliberately absent**:
+  the APEPDCL/electricity office and the Municipality office in
+  Chodavaram. If staff verify a number for either, add it to
+  `emergencyLocal` in the same format — never add from memory.
+- **Three new categories** appended to `businesses` in `data.js`
+  (same Places source and same rules — only tool-returned facts,
+  no invented phones/ratings): **Temples 4** (1 with phone),
+  **Schools & Colleges 9** (4 with phones), **Function Halls 8**
+  (5 with phones). Directory total is now **57 entries, 39 with
+  phones**. The category chips pick the new categories up
+  automatically (they are data-driven from `BIZ_CAT_ORDER` +
+  presence in the data); labels are the `bizCat_temples /
+  bizCat_schools / bizCat_halls` i18n keys, te + en.
+- **The Vinayaka temple leads the Temples list:** "Sri Swayambhu
+  Karya Siddhi Vinayaka Swamy Temple" (Bazaar Street, no phone
+  returned) carries `highlight: true`, which renders a gold
+  "Famous" badge and a warm row tint. Note `highlight` is NOT the
+  `featured` flag — `featured` stays unique to Teja Mobiles (it
+  pins the shop card and excludes the row from the list).
+- **Verify before public launch:** as with v10, listings are
+  informational, sourced from a public places index on the date
+  above; spot-check the emergency numbers and hospital/bank
+  entries before the QR poster goes fully public.
 
 ## v10 — Businesses tab: Chodavaram local directory (1 Jan 2027)
 The bottom nav is now **5 tabs** — Home / Offers / Ask / News /

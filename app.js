@@ -203,6 +203,12 @@
       bizCat_banks: "బ్యాంకులు / ATM", bizCat_grocery: "కిరాణా", bizCat_electronics: "మొబైల్ / ఎలక్ట్రానిక్స్",
       bizCat_lodging: "లాడ్జింగ్", bizCat_salon: "సెలూన్", bizCat_petrol: "పెట్రోల్ బంకులు",
       bizCat_travel: "బస్సు / ప్రయాణం",
+      bizCat_temples: "దేవాలయాలు", bizCat_schools: "పాఠశాలలు & కళాశాలలు",
+      bizCat_halls: "ఫంక్షన్ హాళ్లు",
+      bizFamous: "ప్రసిద్ధి చెందినది",
+      emgTitle: "అత్యవసర & ముఖ్య నంబర్లు",
+      emgPolice: "పోలీస్", emgAmbulance: "అంబులెన్స్", emgFire: "అగ్నిమాపక",
+      emgChild: "పిల్లల హెల్ప్‌లైన్", emgWomen: "మహిళా హెల్ప్‌లైన్",
       loginTitle: "లాగిన్",
       loginDemoNote: "ఇది డెమో OTP మాత్రమే — MSG91 ఇంకా సెటప్ కాలేదు, అసలు SMS రాదు.",
       phoneLabel: "మొబైల్ నంబర్",
@@ -331,6 +337,12 @@
       bizCat_banks: "Banks & ATMs", bizCat_grocery: "Grocery", bizCat_electronics: "Mobiles & Electronics",
       bizCat_lodging: "Lodging", bizCat_salon: "Salons", bizCat_petrol: "Petrol Bunks",
       bizCat_travel: "Bus & Travel",
+      bizCat_temples: "Temples", bizCat_schools: "Schools & Colleges",
+      bizCat_halls: "Function Halls",
+      bizFamous: "Famous",
+      emgTitle: "Emergency & Important Numbers",
+      emgPolice: "Police", emgAmbulance: "Ambulance", emgFire: "Fire",
+      emgChild: "Child Helpline", emgWomen: "Women's Helpline",
       loginTitle: "Login",
       loginDemoNote: "Demo OTP only — MSG91 is not connected yet, no real SMS is sent.",
       phoneLabel: "Mobile number",
@@ -1421,17 +1433,21 @@
   $("newsModeSlides").addEventListener("click", () => setNewsMode("slides"));
   $("newsModeList").addEventListener("click", () => setNewsMode("list"));
 
-  /* ================= Businesses directory (v10) =================
+  /* ================= Businesses directory (v10, v11) =================
    * Chodavaram local directory from D.businesses (data.js — Places
    * search, 1 Jan 2027; only tool-returned facts are stored, so a
    * business without a phone simply gets no Call button, and the
    * rating chip renders only when a listing actually has one).
+   * v11: an Emergency & Important Numbers card (national constants
+   * + D.emergencyLocal) renders above the featured shop card, and
+   * the directory gained temples / schools / halls categories.
    * Teja Mobiles (featured:true) renders as the pinned card on top
    * and is excluded from the rows. Rows filter by category chip +
    * name search, both purely client-side. Directions always works:
    * a Google Maps search link for "<name>, Chodavaram". */
   const BIZ_CAT_ORDER = ["food", "health", "pharmacy", "banks", "grocery",
-    "electronics", "lodging", "salon", "petrol", "travel"];
+    "electronics", "lodging", "salon", "petrol", "travel",
+    "temples", "schools", "halls"];
   let bizCat = "all", bizQuery = "";
   const bizCatLabel = (c) => t("bizCat_" + c) || c;
   const mapsLink = (name) =>
@@ -1458,6 +1474,54 @@
       </article>`;
   }
 
+  /* ---------- Emergency & important numbers (v11) ----------
+   * National numbers are standard public facts (India-wide), kept
+   * here as a constant. Local offices come from D.emergencyLocal
+   * (data.js — Places search, 1 Jan 2027; only tool-returned
+   * entries, so a local office without a phone gets Directions
+   * only, exactly like a business row). National rows are whole-row
+   * tel: links — in an emergency nobody should hunt for a button. */
+  const NATIONAL_EMERGENCY = [
+    { num: "112", labelKey: "emgPolice" },
+    { num: "108", labelKey: "emgAmbulance" },
+    { num: "101", labelKey: "emgFire" },
+    { num: "1098", labelKey: "emgChild" },
+    { num: "181", labelKey: "emgWomen" },
+  ];
+  const CALL_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>`;
+  const NAV_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7 7 7z"/><path d="M12 8v8M9.5 10.5 12 8l2.5 2.5" opacity=".65"/></svg>`;
+
+  function emgLocalRow(b) {
+    const sub = [b.area, SHOP.town].filter(Boolean).join(" · ");
+    const call = b.phone
+      ? `<a class="biz-act emg-act" href="tel:${esc(b.phone)}" aria-label="${esc(t("bizCall"))}: ${esc(b.name)}">${CALL_SVG}</a>` : "";
+    return `<article class="biz-row emg-local-row">
+        <div class="biz-row-main">
+          <p class="biz-name">${esc(b.name)}</p>
+          <p class="biz-sub">${esc(sub)}</p>
+        </div>
+        <div class="biz-row-actions">${call}
+          <a class="biz-act emg-act" target="_blank" rel="noopener" href="${mapsLink(b.name)}" aria-label="${esc(t("bizDirections"))}: ${esc(b.name)}">${NAV_SVG}</a>
+        </div>
+      </article>`;
+  }
+
+  function renderBizEmergency() {
+    const host = $("bizEmergency");
+    const nat = NATIONAL_EMERGENCY.map((e) =>
+      `<a class="emg-call-row" href="tel:${e.num}">
+         <span class="emg-num">${e.num}</span>
+         <span class="emg-label">${esc(t(e.labelKey))}</span>
+         <span class="emg-call-ic">${CALL_SVG}</span>
+       </a>`).join("");
+    const locals = (D.emergencyLocal || []).map(emgLocalRow).join("");
+    host.innerHTML = `<section class="card biz-emergency">
+        <h2 class="card-title emg-title">${esc(t("emgTitle"))}</h2>
+        <div class="emg-nat">${nat}</div>
+        ${locals ? `<div class="emg-locals">${locals}</div>` : ""}
+      </section>`;
+  }
+
   function renderBizChips() {
     const host = $("bizChips");
     const present = BIZ_CAT_ORDER.filter((c) =>
@@ -1473,13 +1537,15 @@
     const sub = [bizCatLabel(b.cat), b.area, SHOP.town].filter(Boolean).join(" · ");
     const rating = (typeof b.rating === "number")
       ? `<span class="biz-rating">★ ${b.rating.toFixed(1)}</span>` : "";
+    const famous = b.highlight
+      ? `<span class="biz-famous">★ ${esc(t("bizFamous"))}</span>` : "";
     const call = b.phone
       ? `<a class="biz-act" href="tel:${esc(b.phone)}" aria-label="${esc(t("bizCall"))}: ${esc(b.name)}">
            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
          </a>` : "";
-    return `<article class="biz-row">
+    return `<article class="biz-row${b.highlight ? " biz-row-hl" : ""}">
         <div class="biz-row-main">
-          <p class="biz-name">${esc(b.name)}${rating}</p>
+          <p class="biz-name">${esc(b.name)}${rating}${famous}</p>
           <p class="biz-sub">${esc(sub)}</p>
         </div>
         <div class="biz-row-actions">${call}
@@ -1502,6 +1568,7 @@
   }
 
   function renderBiz() {
+    renderBizEmergency();
     renderBizFeatured();
     renderBizChips();
     renderBizList();

@@ -177,7 +177,7 @@
       </div>
 
       <p class="foot-note" data-i18n="demoNote"></p>
-      <p class="version-line">Hello Teja! v10</p>
+      <p class="version-line">Hello Teja! v11</p>
     </section>
 
     <!-- ===== OFFERS ===== -->
@@ -231,14 +231,17 @@
       </div>
     </section>
 
-    <!-- ===== BUSINESSES (v10): Chodavaram local directory.
-         Data: D.businesses in data.js (Places search, 1 Jan 2027).
-         Teja Mobiles is the featured card; the rest filter by
+    <!-- ===== BUSINESSES (v10, v11): Chodavaram local directory.
+         Data: D.businesses + D.emergencyLocal in data.js (Places
+         search, 1 Jan 2027). v11: the Emergency & Important Numbers
+         card (rendered by JS into #bizEmergency) sits on top, then
+         Teja Mobiles as the featured card; the rest filter by
          category chips + name search. Call shows only when the
          listing has a phone; Directions always (Maps search). ===== -->
     <section class="view hidden" id="view-biz">
       <h1 class="view-title" data-i18n="bizTitle"></h1>
       <p class="view-sub" data-i18n="bizSub"></p>
+      <div id="bizEmergency"></div>
       <div id="bizFeatured"></div>
       <div class="biz-search">
         <span class="search-ic" aria-hidden="true">

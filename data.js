@@ -116,7 +116,11 @@ window.HELLO_TEJA = {
    * STAFF: edit this list like the catalog — add/remove entries,
    * fix a phone, and the Businesses tab updates. Category keys:
    * food, health, pharmacy, banks, grocery, electronics, lodging,
-   * salon, petrol, travel.
+   * salon, petrol, travel, temples, schools, halls (last three
+   * added in v11, same Places source, 1 Jan 2027).
+   * `highlight: true` pins a gold "Famous" badge on a row (used for
+   * the Swayambhu Vinayaka temple) — it does NOT pin the row to the
+   * top; only `featured: true` does that (Teja Mobiles only).
    * ============================================================ */
   businesses: [
     /* Our own shop — pinned as the featured card (details mirror `shop` above). */
@@ -204,5 +208,63 @@ window.HELLO_TEJA = {
 
     // ---- Bus & travel ----
     { name: "APSRTC Bus Stand", cat: "travel", area: "RTC Complex, Main Road" },
+
+    // ---- Temples (v11) ----
+    { name: "Sri Swayambhu Karya Siddhi Vinayaka Swamy Temple", cat: "temples",
+      area: "Bazarstret", highlight: true },
+    { name: "Shivalayam", cat: "temples", area: "SH 142" },
+    { name: "Venkateswara Swamy Temple", cat: "temples",
+      area: "Near Ramalayam", phone: "+918886838840" },
+    { name: "Sri Santoshinatha temple, chodavaram", cat: "temples" },
+
+    // ---- Schools & colleges (v11) ----
+    { name: "ZP High School", cat: "schools" },
+    { name: "Gayathri High School", cat: "schools" },
+    { name: "Vasavi School", cat: "schools" },
+    { name: "Bhashyam Public School", cat: "schools", area: "Ankupalem Rd" },
+    { name: "Surya Mahathi Public School", cat: "schools",
+      area: "Laxmipuram, Road", phone: "+919441515855" },
+    { name: "KIDZEE Play School", cat: "schools", phone: "+919453039580" },
+    { name: "Govt. Junior College", cat: "schools", area: "Colony Main Rd" },
+    { name: "Ushodaya Degree College CDM", cat: "schools",
+      area: "Chodavaram Rd", phone: "+918985025873" },
+    { name: "Govt. Degree College", cat: "schools",
+      area: "Colony Main Rd", phone: "+919440328736" },
+
+    // ---- Function halls (v11) ----
+    { name: "Sri Sitaram Kumar AC Function Hall", cat: "halls",
+      area: "SH-38, Chodavaram Road", phone: "+919212708204" },
+    { name: "Subharao Kalyana Mandapam", cat: "halls",
+      area: "BN Road, opp. Vinayaka Temple", phone: "+919866025309" },
+    { name: "V Convention Function Hall", cat: "halls", phone: "+918000800800" },
+    { name: "Vaiibhav Function Hall and Guest Rooms", cat: "halls",
+      phone: "+918934293494" },
+    { name: "OYO Flagship Madhava Function Hall", cat: "halls",
+      area: "Chodavaram Rd", phone: "+911246201530" },
+    { name: "Sai Devi Function Hall", cat: "halls",
+      area: "Annadanapuvari Street" },
+    { name: "RS Function Hall", cat: "halls", area: "SH-38, Chodavaram Rd" },
+    { name: "Sri Ravalamma Mini Function Hall", cat: "halls",
+      area: "Chodavaram Rd" },
+  ],
+
+  /* ============================================================
+   * EMERGENCY — local offices shown in the "Emergency & Important
+   * Numbers" card at the top of the Businesses tab (the national
+   * numbers 112 / 108 / 101 / 1098 / 181 are a constant in app.js).
+   * Source: Places search (local-search / places details),
+   * 1 Jan 2027 — only entries the tool returned are listed.
+   * Searched but NOT returned by the tool, so deliberately absent:
+   * the APEPDCL / electricity office and the Municipality office
+   * in Chodavaram. Do not add a number here from memory — verify
+   * first, then add it in the same format: name, area, phone
+   * (phone optional; without one the row shows Directions only).
+   * ============================================================ */
+  emergencyLocal: [
+    { name: "Chodavaram Police Station", area: "Venkannapalem",
+      phone: "+916184232750" },
+    { name: "Post office", area: "Kottur to p, s.peta Road",
+      phone: "+918934245470" },
+    { name: "MRO Office", area: "SH-38, Chodavaram Road" },
   ],
 };
