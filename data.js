@@ -101,4 +101,108 @@ window.HELLO_TEJA = {
     { te: "43 అంగుళాల TV ధర ఎంత?", en: "Price of 43 inch TV?" },
     { te: "Redmi Note 14 vs Samsung M35", en: "Redmi Note 14 vs Samsung M35" },
   ],
+
+  /* ============================================================
+   * BUSINESSES — Chodavaram local directory (Businesses tab).
+   * Source: Places search (local-search / places details),
+   * collected 1 Jan 2027. ONLY facts the Places tool returned are
+   * recorded here — a missing phone/rating means the tool did not
+   * return one, NOT that the business has none. Verify entries
+   * with the businesses before public launch; listings are
+   * informational only.
+   * Fields: name, cat (category key), area (short locality line),
+   * phone (optional, +91…), rating (optional, only if a source
+   * returns one — none did on 1 Jan 2027, so no entry has one yet).
+   * STAFF: edit this list like the catalog — add/remove entries,
+   * fix a phone, and the Businesses tab updates. Category keys:
+   * food, health, pharmacy, banks, grocery, electronics, lodging,
+   * salon, petrol, travel.
+   * ============================================================ */
+  businesses: [
+    /* Our own shop — pinned as the featured card (details mirror `shop` above). */
+    { name: "Teja Mobiles and Electronics", cat: "electronics",
+      area: "Opp. Shivalayam Arch", phone: "+919885777106", featured: true },
+
+    // ---- Food ----
+    { name: "Amaravathi AC Hotel", cat: "food", phone: "+919542990255" },
+    { name: "Sarigama Rajula Meals Hotel", cat: "food",
+      area: "SH-38, Chodavaram Road", phone: "+919849129928" },
+    { name: "Sai Ruchi AC Family Restaurant", cat: "food",
+      area: "Nowdu Veedhi", phone: "+919966782604" },
+    { name: "Afra Biryani Point", cat: "food",
+      area: "Ankupalem Rd", phone: "+919618081311" },
+    { name: "Trendy Restaurant", cat: "food",
+      area: "Opp. LIC Building, Vinayaka Temple" },
+    { name: "Sunnetha Hotel", cat: "food",
+      area: "SH-38, Chodavaram Road", phone: "+919491858562" },
+
+    // ---- Hospitals & clinics ----
+    { name: "Sri Rama Mother and Children Hospital", cat: "health",
+      area: "SH-38, Chodavaram Road", phone: "+918934247123" },
+    { name: "Sanjeevani Multi Speciality Hospital", cat: "health",
+      area: "Beside RTC Bus Stand, Kandarpa Colony", phone: "+919493785012" },
+    { name: "Lakshmi Children Hospital", cat: "health",
+      area: "Chodavaram Rd", phone: "+919963445513" },
+    { name: "S-Cure Hospital", cat: "health",
+      area: "Near Prabhakar Pan Shop", phone: "+919121365633" },
+    { name: "Government Hospital", cat: "health", area: "Devarapalli Rd" },
+
+    // ---- Pharmacy ----
+    { name: "MedPlus", cat: "pharmacy",
+      area: "D.No. 8-94", phone: "+918639346725" },
+    { name: "New Seshanandam Medical Stores", cat: "pharmacy",
+      area: "Kothuru Junction", phone: "+919247947247" },
+    { name: "Abhay Arogya Pharmacy", cat: "pharmacy",
+      area: "Vyapari Veedhi", phone: "+918074288865" },
+    { name: "Sunshine Pharmacy", cat: "pharmacy",
+      area: "Shop No. 23", phone: "+917799303531" },
+
+    // ---- Banks & ATMs ----
+    { name: "State Bank of India", cat: "banks",
+      area: "Kandarpa Street, near Srinivasa Theatre", phone: "+918934245039" },
+    { name: "Union Bank of India", cat: "banks",
+      area: "Main Road", phone: "+918934247373" },
+    { name: "Bank of India", cat: "banks", area: "Nowdu Veedhi" },
+    { name: "State Bank of India ATM", cat: "banks",
+      area: "SH-38, Chodavaram Road", phone: "+918026599990" },
+
+    // ---- Grocery & supermarkets ----
+    { name: "Reliance Smart Point", cat: "grocery", area: "Beside Axis Bank" },
+    { name: "SS Shopping Mall", cat: "grocery",
+      area: "Chodavaram Rd", phone: "+918934247103" },
+    { name: "Vuppala Venkateswarao Kirana and General Store", cat: "grocery",
+      area: "Chedikada Road, near Bus Stand", phone: "+919440334098" },
+
+    // ---- Mobiles & electronics ----
+    { name: "Big C Mobiles Chodavaram", cat: "electronics",
+      area: "Opp. RTC Bus Stand", phone: "+919247582888" },
+    { name: "Happi Mobiles Chodavaram", cat: "electronics",
+      area: "Main Road, Kandarpa Colony", phone: "+919652023666" },
+    { name: "Swamy Electronics and Accessories", cat: "electronics",
+      area: "Main Road, opp. RTC Complex", phone: "+919985586603" },
+    { name: "STAR Mobile and Computer Care", cat: "electronics",
+      area: "Main Road, near RTC Complex In-Gate", phone: "+919704714764" },
+
+    // ---- Hotels & lodging ----
+    { name: "Vagiswari Grand Hotel", cat: "lodging",
+      area: "Nowdu Veedhi", phone: "+919348044446" },
+    { name: "SSS Lodge", cat: "lodging", area: "Near RTC Complex" },
+
+    // ---- Salons ----
+    { name: "PNR Family Saloon", cat: "salon",
+      area: "Beside SS Mart", phone: "+919704444885" },
+    { name: "Ramya Beauty Parlour", cat: "salon",
+      area: "Vyapari Veedhi, near Andhra Bank", phone: "+919440131350" },
+    { name: "Shri Srinivasa Hair Style", cat: "salon", area: "SH-38" },
+
+    // ---- Petrol bunks ----
+    { name: "HP Petroleum Filling Station", cat: "petrol",
+      area: "Anakapalle–Madugula Road", phone: "+919440132466" },
+    { name: "IndianOil", cat: "petrol",
+      area: "Arjunagiri", phone: "+916300507840" },
+    { name: "Bharat Petroleum", cat: "petrol", phone: "+919346912057" },
+
+    // ---- Bus & travel ----
+    { name: "APSRTC Bus Stand", cat: "travel", area: "RTC Complex, Main Road" },
+  ],
 };

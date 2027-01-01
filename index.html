@@ -177,7 +177,7 @@
       </div>
 
       <p class="foot-note" data-i18n="demoNote"></p>
-      <p class="version-line">Hello Teja! v8.3</p>
+      <p class="version-line">Hello Teja! v10</p>
     </section>
 
     <!-- ===== OFFERS ===== -->
@@ -200,6 +200,7 @@
         <input id="askInput" type="text" autocomplete="off">
         <button type="button" id="askSendBtn" class="btn btn-primary" data-i18n="askBtn"></button>
       </div>
+      <p class="ask-ai-note muted small" data-i18n="askAiNote"></p>
     </section>
 
     <!-- ===== NEWS ===== -->
@@ -229,6 +230,33 @@
         <a class="btn btn-outline wide" target="_blank" rel="noopener" href="https://telugu.abplive.com/">ABP Desam</a>
       </div>
     </section>
+
+    <!-- ===== BUSINESSES (v10): Chodavaram local directory.
+         Data: D.businesses in data.js (Places search, 1 Jan 2027).
+         Teja Mobiles is the featured card; the rest filter by
+         category chips + name search. Call shows only when the
+         listing has a phone; Directions always (Maps search). ===== -->
+    <section class="view hidden" id="view-biz">
+      <h1 class="view-title" data-i18n="bizTitle"></h1>
+      <p class="view-sub" data-i18n="bizSub"></p>
+      <div id="bizFeatured"></div>
+      <div class="biz-search">
+        <span class="search-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        </span>
+        <input id="bizSearchInput" type="search" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="chip-row biz-chips" id="bizChips" role="group" aria-label="Business categories"></div>
+      <div id="bizList" class="stack biz-list"></div>
+      <div class="card biz-add">
+        <h2 class="card-title" data-i18n="bizAddTitle"></h2>
+        <p class="biz-add-sub" data-i18n="bizAddSub"></p>
+        <a class="btn btn-wa wide" id="bizAddBtn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          <span data-i18n="bizAddBtn"></span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <!-- ===== Bottom nav ===== -->
@@ -250,6 +278,10 @@
     <button class="nav-btn" type="button" data-tab="news">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
       <span class="lbl" data-i18n="navNews"></span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="biz">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 5.5 3h13L20 7M4 7h16M4 7v13h16V7M9.5 20v-6h5v6"/></svg>
+      <span class="lbl" data-i18n="navBiz"></span>
     </button>
   </nav>
 </div>

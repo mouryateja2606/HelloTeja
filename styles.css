@@ -360,6 +360,7 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
   display:inline-flex;align-items:center;gap:7px}
 .chip svg{flex:none;opacity:.85}
 .ask-form{display:flex;gap:8px;align-items:center}
+.ask-ai-note{margin:10px 2px 0;text-align:center}
 .ask-form input{flex:1;min-width:0;padding:13px 16px;border:1.5px solid var(--line);
   border-radius:999px;font-size:1rem;font-family:inherit;background:#fff;min-height:48px}
 .icon-btn.mic{flex:none;width:48px;height:48px}
@@ -402,6 +403,36 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .news-nav-btn{flex:1;font-size:1.35rem;line-height:1;padding:10px 0;min-height:48px}
 .news-nav-btn:disabled{opacity:.35;cursor:default}
 
+/* ---------- Businesses directory (v10) ---------- */
+.biz-search{display:flex;align-items:center;gap:8px;background:#fff;
+  border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;min-height:48px}
+.biz-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-family:inherit;font-size:1rem;color:var(--ink);min-height:40px}
+.biz-search input::placeholder{color:var(--muted)}
+.biz-chips{margin-top:0}
+.biz-list{gap:12px}
+.biz-row{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 14px 16px}
+.biz-row-main{flex:1;min-width:0}
+.biz-name{margin:0;font-weight:700;font-size:1.02rem;line-height:1.35;color:var(--ink)}
+.biz-rating{display:inline-block;margin-left:8px;background:var(--brand-tint);color:var(--brand-dark);
+  border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800;vertical-align:2px;white-space:nowrap}
+.biz-sub{margin:3px 0 0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.biz-row-actions{flex:none;display:flex;gap:8px}
+.biz-act{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;background:#fff;border:1.5px solid var(--brand-dark);color:var(--brand-dark);
+  transition:transform .13s ease}
+.biz-act:active{transform:scale(.97)}
+.biz-featured{padding:20px}
+.biz-feat-name{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--ink);margin-top:12px;line-height:1.25}
+.biz-feat-addr{margin:6px 0 0;color:#46586C}
+.biz-feat-phone{margin:2px 0 0;color:var(--brand-dark);font-weight:700;font-variant-numeric:tabular-nums}
+.biz-actions{display:flex;gap:10px;margin-top:16px}
+.biz-actions .btn{flex:1}
+.biz-add-sub{margin:8px 0 0;color:var(--muted)}
+.biz-add .btn{margin-top:14px}
+.biz-empty{text-align:center;padding:18px 0;margin:0}
+
 /* ---------- Bottom nav (white bar, hairline top) ---------- */
 .bottom-nav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
@@ -412,7 +443,10 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   border:none;background:none;color:var(--muted);font-size:.78rem;font-weight:600;
   padding:6px 2px;cursor:pointer;border-radius:14px;min-height:58px;justify-content:center}
-.nav-btn .lbl{position:relative;padding-bottom:2px}
+/* v10: five tabs — slightly smaller labels so the long Telugu
+   "వ్యాపారాలు" (Businesses) fits on one line at phone widths. */
+.bottom-nav .nav-btn{font-size:.72rem}
+.nav-btn .lbl{position:relative;padding-bottom:2px;white-space:nowrap}
 .nav-btn.active{color:var(--brand-dark)}
 .nav-btn.active .lbl::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
   bottom:-5px;width:5px;height:5px;border-radius:50%;background:var(--brand)}

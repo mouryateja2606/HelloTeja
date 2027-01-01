@@ -1,4 +1,12 @@
-/* Hello Teja! — app.js (v8.3, retail layout + Royal Sea Blue + news slides)
+/* Hello Teja! — app.js (v9, Ask Teja AI via Gemini backend + rule fallback)
+ * v9: Ask Teja can answer with REAL AI. When ASK_AI_ENDPOINT (below) is
+ * set, ask() POSTs {q, lang, catalog, history} to the Supabase Edge
+ * Function in backend/ (which holds the Gemini key — the key is NEVER
+ * in this file or the repo) and shows Gemini's answer; on ANY error or
+ * timeout it silently falls back to the rule-based engine. Endpoint
+ * empty (as shipped, and in the preview) = rules only. See
+ * backend/SETUP.md for the owner's go-live steps.
+ * (was: v8.3, retail layout + Royal Sea Blue + news slides)
  * v8.3: the News tab gains a Way2News-style SLIDES view alongside the
  * existing LIST view, with a [Slides | List] segmented toggle (Slides
  * is the default; the choice persists in "ht_news_view"). Slides show
@@ -66,7 +74,8 @@
  * Real: Open-Meteo weather, fatcalendar panchangam (fetched per language,
  *       location-verified), offers/catalog from data.js, WhatsApp links.
  * Demo: OTP login is simulated (MSG91 not yet connected) — labelled DEMO.
- * Placeholder: Ask Teja is rule-based over data.js (no AI backend yet).
+ * Ask Teja: rule-based over data.js by default; real Gemini AI when
+ *       ASK_AI_ENDPOINT is configured (v9, see backend/SETUP.md).
  * News: Google News RSS headlines (Telugu edition) fetched in-browser via
  *       public relays (rss2json, then allorigins). LEGAL-SAFE display:
  *       headline + publisher name + relative time ONLY — no article text,
@@ -78,6 +87,14 @@
   const D = window.HELLO_TEJA;
   const SHOP = D.shop;
   const $ = (id) => document.getElementById(id);
+
+  /* Ask Teja AI (v9): URL of the ask-teja Supabase Edge Function
+   * (backend/supabase/functions/ask-teja). EMPTY string = AI off and
+   * Ask Teja uses the rule-based engine only. The Gemini API key lives
+   * ONLY in the function's Supabase secrets — never in this file.
+   * Go-live steps: backend/SETUP.md. */
+  const ASK_AI_ENDPOINT = "";
+  const ASK_AI_TIMEOUT_MS = 12000;
   const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
   const waLink = (text) => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(text);
 
@@ -149,6 +166,7 @@
       askSub: "ఫోన్లు, TVల గురించి అడగండి. మాట్లాడటానికి మైక్ నొక్కండి.",
       askPlaceholder: "ఉదా: 15000 లోపు మంచి ఫోన్?",
       askBtn: "అడగండి",
+      askAiNote: "Teja సమాధానాలు Google Gemini AI ద్వారా · ధరలు ఎప్పుడూ మా దుకాణ జాబితా నుండే",
       newsTitle: "చోడవరం వార్తలు",
       newsSub: "వార్త చదవడానికి నొక్కండి — అసలు వార్తా సైట్‌లోనే తెరుచుకుంటుంది.",
       newsLocal: "చోడవరం వార్తలు — Google News",
@@ -168,7 +186,23 @@
       relMin: (n) => n + " నిమి. క్రితం",
       relHour: (n) => n + " గం. క్రితం",
       relDay: (n) => n + (n === 1 ? " రోజు క్రితం" : " రోజుల క్రితం"),
-      navHome: "హోమ్", navOffers: "ఆఫర్లు", navAsk: "అడగండి", navNews: "వార్తలు",
+      navHome: "హోమ్", navOffers: "ఆఫర్లు", navAsk: "అడగండి", navNews: "వార్తలు", navBiz: "వ్యాపారాలు",
+      bizTitle: "చోడవరం వ్యాపారాలు",
+      bizSub: "మన ఊరి దుకాణాలు, సేవలు — కాల్ చేయండి లేదా దారి చూడండి.",
+      bizSearchPh: "వ్యాపారం పేరు వెతకండి…",
+      bizFeatured: "మన దుకాణం",
+      bizCall: "కాల్ చేయండి",
+      bizDirections: "దారి చూడండి",
+      bizNoResults: "సరిపోయే వ్యాపారాలు లేవు. వెతుకులాట లేదా విభాగం మార్చండి.",
+      bizAddTitle: "మీ వ్యాపారం చేర్చండి — ఉచిత లిస్టింగ్",
+      bizAddSub: "చోడవరంలో మీ దుకాణం లేదా సేవ ఉందా? ఈ జాబితాలో ఉచితంగా చేర్చుకోండి.",
+      bizAddBtn: "WhatsApp లో అడగండి",
+      bizAddMsg: "నమస్కారం Teja Mobiles! నా వ్యాపారాన్ని Hello Teja! డైరెక్టరీలో చేర్చాలనుకుంటున్నాను. వ్యాపారం పేరు: , విభాగం: ",
+      bizCatAll: "అన్నీ",
+      bizCat_food: "భోజనం", bizCat_health: "ఆసుపత్రులు", bizCat_pharmacy: "మెడికల్ షాపులు",
+      bizCat_banks: "బ్యాంకులు / ATM", bizCat_grocery: "కిరాణా", bizCat_electronics: "మొబైల్ / ఎలక్ట్రానిక్స్",
+      bizCat_lodging: "లాడ్జింగ్", bizCat_salon: "సెలూన్", bizCat_petrol: "పెట్రోల్ బంకులు",
+      bizCat_travel: "బస్సు / ప్రయాణం",
       loginTitle: "లాగిన్",
       loginDemoNote: "ఇది డెమో OTP మాత్రమే — MSG91 ఇంకా సెటప్ కాలేదు, అసలు SMS రాదు.",
       phoneLabel: "మొబైల్ నంబర్",
@@ -260,6 +294,7 @@
       askSub: "Ask about phones & TVs. Tap the mic to speak.",
       askPlaceholder: "e.g. Best phone under 15000?",
       askBtn: "Ask",
+      askAiNote: "Teja AI answers by Google Gemini · Prices always from our shop list",
       newsTitle: "Chodavaram News",
       newsSub: "Tap to read — stories open on the original news site.",
       newsLocal: "Chodavaram news — Google News",
@@ -279,7 +314,23 @@
       relMin: (n) => n + " min ago",
       relHour: (n) => n + " hr ago",
       relDay: (n) => n + (n === 1 ? " day ago" : " days ago"),
-      navHome: "Home", navOffers: "Offers", navAsk: "Ask", navNews: "News",
+      navHome: "Home", navOffers: "Offers", navAsk: "Ask", navNews: "News", navBiz: "Businesses",
+      bizTitle: "Chodavaram Businesses",
+      bizSub: "Local shops & services in our town — tap to call or get directions.",
+      bizSearchPh: "Search a business name…",
+      bizFeatured: "Our shop",
+      bizCall: "Call",
+      bizDirections: "Directions",
+      bizNoResults: "No businesses match. Try another search or category.",
+      bizAddTitle: "Add your business — free listing",
+      bizAddSub: "Run a shop or service in Chodavaram? Get listed in this directory for free.",
+      bizAddBtn: "Ask on WhatsApp",
+      bizAddMsg: "Hello Teja Mobiles! I want to add my business to the Hello Teja! directory. Business name: , Category: ",
+      bizCatAll: "All",
+      bizCat_food: "Food", bizCat_health: "Hospitals", bizCat_pharmacy: "Pharmacy",
+      bizCat_banks: "Banks & ATMs", bizCat_grocery: "Grocery", bizCat_electronics: "Mobiles & Electronics",
+      bizCat_lodging: "Lodging", bizCat_salon: "Salons", bizCat_petrol: "Petrol Bunks",
+      bizCat_travel: "Bus & Travel",
       loginTitle: "Login",
       loginDemoNote: "Demo OTP only — MSG91 is not connected yet, no real SMS is sent.",
       phoneLabel: "Mobile number",
@@ -311,7 +362,7 @@
 
   /* ================= Tabs ================= */
   function switchTab(name) {
-    ["home", "offers", "ask", "news"].forEach((n) => {
+    ["home", "offers", "ask", "news", "biz"].forEach((n) => {
       $("view-" + n).classList.toggle("hidden", n !== name);
     });
     document.querySelectorAll(".nav-btn").forEach((b) =>
@@ -1014,26 +1065,92 @@
   // v6: only the welcome bubble is pre-seeded (never a full Q&A), and
   // asking the SAME question as the immediately previous one does not
   // append a duplicate pair — the input is focused instead.
+  // v9: chatHistory feeds the AI backend (last 3 Q&A are sent along);
+  // sends are throttled to one per 1.5s.
   let lastQ = "";
-  function resetChat() { lastQ = ""; $("chatLog").innerHTML = ""; addMsg(t("welcome"), "bot"); }
+  const chatHistory = []; // [{q, a}] — most recent last, capped at 10
+  let lastAskAt = 0;
+  function resetChat() {
+    lastQ = ""; chatHistory.length = 0;
+    $("chatLog").innerHTML = ""; addMsg(t("welcome"), "bot");
+  }
+  // Compact catalog for the AI backend: only the fields the backend's
+  // system instruction allows prices from (note in the current language).
+  function compactCatalog() {
+    return D.catalog.slice(0, 40).map((p) => ({
+      name: p.name,
+      price: p.price,
+      oldPrice: p.oldPrice || null,
+      note: pick(p, "note"),
+      brand: p.brand,
+      type: p.type,
+    }));
+  }
+  // POST the question to the ask-teja Edge Function. Resolves with the
+  // AI answer text; rejects on network error, timeout, bad status or an
+  // empty answer — ask() treats every rejection the same way (fallback).
+  async function askAI(q) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ASK_AI_TIMEOUT_MS);
+    try {
+      const res = await fetch(ASK_AI_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          q: q,
+          lang: lang,
+          catalog: compactCatalog(),
+          history: chatHistory.slice(-3),
+        }),
+      });
+      if (!res.ok) throw new Error("ask-ai http " + res.status);
+      const data = await res.json();
+      if (!data || typeof data.answer !== "string" || !data.answer.trim())
+        throw new Error("ask-ai empty answer");
+      return data.answer.trim();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function ask(q) {
     const norm = (q || "").trim().toLowerCase().replace(/\s+/g, " ");
     if (!norm) return;
-    if (norm === lastQ) {
+    if (norm === lastQ) { // duplicate guard first (v6 behaviour)
       $("askInput").focus();
       $("chatLog").scrollTop = $("chatLog").scrollHeight;
       return;
     }
+    const now = Date.now();
+    if (now - lastAskAt < 1500) return; // throttle: ignore rapid re-sends
+    lastAskAt = now;
     lastQ = norm;
     addMsg(q, "user");
-    // Typing indicator (300–600ms) so the rule-based answer feels alive.
+    // Typing indicator while the answer is prepared (AI or rules).
     const typing = document.createElement("div");
     typing.className = "msg bot typing";
     typing.innerHTML = "<span></span><span></span><span></span>";
     typing.setAttribute("aria-hidden", "true");
     $("chatLog").appendChild(typing); $("chatLog").scrollTop = $("chatLog").scrollHeight;
-    const delay = reducedMotion ? 60 : 300 + Math.random() * 300;
-    setTimeout(() => { typing.remove(); addMsg(answer(q), "bot"); }, delay);
+    const finish = (text) => {
+      typing.remove();
+      addMsg(text, "bot"); // addMsg uses textContent: AI text is shown escaped, line breaks via pre-wrap
+      chatHistory.push({ q: q, a: text });
+      if (chatHistory.length > 10) chatHistory.shift();
+      $("askSendBtn").disabled = false;
+    };
+    if (!ASK_AI_ENDPOINT) {
+      // Rules only — the original 300–600ms typing feel.
+      const delay = reducedMotion ? 60 : 300 + Math.random() * 300;
+      setTimeout(() => finish(answer(q)), delay);
+      return;
+    }
+    $("askSendBtn").disabled = true; // one AI request at a time
+    askAI(q).then(finish).catch(() => {
+      // Silent fallback: any AI failure becomes a rule-based answer.
+      const delay = reducedMotion ? 60 : 300;
+      setTimeout(() => finish(answer(q)), delay);
+    });
   }
   function submitAsk() { ask($("askInput").value); $("askInput").value = ""; }
   $("askSendBtn").addEventListener("click", submitAsk);
@@ -1304,6 +1421,96 @@
   $("newsModeSlides").addEventListener("click", () => setNewsMode("slides"));
   $("newsModeList").addEventListener("click", () => setNewsMode("list"));
 
+  /* ================= Businesses directory (v10) =================
+   * Chodavaram local directory from D.businesses (data.js — Places
+   * search, 1 Jan 2027; only tool-returned facts are stored, so a
+   * business without a phone simply gets no Call button, and the
+   * rating chip renders only when a listing actually has one).
+   * Teja Mobiles (featured:true) renders as the pinned card on top
+   * and is excluded from the rows. Rows filter by category chip +
+   * name search, both purely client-side. Directions always works:
+   * a Google Maps search link for "<name>, Chodavaram". */
+  const BIZ_CAT_ORDER = ["food", "health", "pharmacy", "banks", "grocery",
+    "electronics", "lodging", "salon", "petrol", "travel"];
+  let bizCat = "all", bizQuery = "";
+  const bizCatLabel = (c) => t("bizCat_" + c) || c;
+  const mapsLink = (name) =>
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(name + ", " + SHOP.town);
+
+  function renderBizFeatured() {
+    const host = $("bizFeatured");
+    const feat = (D.businesses || []).find((b) => b.featured);
+    if (!feat) { host.innerHTML = ""; return; }
+    host.innerHTML = `<article class="card biz-featured">
+        <span class="banner-badge">${esc(t("bizFeatured"))}</span>
+        <h2 class="biz-feat-name">${esc(lang === "te" ? SHOP.nameTe || feat.name : SHOP.name)}</h2>
+        <p class="biz-feat-addr">${esc(lang === "te" ? SHOP.addressTe : SHOP.addressEn)}, ${esc(lang === "te" ? SHOP.townTe : SHOP.town)}</p>
+        <p class="biz-feat-phone">${esc(SHOP.phoneDisplay)}</p>
+        <div class="biz-actions">
+          <a class="btn btn-primary" href="tel:+${SHOP.whatsapp}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+            ${esc(t("bizCall"))}</a>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(t("waShopMsg"))}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            WhatsApp</a>
+        </div>
+      </article>`;
+  }
+
+  function renderBizChips() {
+    const host = $("bizChips");
+    const present = BIZ_CAT_ORDER.filter((c) =>
+      (D.businesses || []).some((b) => !b.featured && b.cat === c));
+    const mk = (key, label) =>
+      `<button class="chip${bizCat === key ? " sel" : ""}" type="button" data-bizcat="${key}" aria-pressed="${bizCat === key}">${esc(label)}</button>`;
+    host.innerHTML = mk("all", t("bizCatAll")) + present.map((c) => mk(c, bizCatLabel(c))).join("");
+    host.querySelectorAll("[data-bizcat]").forEach((b) =>
+      b.addEventListener("click", () => { bizCat = b.dataset.bizcat; renderBiz(); }));
+  }
+
+  function bizRow(b) {
+    const sub = [bizCatLabel(b.cat), b.area, SHOP.town].filter(Boolean).join(" · ");
+    const rating = (typeof b.rating === "number")
+      ? `<span class="biz-rating">★ ${b.rating.toFixed(1)}</span>` : "";
+    const call = b.phone
+      ? `<a class="biz-act" href="tel:${esc(b.phone)}" aria-label="${esc(t("bizCall"))}: ${esc(b.name)}">
+           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+         </a>` : "";
+    return `<article class="biz-row">
+        <div class="biz-row-main">
+          <p class="biz-name">${esc(b.name)}${rating}</p>
+          <p class="biz-sub">${esc(sub)}</p>
+        </div>
+        <div class="biz-row-actions">${call}
+          <a class="biz-act" target="_blank" rel="noopener" href="${mapsLink(b.name)}" aria-label="${esc(t("bizDirections"))}: ${esc(b.name)}">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7 7 7z"/><path d="M12 8v8M9.5 10.5 12 8l2.5 2.5" opacity=".65"/></svg>
+          </a>
+        </div>
+      </article>`;
+  }
+
+  function renderBizList() {
+    const host = $("bizList");
+    const q = bizQuery.trim().toLowerCase();
+    const rows = (D.businesses || []).filter((b) => !b.featured)
+      .filter((b) => bizCat === "all" || b.cat === bizCat)
+      .filter((b) => !q || b.name.toLowerCase().includes(q));
+    host.innerHTML = rows.length
+      ? rows.map(bizRow).join("")
+      : `<p class="muted biz-empty">${esc(t("bizNoResults"))}</p>`;
+  }
+
+  function renderBiz() {
+    renderBizFeatured();
+    renderBizChips();
+    renderBizList();
+    $("bizAddBtn").href = waLink(t("bizAddMsg"));
+  }
+  $("bizSearchInput").addEventListener("input", (e) => {
+    bizQuery = e.target.value; renderBizList();
+  });
+
   /* ================= Language apply / toggle ================= */
   function renderDate() {
     // v6: the header date follows the SELECTED language (the v3 rule
@@ -1323,13 +1530,14 @@
     $("installBtn").textContent = t("install");
     $("askInput").placeholder = t("askPlaceholder");
     $("searchInput").placeholder = t("searchPlaceholder");
+    $("bizSearchInput").placeholder = t("bizSearchPh");
     $("phoneInput").placeholder = t("phonePlaceholder");
     $("otpInput").placeholder = t("otpPlaceholder");
     $("langTe").classList.toggle("active", lang === "te");
     $("langEn").classList.toggle("active", lang === "en");
     $("waShopBtn").href = waLink(t("waShopMsg"));
     refreshInstallUI();
-    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); syncNewsToggle(); renderNewsState();
+    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); syncNewsToggle(); renderNewsState(); renderBiz();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
   function setLang(l) {

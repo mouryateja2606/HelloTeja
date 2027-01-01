@@ -1,4 +1,86 @@
-# Hello Teja! — PWA v8.3 (local demo build)
+# Hello Teja! — PWA v10 (local demo build)
+
+## v10 — Businesses tab: Chodavaram local directory (1 Jan 2027)
+The bottom nav is now **5 tabs** — Home / Offers / Ask / News /
+**Businesses (వ్యాపారాలు)** — and the new Businesses tab is a local
+directory for Chodavaram, so the app is useful for the whole town,
+not just the shop.
+
+- **Data:** `businesses` in `data.js` — **36 entries** across 10
+  categories (food 6, hospitals 5, pharmacy 4, banks & ATMs 4,
+  grocery 3, mobiles & electronics 4 + Teja, lodging 2, salons 3,
+  petrol bunks 3, bus & travel 1), collected from **Places search
+  (`local-search` + `places details`) on 1 Jan 2027**. Only facts the
+  tool returned are stored: **29 of 36 entries have a phone**; the
+  Places source returned **no rating for any Chodavaram listing**, so
+  no entry carries one (the UI shows a rating chip only if a future
+  edit adds a verified `rating`). Nothing was invented — a missing
+  field simply doesn't render.
+- **Layout:** Teja Mobiles is pinned as the **featured card** on top
+  (name/address from `shop` in `data.js`, Call + WhatsApp buttons).
+  Below it: a **name search field** and **category chips** (All +
+  only the categories present in the data) that filter the rows
+  client-side. Each row shows name, category · area · Chodavaram,
+  a **Call** button (`tel:`, only when the listing has a phone) and
+  **Directions** (a Google Maps search link for "<name>,
+  Chodavaram" — always available). At the bottom, an **"Add your
+  business — free listing"** card opens WhatsApp to the shop
+  (+91 98857 77106) with a prefilled listing request in the current
+  language — the shop becomes the town's directory keeper.
+- **Verify before public launch:** phone numbers and even business
+  names can change; listings are **informational**, sourced from a
+  public places index on the date above, not confirmed with each
+  business. Staff should spot-check the important ones (hospitals,
+  banks) before the QR poster goes fully public.
+- **Staff editing:** `businesses` in `data.js` is a plain list like
+  the catalog — add/remove an entry, correct a phone, or add a
+  `rating: 4.5` once one is verified, save, and the tab updates.
+  Category keys: `food, health, pharmacy, banks, grocery,
+  electronics, lodging, salon, petrol, travel` (labels live in the
+  `bizCat_*` i18n keys in `app.js`, te + en).
+
+## v9 — Ask Teja AI: Google Gemini via a Supabase Edge Function (1 Jan 2027)
+Ask Teja can now answer with **real AI (Google Gemini)** instead of
+only the rule-based engine — wired in the client, with the rules kept
+as the automatic fallback.
+
+**Architecture**
+
+```
+App (browser) ──POST {q, lang, catalog, history}──▶ Supabase Edge Function "ask-teja"
+                                                          │  (GEMINI_API_KEY in
+                                                          │   Supabase secrets only)
+                                                          ▼
+                                                    Google Gemini
+                                                    (gemini-2.0-flash)
+```
+
+- **Key safety:** the Gemini API key exists ONLY as a Supabase secret
+  read by the Edge Function (`Deno.env`). It is never in `app.js`,
+  this repo's client code, or any response. The function source lives
+  in `backend/supabase/functions/ask-teja/index.ts` (repo-root
+  `backend/` folder, next to this app).
+- **Grounding:** the app sends the current `data.js` catalog (compact:
+  name/price/oldPrice/note/brand/type, max 40 items) plus the last 3
+  Q&A with every question. The function's system instruction orders
+  Gemini to take prices/stock ONLY from that catalog, never invent a
+  price, answer in the customer's language (Telugu script for `te`),
+  keep answers under ~120 words, and end with the staff-confirm line
+  (WhatsApp +91 98857 77106) for anything not in the catalog.
+- **Fallback behaviour:** the client config is one line in `app.js` —
+  `const ASK_AI_ENDPOINT = "";`. Empty = rules only (as shipped, and
+  in the in-chat preview). When set, `ask()` shows the typing
+  indicator, POSTs with a 12s timeout, and on ANY error/timeout/empty
+  answer silently uses the rule-based answer instead. Sends are
+  throttled (1 per 1.5s) and the send button is disabled while an AI
+  request is in flight. The Ask view carries a small honesty line in
+  both languages: "Teja AI answers by Google Gemini · Prices always
+  from our shop list".
+- **Go-live = follow `backend/SETUP.md`** (create the Gemini key in
+  AI Studio → create the Supabase project → set the secret → deploy
+  with `supabase functions deploy ask-teja --no-verify-jwt`), **then
+  set `ASK_AI_ENDPOINT`** in `app.js` to the deployed function URL and
+  push. Free tiers suffice.
 
 ## v8.3 — News: Way2News-style Slides view + List view (1 Jan 2027)
 The owner asked for the news to be readable "like slides or list,
@@ -499,10 +581,14 @@ A static server is required (service worker + manifest do not work from `file://
   and displays it on screen labelled "DEMO OTP" — no SMS/WhatsApp message is sent.
   Login state is stored in `localStorage` only. Browsing is free; login is asked
   only for Reserve actions.
-- **Ask Teja — rule-based demo, NOT a real AI.** It answers from the `data.js`
-  catalog only (budget, camera, gaming, battery, TV size, "X vs Y" comparisons)
-  in Telugu + English. It never invents prices. The real AI backend (grounded in
-  the shop's live catalog/VoxBill) is not connected yet.
+- **Ask Teja — rule-based by default; real Gemini AI once the owner goes
+  live (v9).** The rule engine answers from the `data.js` catalog only
+  (budget, camera, gaming, battery, TV size, "X vs Y" comparisons) in
+  Telugu + English and never invents prices. The Gemini path is fully
+  wired (client → Supabase Edge Function → Gemini, catalog-grounded)
+  but stays OFF until the owner follows `backend/SETUP.md` and sets
+  `ASK_AI_ENDPOINT` in `app.js` — until then every answer is the
+  rule-based one. See the v9 section at the top of this README.
 - **Prices in `data.js` are SAMPLE prices.** Staff must replace every price,
   old price, stock note and offer validity with real shop values before launch.
 - **News — Google News headlines, headline + source + link ONLY (legal-safe).**
@@ -548,7 +634,9 @@ No build step.
 2. News licensing upgrade (optional, only if the app grows): a paid
    GNews / NewsAPI plan or a small backend feed cache — see the News
    bullet above. Headlines already work via Google News RSS + relays.
-3. Real AI backend for Ask Teja, grounded in the live shop catalog.
+3. ~~Real AI backend for Ask Teja~~ — BUILT in v9 (Gemini via Supabase
+   Edge Function, rules as fallback). Remaining: the owner's go-live
+   steps in `backend/SETUP.md`, then set `ASK_AI_ENDPOINT` in `app.js`.
 4. Replace sample prices in `data.js` with real shop prices/stock.
 5. Domain + HTTPS hosting (PWA requires HTTPS in production; localhost is fine for testing).
 6. Verify panchangam against a printed Telugu calendar; decide weather source
@@ -561,6 +649,8 @@ No build step.
 - `styles.css` — v8 visual system (Royal Sea Blue #0B5FA5 / #084A82 / tint #E4EFF9, white cards with thin borders, 480px column, Baloo Tammudu 2 headings)
 - `app.js` — all logic + the `I18N` Telugu/English dictionary and language toggle (EN default)
 - `data.js` — shop info, catalog, offers (staff-editable; notes/badges/headlines in both languages)
-- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v8`)
+- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v9`)
+- `../backend/` (repo root) — `supabase/functions/ask-teja/index.ts`, the
+  Ask Teja AI Edge Function, + `SETUP.md` with the owner's deploy steps
 - `assets/` — `icon-192.png`, `icon-512.png`, `icon-64.png` (from the idol artwork),
   `vinayaka-icon-source.webp` (original artwork), `hero.webp` (splash artwork, unused in v2 UI)
