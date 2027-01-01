@@ -577,6 +577,34 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .chip-row .chip{background:var(--brand-tint);border-color:transparent;color:var(--ink)}
 .chip-row .chip.sel{background:var(--brand-tint);border-color:var(--brand);color:var(--brand-dark)}
 
+/* ---------- Staff view (v13) ----------
+   Footer-link entry only. Editor rows reuse the card + button
+   system; fields follow the modal input styling (1.5px line border,
+   12–14px radius). The toast floats above the bottom nav. */
+.staff-link-line{text-align:center;margin:2px 0 10px}
+.staff-link{background:none;border:none;cursor:pointer;color:var(--muted);
+  font-size:.82rem;text-decoration:underline;padding:6px 10px}
+.staff-h{font-size:1.15rem;margin:22px 2px 10px}
+.staff-cat-h{font-size:.98rem;margin:16px 2px 8px;color:var(--brand-dark)}
+.staff-off{border:1.5px dashed var(--brand);background:var(--brand-tint)}
+.staff-off p{margin:0}
+.staff-f{display:block;font-weight:600;margin-top:12px;font-size:.92rem}
+.staff-f input,.staff-f select{width:100%;padding:11px 12px;border:1.5px solid var(--line);
+  border-radius:12px;font-size:1rem;margin-top:4px;font-family:inherit;background:#fff;color:var(--ink)}
+.staff-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.staff-check{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:14px;font-size:.95rem}
+.staff-check input{width:20px;height:20px;accent-color:var(--brand)}
+.staff-checks{display:flex;flex-wrap:wrap;gap:4px 22px}
+.staff-row-btns{display:flex;gap:10px;margin-top:16px}
+.staff-row-btns .btn{flex:1}
+.staff-add .btn{margin-top:16px}
+#view-staff .btn:disabled{opacity:.45}
+.staff-toast{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;
+  background:var(--brand-dark);color:#fff;font-weight:700;
+  padding:11px 20px;border-radius:999px;box-shadow:var(--shadow);
+  max-width:92vw;text-align:center}
+
 /* ---------- Reduced motion: everything calms down ---------- */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;

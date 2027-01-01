@@ -1,4 +1,91 @@
-# Hello Teja! — PWA v11 (local demo build)
+# Hello Teja! — PWA v13 (local demo build)
+
+## v13 — Staff data routes: sheet importer, in-app Staff admin (products + businesses), WhatsApp updates (1 Jan 2027)
+Shop staff can now keep prices, products and the business directory
+current **three ways**, and the app reads live data from Supabase:
+
+**Backend contract** (Supabase project `cpxzhvdcacrllmnnhcbd`):
+tables `products` (id uuid, name, brand, type, price, old_price,
+note, active, sort, updated_at) and `businesses` (id uuid, name,
+cat, phone, area, featured, active, sort, updated_at), both with
+public anon SELECT. `app.js` embeds the project's **anon public
+key** (read-only by RLS — safe in the client). All writes go
+through the **staff-save** Edge Function (v2): `POST {pin,
+entity: "product"|"business", action: "upsert"|"delete", product:
+{…} | business: {…}, id}` — upsert takes the row `id` inside the
+product/business object, delete takes a top-level `id`; responses
+are `{ok: true, item}` or `{error}`. The staff PIN and the
+service-role key are Supabase secrets, never in the app.
+
+**Read path = MERGE, never replace.** data.js catalog items are
+richer than the table (camera, cameraScore, batteryMah,
+gamingScore, tags, noteTe/noteEn), so on boot the app fetches both
+tables (anon key, `order=sort.asc`, no active filter — see below)
+and merges them over data.js by case-insensitive name:
+matched rows override only the fields the table owns (products:
+price / oldPrice / note→noteEn, noteTe untouched; businesses:
+cat / phone / area / featured); a row with `active=false` hides
+its data.js twin (**tombstone** — that is how staff take something
+off the app, and why the read is unfiltered: the editor also needs
+inactive rows to list and re-activate them; if the SELECT policy
+only exposes active rows the merge simply degrades); unmatched
+rows append (products get defaults — earbuds/charger normalise to
+accessory + audio/charging tags, empty tags otherwise, null
+scores, note→noteEn); data.js entries with no table row stay
+visible; an **empty table or any fetch failure leaves data.js
+exactly as-is**. Offers keep working because matched products keep
+their data.js `id`. The 3 emergency locals are NOT businesses —
+`emergencyLocal` stays data.js-only.
+
+**Route 1 — price sheet importer** (`staff/import-prices.mjs`,
+offline tooling): `node staff/import-prices.mjs <sheet.csv>
+[path/to/data.js]` (data.js defaults to `app/data.js`). Reads the
+staff sheet (same columns as `staff/teja-price-list-template.csv`;
+row 1 header always skipped; rows with an empty name or a
+non-numeric price are skipped with reasons), merges by
+case-insensitive name — price replaced, oldPrice replaced when the
+sheet has one, note → noteEn (or noteTe when the note is Telugu) —
+appends new products with slug ids and the same type mapping as
+the app, writes `data.js.bak` first, and prints an updated/added/
+skipped summary. Edits are surgical, so data.js comments and
+formatting survive.
+
+**Route 2 — Staff admin page**: a small "Staff · సిబ్బంది" link in
+the Home footer (footer only — no tab, no category chip) opens the
+Staff view. PIN gate: the PIN is kept **in memory only** (reload =
+asked again, nothing persisted). Verify uses staff-save's own
+ordering — a delete with an empty id returns 401 `bad_pin` for a
+wrong PIN and 400 `missing_id` for the right one. Under it, two
+editors over the **merged** lists (tombstoned rows included, so
+they can be re-activated): **Products** (name, brand, type select
+phone/tv/earbuds/charger/accessory, price, old price, note, active
+toggle, per-row Save/Delete with confirm, Add-new form) and
+**Businesses** (category-grouped; name, category select from the
+existing directory keys, phone, area, featured + active toggles,
+Save/Delete, Add-new form). A successful save refreshes that table
+and re-renders the app in place — "Saved ✓ — live in the app".
+If the anon key were empty or staff-save unreachable, the view
+shows "Staff saving is not switched on yet" and disables saves
+(lists stay viewable).
+
+**Route 3 — WhatsApp updates**: the Staff view carries a card with
+three prefilled buttons (Price change / New product / Remove
+product) to `wa.me/919885777106` with Telugu-first templates
+(e.g. "ధర మార్పు: వస్తువు ___, కొత్త ధర ₹___"). Staff-facing
+instructions for all three routes: `staff/STAFF-GUIDE.md`
+(Telugu first, English below).
+
+Verified: `node --check`; i18n parity 228 te = 228 en (all HTML
+`data-i18n` keys resolve); a node VM smoke test with stub fetch —
+merge overrides price/oldPrice/noteEn while keeping camera/id,
+tombstones hide, unmatched rows append (earbuds→accessory+audio),
+staff lists render merged + tombstoned rows with saves disabled
+pre-PIN, WhatsApp links well-formed; fetch failure and empty
+tables leave data.js untouched; `classifyPinResult` unit checks
+(401→bad, 400 missing_id→ok, 500→off). Importer tested on a copy
+of data.js (1 updated, 1 added, 1 skipped, backup written, real
+data.js untouched). Footer label reads "Hello Teja! v13";
+service-worker cache bumped to `hello-teja-v13`.
 
 ## v12 — Category selector bar + Bus Timings + Movies (1 Jan 2027)
 The owner's navigation model, made literal: **a list of categories;
@@ -719,8 +806,12 @@ A static server is required (service worker + manifest do not work from `file://
   or direct publisher RSS feeds / a small backend feed cache.
 
 ## Staff editing
-Edit only `data.js`: `catalog` (products + prices) and `offers`. Save → reload.
-No build step.
+Three routes (v13, see the v13 section above and
+`staff/STAFF-GUIDE.md`): the price-sheet importer
+(`staff/import-prices.mjs`), the in-app Staff page (Supabase-backed,
+PIN-gated), and WhatsApp update messages. The fallback is unchanged:
+edit `data.js` directly — `catalog` (products + prices) and
+`offers`. Save → reload. No build step.
 
 ## Still to do before launch
 1. MSG91 account in the shop's name + DLT (entity/header/OTP template) +

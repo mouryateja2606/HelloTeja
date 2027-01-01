@@ -1,4 +1,19 @@
-/* Hello Teja! — app.js (v9, Ask Teja AI via Gemini backend + rule fallback)
+/* Hello Teja! — app.js (v13, staff data routes + live Supabase catalog)
+ * v13: three staff data routes + business maintenance. (1) Price
+ * sheet importer (staff/import-prices.mjs — offline tooling).
+ * (2) A discreet Staff view (footer link only) with an in-memory
+ * PIN gate: staff edit products AND businesses through the
+ * staff-save Edge Function (the PIN and service key never live in
+ * this file). (3) WhatsApp price-change buttons in the Staff view.
+ * Read path: on boot the app fetches the Supabase products and
+ * businesses tables (anon key, read-only) and MERGES them over
+ * data.js — never a blind replace, because data.js catalog items
+ * are richer (camera, scores, tags, noteTe/noteEn): matched rows
+ * override price/oldPrice/noteEn (products) or cat/phone/area/
+ * featured (businesses), active=false rows hide their data.js
+ * twin, unmatched rows append with sensible defaults, and an
+ * empty or failed fetch leaves data.js exactly as-is.
+ * (was: v9, Ask Teja AI via Gemini backend + rule fallback)
  * v9: Ask Teja can answer with REAL AI. When ASK_AI_ENDPOINT (below) is
  * set, ask() POSTs {q, lang, catalog, history} to the Supabase Edge
  * Function in backend/ (which holds the Gemini key — the key is NEVER
@@ -95,6 +110,25 @@
    * Go-live steps: backend/SETUP.md. */
   const ASK_AI_ENDPOINT = "https://cpxzhvdcacrllmnnhcbd.supabase.co/functions/v1/ask-teja";
   const ASK_AI_TIMEOUT_MS = 12000;
+
+  /* Staff data backend (v13): the HelloTeja Supabase project.
+   * SUPABASE_ANON_KEY is the project's PUBLIC anon key — safe to
+   * embed here: row-level security lets it only SELECT rows from
+   * the products/businesses tables. It can never write. All writes
+   * go through the staff-save Edge Function, which checks the
+   * staff PIN server-side (the PIN and the service-role key are
+   * Supabase secrets — never in this file). Empty key = backend
+   * off, the app runs purely on data.js. */
+  const SUPABASE_URL = "https://cpxzhvdcacrllmnnhcbd.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweHpodmRjYWNybGxtbm5oY2JkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODE2ODEsImV4cCI6MjExNDM1NzY4MX0.GnuUL80UTfSDW3HaAxu-ovy5aLFUd8jRjinqMhCNpMY";
+  const STAFF_SAVE_ENDPOINT = SUPABASE_URL + "/functions/v1/staff-save";
+  // No active= filter on reads: the merge needs inactive rows too,
+  // so active=false can act as a tombstone for its data.js twin and
+  // the staff editor can list (and re-activate) hidden rows. If the
+  // SELECT policy only exposes active rows, reads simply return
+  // those and the merge degrades gracefully.
+  const PRODUCTS_URL = SUPABASE_URL + "/rest/v1/products?select=*&order=sort.asc";
+  const BUSINESSES_URL = SUPABASE_URL + "/rest/v1/businesses?select=*&order=sort.asc";
   const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
   const waLink = (text) => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(text);
 
@@ -253,6 +287,51 @@
       welcome: "నమస్కారం! నేను తేజా. ఫోన్ / TV గురించి ఏదైనా అడగండి.",
       waReserveMsg: (name, price) => "నమస్కారం Teja Mobiles! Hello Teja! నుండి — నాకు " + name + " (" + price + ") రిజర్వ్ చేయండి.",
       waShopMsg: "నమస్కారం Teja Mobiles! Hello Teja! నుండి మెసేజ్ చేస్తున్నాను.",
+      staffTitle: "సిబ్బంది",
+      staffSub: "దుకాణ సిబ్బంది మాత్రమే — ధరలు & వ్యాపారాలు ఇక్కడ మార్చండి.",
+      staffOffNote: "సిబ్బంది సేవ్ ఇంకా ఆన్ కాలేదు — జాబితా చూడవచ్చు, కానీ మార్పులు సేవ్ అవ్వవు. అప్పటివరకు WhatsApp ద్వారా మార్పు పంపండి.",
+      staffPinLabel: "సిబ్బంది PIN",
+      staffPinPh: "PIN నమోదు చేయండి",
+      staffVerifyBtn: "నిర్ధారించండి",
+      staffPinWrong: "తప్పు PIN. మళ్ళీ ప్రయత్నించండి.",
+      staffPinOk: "PIN సరైనది ✓",
+      staffWaTitle: "WhatsApp లో ధర మార్పు పంపండి",
+      staffWaSub: "బటన్ నొక్కండి — ఖాళీలు నింపి పంపండి, మేము యాప్‌లో అప్‌డేట్ చేస్తాము.",
+      staffWaPrice: "ధర మార్పు",
+      staffWaNew: "కొత్త వస్తువు",
+      staffWaRemove: "వస్తువు తీసేయండి",
+      staffWaPriceMsg: "ధర మార్పు: వస్తువు ___, కొత్త ధర ₹___",
+      staffWaNewMsg: "కొత్త వస్తువు: పేరు ___, బ్రాండ్ ___, ధర ₹___, వివరం ___",
+      staffWaRemoveMsg: "వస్తువు తీసేయండి: పేరు ___",
+      staffProductsTitle: "వస్తువులు & ధరలు",
+      staffBizTitle: "వ్యాపారాలు",
+      staffName: "పేరు",
+      staffBrand: "బ్రాండ్",
+      staffType: "రకం",
+      staffPrice: "ధర ₹",
+      staffOldPrice: "పాత ధర ₹",
+      staffNote: "గమనిక",
+      staffActive: "యాప్‌లో చూపించు",
+      staffSaveBtn: "సేవ్ చేయండి",
+      staffDeleteBtn: "తీసేయండి",
+      staffAddBtn: "జోడించండి",
+      staffSavedToast: "సేవ్ అయింది ✓ — యాప్‌లో లైవ్",
+      staffDeletedToast: "తీసేశాము ✓",
+      staffSaveFail: "సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.",
+      staffDeleteConfirm: (n) => "“" + n + "” తీసేయాలా?",
+      staffCat: "విభాగం",
+      staffPhone: "ఫోన్",
+      staffArea: "ప్రాంతం",
+      staffFeatured: "ప్రధానంగా చూపించు (Featured)",
+      staffTypePhone: "ఫోన్",
+      staffTypeTv: "TV",
+      staffTypeEarbuds: "ఇయర్‌బడ్స్",
+      staffTypeCharger: "ఛార్జర్",
+      staffTypeAccessory: "యాక్సెసరీ",
+      staffAddProductTitle: "కొత్త వస్తువు జోడించండి",
+      staffAddBizTitle: "కొత్త వ్యాపారం జోడించండి",
+      staffEmpty: "జాబితా ఖాళీగా ఉంది.",
+      staffNameRequired: "ముందు పేరు రాయండి.",
     },
     en: {
       shopName: "Teja Mobiles and Electronics, Chodavaram",
@@ -407,13 +486,58 @@
       welcome: "Hello! I'm Teja. Ask me anything about phones & TVs.",
       waReserveMsg: (name, price) => "Hello Teja Mobiles! From Hello Teja! — please reserve " + name + " (" + price + ") for me.",
       waShopMsg: "Hello Teja Mobiles! Messaging from Hello Teja!",
+      staffTitle: "Staff",
+      staffSub: "Shop staff only — update prices & businesses here.",
+      staffOffNote: "Staff saving is not switched on yet — you can view the lists, but changes won't save. Until then, send changes on WhatsApp.",
+      staffPinLabel: "Staff PIN",
+      staffPinPh: "Enter PIN",
+      staffVerifyBtn: "Verify",
+      staffPinWrong: "Wrong PIN. Please try again.",
+      staffPinOk: "PIN verified ✓",
+      staffWaTitle: "Send a price change on WhatsApp",
+      staffWaSub: "Tap a button, fill in the blanks and send — we update the app for you.",
+      staffWaPrice: "Price change",
+      staffWaNew: "New product",
+      staffWaRemove: "Remove product",
+      staffWaPriceMsg: "Price change: item ___, new price ₹___",
+      staffWaNewMsg: "New product: name ___, brand ___, price ₹___, details ___",
+      staffWaRemoveMsg: "Please remove this product: name ___",
+      staffProductsTitle: "Products & prices",
+      staffBizTitle: "Businesses",
+      staffName: "Name",
+      staffBrand: "Brand",
+      staffType: "Type",
+      staffPrice: "Price ₹",
+      staffOldPrice: "Old price ₹",
+      staffNote: "Note",
+      staffActive: "Show in app",
+      staffSaveBtn: "Save",
+      staffDeleteBtn: "Delete",
+      staffAddBtn: "Add",
+      staffSavedToast: "Saved ✓ — live in the app",
+      staffDeletedToast: "Deleted ✓",
+      staffSaveFail: "Could not save. Please try again.",
+      staffDeleteConfirm: (n) => "Delete “" + n + "”?",
+      staffCat: "Category",
+      staffPhone: "Phone",
+      staffArea: "Area",
+      staffFeatured: "Featured (pinned card)",
+      staffTypePhone: "Phone",
+      staffTypeTv: "TV",
+      staffTypeEarbuds: "Earbuds",
+      staffTypeCharger: "Charger",
+      staffTypeAccessory: "Accessory",
+      staffAddProductTitle: "Add a new product",
+      staffAddBizTitle: "Add a new business",
+      staffEmpty: "The list is empty.",
+      staffNameRequired: "Enter a name first.",
     },
   };
   let lang = localStorage.getItem("ht_lang") === "te" ? "te" : "en"; // EN default (mock)
   const t = (k) => I18N[lang][k];
 
   /* ================= Tabs ================= */
-  const VIEWS = ["home", "offers", "ask", "news", "biz", "bus", "movies"];
+  const VIEWS = ["home", "offers", "ask", "news", "biz", "bus", "movies", "staff"];
   let currentView = "home";
   function switchTab(name) {
     currentView = name;
@@ -429,6 +553,7 @@
     if (name === "news") loadNews(false); // fresh headlines when the tab opens (30-min cache)
     if (name === "bus") renderBus();
     if (name === "movies") renderMovies();
+    if (name === "staff") renderStaff();
     syncCatBar();
   }
   document.querySelectorAll(".nav-btn").forEach((b) =>
@@ -463,8 +588,11 @@
     if (act) act.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   function syncCatBar(forceCat) {
+    // The Staff view is not a category — keep whatever chip was
+    // active instead of snapping back to Today.
     catActive = forceCat ||
-      CAT_CATS.find((c) => c !== "emergency" && CAT_VIEWS[c] === currentView) || "today";
+      (currentView === "staff" ? catActive :
+        CAT_CATS.find((c) => c !== "emergency" && CAT_VIEWS[c] === currentView) || "today");
     renderCatBar();
   }
   function goCat(cat) {
@@ -1756,6 +1884,457 @@
   $("bizGoBus").addEventListener("click", () => goCat("bus"));
   $("bizGoMovies").addEventListener("click", () => goCat("movies"));
 
+  /* ================= v13: live catalog merge + Staff view =================
+   * READ PATH (products + businesses): the data.js arrays are the
+   * BASE. On boot (and after every staff save) the Supabase tables
+   * are fetched with the anon key and MERGED over the base:
+   *  - name match (case-insensitive) → the table row wins for the
+   *    fields the table owns (products: price / oldPrice / noteEn;
+   *    businesses: cat / phone / area / featured); every other
+   *    field (camera, scores, tags, noteTe, highlight…) stays from
+   *    data.js, because the table simply doesn't carry them.
+   *  - a row with active=false HIDES its data.js twin (tombstone)
+   *    — that is how staff take something off the app.
+   *  - a row with no data.js twin is APPENDED (products get
+   *    sensible defaults: empty tags, null scores, note → noteEn).
+   *  - data.js entries with no table row stay visible — the table
+   *    is an overlay, not a replacement.
+   *  - empty table / any fetch failure → data.js exactly as-is.
+   * The staff editor edits this merged list (plus tombstoned rows,
+   * so staff can re-activate them). */
+  const BASE_CATALOG = D.catalog;
+  const BASE_BUSINESSES = D.businesses || [];
+  let liveProducts = null;   // raw products rows, null = not loaded
+  let liveBusinesses = null; // raw businesses rows, null = not loaded
+
+  function normProductType(ty) {
+    if (ty === "earbuds" || ty === "charger") return "accessory";
+    return ty || "phone";
+  }
+  function newProductFromRow(r) {
+    const tags = r.type === "earbuds" ? ["audio"] : r.type === "charger" ? ["charging"] : [];
+    return {
+      id: "sb-" + r.id, type: normProductType(r.type), brand: r.brand || "",
+      name: r.name,
+      price: typeof r.price === "number" ? r.price : 0,
+      oldPrice: typeof r.old_price === "number" ? r.old_price : null,
+      camera: "", cameraScore: null, batteryMah: null, gamingScore: null,
+      tags: tags, noteTe: "", noteEn: r.note || "",
+      _sbId: r.id, _sbSort: r.sort || 0,
+    };
+  }
+  function mergeProducts(base, rows) {
+    if (!rows || !rows.length) return base;
+    const byName = new Map(rows.map((r) => [String(r.name || "").toLowerCase(), r]));
+    const used = new Set();
+    const out = [];
+    for (const p of base) {
+      const r = byName.get(String(p.name).toLowerCase());
+      if (!r) { out.push(p); continue; }
+      used.add(r);
+      if (r.active === false) continue; // tombstone: staff hid it
+      const c = Object.assign({}, p);
+      if (typeof r.price === "number") c.price = r.price;
+      c.oldPrice = typeof r.old_price === "number" ? r.old_price : null;
+      if (r.note) c.noteEn = r.note; // noteTe stays from data.js
+      c._sbId = r.id; c._sbSort = r.sort || 0;
+      out.push(c);
+    }
+    for (const r of rows) {
+      if (used.has(r) || r.active === false) continue;
+      out.push(newProductFromRow(r));
+    }
+    return out;
+  }
+  function mergeBusinesses(base, rows) {
+    if (!rows || !rows.length) return base;
+    const byName = new Map(rows.map((r) => [String(r.name || "").toLowerCase(), r]));
+    const used = new Set();
+    const out = [];
+    for (const b of base) {
+      const r = byName.get(String(b.name).toLowerCase());
+      if (!r) { out.push(b); continue; }
+      used.add(r);
+      if (r.active === false) continue; // tombstone
+      const c = Object.assign({}, b);
+      if (r.cat) c.cat = r.cat;
+      if ("phone" in r) c.phone = r.phone || undefined;
+      if (r.area) c.area = r.area;
+      c.featured = r.featured === true;
+      c._sbId = r.id; c._sbSort = r.sort || 0;
+      out.push(c);
+    }
+    for (const r of rows) {
+      if (used.has(r) || r.active === false) continue;
+      const nb = { name: r.name, cat: r.cat || "food", _sbId: r.id, _sbSort: r.sort || 0 };
+      if (r.phone) nb.phone = r.phone;
+      if (r.area) nb.area = r.area;
+      if (r.featured === true) nb.featured = true;
+      out.push(nb);
+    }
+    return out;
+  }
+
+  async function fetchTable(url) {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY },
+        signal: ctl.signal,
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : null;
+    } catch (e) { return null; }
+    finally { clearTimeout(tm); }
+  }
+  async function loadLiveData() {
+    if (!SUPABASE_ANON_KEY) return;
+    const both = await Promise.all([fetchTable(PRODUCTS_URL), fetchTable(BUSINESSES_URL)]);
+    if (both[0]) { liveProducts = both[0]; D.catalog = mergeProducts(BASE_CATALOG, both[0]); }
+    if (both[1]) { liveBusinesses = both[1]; D.businesses = mergeBusinesses(BASE_BUSINESSES, both[1]); }
+    if (both[0] || both[1]) { renderOffers(); renderBiz(); renderStaff(); }
+  }
+  async function refreshLive(entity) {
+    if (entity === "business") {
+      const rows = await fetchTable(BUSINESSES_URL);
+      if (rows) { liveBusinesses = rows; D.businesses = mergeBusinesses(BASE_BUSINESSES, rows); renderBiz(); }
+    } else {
+      const rows = await fetchTable(PRODUCTS_URL);
+      if (rows) { liveProducts = rows; D.catalog = mergeProducts(BASE_CATALOG, rows); renderOffers(); }
+    }
+    renderStaff();
+  }
+
+  /* ---------- Staff view ----------
+   * Entry: the small "Staff · సిబ్బంది" link in the Home footer —
+   * footer only, deliberately discreet (not a tab, not a chip).
+   * The PIN lives in a JS variable ONLY (in-memory; a page reload
+   * asks again). Nothing about the PIN is persisted anywhere.
+   * PIN check: staff-save tests the PIN before anything else, so a
+   * delete with an empty id answers 401 bad_pin for a wrong PIN and
+   * 400 missing_id for the right one — that IS the verify call.
+   * Saves stay disabled until the PIN verifies; if the backend is
+   * off or unreachable the lists remain viewable with a notice. */
+  let staffPin = "";
+  let staffVerified = false;
+  let staffBusy = false;
+  let staffOffState = !SUPABASE_ANON_KEY;
+  const staffCanSave = () => staffVerified && !staffOffState;
+  const STAFF_TYPES = ["phone", "tv", "earbuds", "charger", "accessory"];
+  const staffTypeKey = (ty) => "staffType" + ty.charAt(0).toUpperCase() + ty.slice(1);
+  const numOrNull = (v) => {
+    const s = String(v == null ? "" : v).trim();
+    if (!s) return null;
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  };
+  // Pure PIN-verify classification (unit-tested in node).
+  function classifyPinResult(status, err) {
+    if (status === 401) return "bad";
+    if (status === 400 && err === "missing_id") return "ok";
+    return "off";
+  }
+  async function staffPost(body) {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const res = await fetch(STAFF_SAVE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctl.signal,
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) { /* non-JSON error page */ }
+      return { status: res.status, data: data };
+    } finally { clearTimeout(tm); }
+  }
+  let staffToastTimer = null;
+  function staffToast(msg) {
+    const el = $("staffToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    if (staffToastTimer) clearTimeout(staffToastTimer);
+    staffToastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+  }
+  async function staffVerify() {
+    if (staffBusy) return;
+    const pin = $("staffPinInput").value.trim();
+    const msg = $("staffGateMsg");
+    if (!pin) { msg.textContent = t("staffPinWrong"); return; }
+    staffBusy = true;
+    $("staffVerifyBtn").disabled = true;
+    try {
+      const r = await staffPost({ pin: pin, action: "delete", id: "" });
+      const cls = classifyPinResult(r.status, r.data && r.data.error);
+      if (cls === "ok") {
+        staffPin = pin; staffVerified = true; msg.textContent = "";
+        staffToast(t("staffPinOk"));
+        renderStaff();
+      } else if (cls === "bad") {
+        msg.textContent = t("staffPinWrong");
+      } else { // server_not_configured / unexpected — saving is off
+        staffOffState = true; msg.textContent = "";
+        renderStaff();
+      }
+    } catch (e) {
+      staffOffState = true; // unreachable — lists stay viewable, saves off
+      renderStaff();
+    } finally {
+      staffBusy = false;
+      const b = $("staffVerifyBtn");
+      if (b) b.disabled = false;
+    }
+  }
+  function staffHandleWriteResult(r, entity, okMsg) {
+    if (r.data && r.data.ok) {
+      staffToast(okMsg);
+      refreshLive(entity);
+      return true;
+    }
+    if (r.status === 401) { // PIN stopped working — lock the editor again
+      staffVerified = false; staffPin = "";
+      renderStaff();
+    }
+    staffToast(t("staffSaveFail"));
+    return false;
+  }
+  async function staffSaveRow(entity, row, fields) {
+    const payload = Object.assign({}, fields);
+    if (row.sbId) payload.id = row.sbId;
+    payload.sort = row.sort || 0;
+    const body = { pin: staffPin, entity: entity, action: "upsert" };
+    body[entity === "business" ? "business" : "product"] = payload;
+    try {
+      const r = await staffPost(body);
+      return staffHandleWriteResult(r, entity, t("staffSavedToast"));
+    } catch (e) { staffToast(t("staffSaveFail")); return false; }
+  }
+  async function staffDeleteRow(entity, row) {
+    if (!row.sbId) return;
+    if (!window.confirm(t("staffDeleteConfirm")(row.name))) return;
+    try {
+      const r = await staffPost({ pin: staffPin, entity: entity, action: "delete", id: row.sbId });
+      staffHandleWriteResult(r, entity, t("staffDeletedToast"));
+    } catch (e) { staffToast(t("staffSaveFail")); }
+  }
+
+  /* Editor rows: the MERGED lists, plus tombstoned table rows (so a
+   * hidden item can be switched back on). Local-only rows have no
+   * sbId — saving one creates its table row; it can't be deleted
+   * until it has one. */
+  let staffProdRowsCache = [];
+  let staffBizRowsCache = [];
+  function staffProductRows() {
+    const out = D.catalog.map((p, i) => ({
+      sbId: p._sbId || null, name: p.name, brand: p.brand || "", type: p.type || "phone",
+      price: p.price, oldPrice: p.oldPrice, note: p.noteEn || "",
+      active: true, sort: p._sbSort != null ? p._sbSort : i,
+    }));
+    const seen = new Set(out.map((r) => r.name.toLowerCase()));
+    for (const r of liveProducts || []) {
+      if (r.active === false && !seen.has(String(r.name || "").toLowerCase())) {
+        out.push({
+          sbId: r.id, name: r.name, brand: r.brand || "", type: r.type || "phone",
+          price: r.price, oldPrice: r.old_price, note: r.note || "",
+          active: false, sort: r.sort || 0,
+        });
+      }
+    }
+    return out;
+  }
+  function staffBusinessRows() {
+    const out = (D.businesses || []).map((b, i) => ({
+      sbId: b._sbId || null, name: b.name, cat: b.cat || "food",
+      phone: b.phone || "", area: b.area || "", featured: !!b.featured,
+      active: true, sort: b._sbSort != null ? b._sbSort : i,
+    }));
+    const seen = new Set(out.map((r) => r.name.toLowerCase()));
+    for (const r of liveBusinesses || []) {
+      if (r.active === false && !seen.has(String(r.name || "").toLowerCase())) {
+        out.push({
+          sbId: r.id, name: r.name, cat: r.cat || "food",
+          phone: r.phone || "", area: r.area || "", featured: r.featured === true,
+          active: false, sort: r.sort || 0,
+        });
+      }
+    }
+    return out;
+  }
+
+  function staffField(label, inner) {
+    return `<label class="staff-f"><span>${esc(label)}</span>${inner}</label>`;
+  }
+  function staffTextInput(f, val, mode) {
+    return `<input type="${mode || "text"}" data-f="${f}" value="${esc(val == null ? "" : val)}">`;
+  }
+  function staffCheck(f, on, label) {
+    return `<label class="staff-check"><input type="checkbox" data-f="${f}"${on ? " checked" : ""}> ${esc(label)}</label>`;
+  }
+  function staffProdRowHTML(r, i) {
+    const dis = staffCanSave() ? "" : " disabled";
+    const typeOpts = STAFF_TYPES.map((ty) =>
+      `<option value="${ty}"${r.type === ty ? " selected" : ""}>${esc(t(staffTypeKey(ty)))}</option>`).join("");
+    return `<div class="card staff-row" data-prow="${i}">
+      ${staffField(t("staffName"), staffTextInput("name", r.name))}
+      <div class="staff-2col">
+        ${staffField(t("staffBrand"), staffTextInput("brand", r.brand))}
+        ${staffField(t("staffType"), `<select data-f="type">${typeOpts}</select>`)}
+      </div>
+      <div class="staff-2col">
+        ${staffField(t("staffPrice"), staffTextInput("price", r.price, "number"))}
+        ${staffField(t("staffOldPrice"), staffTextInput("oldPrice", r.oldPrice, "number"))}
+      </div>
+      ${staffField(t("staffNote"), staffTextInput("note", r.note))}
+      ${staffCheck("active", r.active, t("staffActive"))}
+      <div class="staff-row-btns">
+        <button class="btn btn-primary" type="button" data-act="save"${dis}>${esc(t("staffSaveBtn"))}</button>
+        <button class="btn btn-outline" type="button" data-act="del"${dis || !r.sbId ? " disabled" : ""}>${esc(t("staffDeleteBtn"))}</button>
+      </div>
+    </div>`;
+  }
+  function staffBizRowHTML(r, i) {
+    const dis = staffCanSave() ? "" : " disabled";
+    const catOpts = BIZ_CAT_ORDER.map((c) =>
+      `<option value="${c}"${r.cat === c ? " selected" : ""}>${esc(bizCatLabel(c))}</option>`).join("");
+    return `<div class="card staff-row" data-brow="${i}">
+      ${staffField(t("staffName"), staffTextInput("name", r.name))}
+      <div class="staff-2col">
+        ${staffField(t("staffCat"), `<select data-f="cat">${catOpts}</select>`)}
+        ${staffField(t("staffPhone"), staffTextInput("phone", r.phone, "tel"))}
+      </div>
+      ${staffField(t("staffArea"), staffTextInput("area", r.area))}
+      <div class="staff-checks">
+        ${staffCheck("featured", r.featured, t("staffFeatured"))}
+        ${staffCheck("active", r.active, t("staffActive"))}
+      </div>
+      <div class="staff-row-btns">
+        <button class="btn btn-primary" type="button" data-act="save"${dis}>${esc(t("staffSaveBtn"))}</button>
+        <button class="btn btn-outline" type="button" data-act="del"${dis || !r.sbId ? " disabled" : ""}>${esc(t("staffDeleteBtn"))}</button>
+      </div>
+    </div>`;
+  }
+  function renderStaffProducts() {
+    staffProdRowsCache = staffProductRows();
+    $("staffProdList").innerHTML = staffProdRowsCache.length
+      ? staffProdRowsCache.map(staffProdRowHTML).join("")
+      : `<p class="muted">${esc(t("staffEmpty"))}</p>`;
+  }
+  function renderStaffBusinesses() {
+    // Grouped by category, in the directory's category order.
+    staffBizRowsCache = staffBusinessRows();
+    const order = (r) => {
+      const ix = BIZ_CAT_ORDER.indexOf(r.cat);
+      return ix < 0 ? BIZ_CAT_ORDER.length : ix;
+    };
+    const idxs = staffBizRowsCache.map((r, i) => i)
+      .sort((a, b) => order(staffBizRowsCache[a]) - order(staffBizRowsCache[b]));
+    let lastCat = null;
+    let html = "";
+    for (const i of idxs) {
+      const r = staffBizRowsCache[i];
+      if (r.cat !== lastCat) {
+        lastCat = r.cat;
+        html += `<h3 class="staff-cat-h">${esc(bizCatLabel(r.cat))}</h3>`;
+      }
+      html += staffBizRowHTML(r, i);
+    }
+    $("staffBizList").innerHTML = html || `<p class="muted">${esc(t("staffEmpty"))}</p>`;
+  }
+  let staffAddLang = null;
+  function renderStaffAddForms() {
+    if (staffAddLang !== lang) {
+      staffAddLang = lang;
+      $("spType").innerHTML = STAFF_TYPES.map((ty) =>
+        `<option value="${ty}">${esc(t(staffTypeKey(ty)))}</option>`).join("");
+      $("sbCat").innerHTML = BIZ_CAT_ORDER.map((c) =>
+        `<option value="${c}">${esc(bizCatLabel(c))}</option>`).join("");
+    }
+    const dis = !staffCanSave();
+    $("staffProdAddBtn").disabled = dis;
+    $("staffBizAddBtn").disabled = dis;
+  }
+  function renderStaffWa() {
+    $("staffWaPrice").href = waLink(t("staffWaPriceMsg"));
+    $("staffWaNew").href = waLink(t("staffWaNewMsg"));
+    $("staffWaRemove").href = waLink(t("staffWaRemoveMsg"));
+  }
+  function renderStaff() {
+    if (!$("staffGate")) return;
+    $("staffOff").classList.toggle("hidden", !staffOffState);
+    $("staffGate").classList.toggle("hidden", staffOffState || staffVerified);
+    renderStaffWa();
+    renderStaffProducts();
+    renderStaffBusinesses();
+    renderStaffAddForms();
+  }
+  function readRowFields(rowEl) {
+    const out = {};
+    rowEl.querySelectorAll("[data-f]").forEach((el) => {
+      out[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim();
+    });
+    return out;
+  }
+  $("staffLink").addEventListener("click", () => switchTab("staff"));
+  $("staffVerifyBtn").addEventListener("click", staffVerify);
+  $("staffPinInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); staffVerify(); }
+  });
+  $("staffProdList").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn || btn.disabled) return;
+    const rowEl = btn.closest("[data-prow]");
+    const row = staffProdRowsCache[Number(rowEl.dataset.prow)];
+    if (!row) return;
+    if (btn.dataset.act === "del") { staffDeleteRow("product", row); return; }
+    const f = readRowFields(rowEl);
+    if (!f.name) { staffToast(t("staffNameRequired")); return; }
+    staffSaveRow("product", row, {
+      name: f.name, brand: f.brand, type: f.type,
+      price: numOrNull(f.price), oldPrice: numOrNull(f.oldPrice),
+      note: f.note, active: !!f.active,
+    });
+  });
+  $("staffBizList").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn || btn.disabled) return;
+    const rowEl = btn.closest("[data-brow]");
+    const row = staffBizRowsCache[Number(rowEl.dataset.brow)];
+    if (!row) return;
+    if (btn.dataset.act === "del") { staffDeleteRow("business", row); return; }
+    const f = readRowFields(rowEl);
+    if (!f.name) { staffToast(t("staffNameRequired")); return; }
+    staffSaveRow("business", row, {
+      name: f.name, cat: f.cat, phone: f.phone, area: f.area,
+      featured: !!f.featured, active: !!f.active,
+    });
+  });
+  $("staffProdAddBtn").addEventListener("click", () => {
+    const name = $("spName").value.trim();
+    if (!name) { staffToast(t("staffNameRequired")); return; }
+    staffSaveRow("product", { sbId: null, sort: staffProdRowsCache.length }, {
+      name: name, brand: $("spBrand").value.trim(), type: $("spType").value,
+      price: numOrNull($("spPrice").value), oldPrice: numOrNull($("spOld").value),
+      note: $("spNote").value.trim(), active: $("spActive").checked,
+    }).then((ok) => {
+      if (ok) { $("spName").value = ""; $("spBrand").value = ""; $("spPrice").value = ""; $("spOld").value = ""; $("spNote").value = ""; }
+    });
+  });
+  $("staffBizAddBtn").addEventListener("click", () => {
+    const name = $("sbName").value.trim();
+    if (!name) { staffToast(t("staffNameRequired")); return; }
+    staffSaveRow("business", { sbId: null, sort: staffBizRowsCache.length }, {
+      name: name, cat: $("sbCat").value, phone: $("sbPhone").value.trim(),
+      area: $("sbArea").value.trim(), featured: $("sbFeatured").checked,
+      active: $("sbActive").checked,
+    }).then((ok) => {
+      if (ok) { $("sbName").value = ""; $("sbPhone").value = ""; $("sbArea").value = ""; }
+    });
+  });
+
   /* ================= Language apply / toggle ================= */
   function renderDate() {
     // v6: the header date follows the SELECTED language (the v3 rule
@@ -1778,12 +2357,13 @@
     $("bizSearchInput").placeholder = t("bizSearchPh");
     $("phoneInput").placeholder = t("phonePlaceholder");
     $("otpInput").placeholder = t("otpPlaceholder");
+    $("staffPinInput").placeholder = t("staffPinPh");
     $("langTe").classList.toggle("active", lang === "te");
     $("langEn").classList.toggle("active", lang === "en");
     $("waShopBtn").href = waLink(t("waShopMsg"));
     refreshInstallUI();
     renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); syncNewsToggle(); renderNewsState(); renderBiz();
-    renderCatBar(); renderBus(); renderMovies();
+    renderCatBar(); renderBus(); renderMovies(); renderStaff();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
   function setLang(l) {
@@ -1869,5 +2449,6 @@
   applyLang();
   loadWeather();
   loadPanchangam();
+  loadLiveData(); // v13: merge Supabase products/businesses over data.js
   // News loads when the News tab is first opened (see switchTab) — not at startup.
 })();

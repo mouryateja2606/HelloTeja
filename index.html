@@ -184,7 +184,10 @@
       </div>
 
       <p class="foot-note" data-i18n="demoNote"></p>
-      <p class="version-line">Hello Teja! v12.2</p>
+      <p class="version-line">Hello Teja! v13</p>
+      <!-- Staff entry (v13): footer link ONLY — deliberately discreet,
+           not a bottom tab and not a category chip. -->
+      <p class="staff-link-line"><button id="staffLink" class="staff-link" type="button">Staff · సిబ్బంది</button></p>
     </section>
 
     <!-- ===== OFFERS ===== -->
@@ -318,6 +321,97 @@
       <div class="chip-scroll" id="movTheatreChips" role="group" aria-label="Theatres"></div>
       <div id="movCard"></div>
       <p class="muted small" id="movUpdated"></p>
+    </section>
+
+    <!-- ===== STAFF (v13) =====
+         Shop-staff only. Reached from the small footer link on Home
+         (no tab, no chip). PIN gate first (the PIN is checked by the
+         staff-save backend and kept in memory only — a reload asks
+         again). Below it: WhatsApp price-change shortcuts, the
+         product editor and the business editor. Lists show the
+         MERGED data (Supabase tables over data.js); saves go
+         through staff-save and refresh the app immediately. -->
+    <section class="view hidden" id="view-staff">
+      <h1 class="view-title" data-i18n="staffTitle"></h1>
+      <p class="view-sub" data-i18n="staffSub"></p>
+
+      <div id="staffOff" class="card staff-off hidden">
+        <p data-i18n="staffOffNote"></p>
+      </div>
+
+      <div id="staffGate" class="card">
+        <label class="staff-f"><span data-i18n="staffPinLabel"></span>
+          <input id="staffPinInput" type="password" inputmode="numeric" autocomplete="off">
+        </label>
+        <p id="staffGateMsg" class="login-msg" role="alert"></p>
+        <button id="staffVerifyBtn" class="btn btn-primary wide" type="button" data-i18n="staffVerifyBtn"></button>
+      </div>
+
+      <div class="card staff-wa">
+        <h2 class="card-title" data-i18n="staffWaTitle"></h2>
+        <p class="biz-add-sub" data-i18n="staffWaSub"></p>
+        <div class="stack">
+          <a class="btn btn-wa wide" id="staffWaPrice" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            <span data-i18n="staffWaPrice"></span>
+          </a>
+          <a class="btn btn-wa wide" id="staffWaNew" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            <span data-i18n="staffWaNew"></span>
+          </a>
+          <a class="btn btn-wa wide" id="staffWaRemove" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            <span data-i18n="staffWaRemove"></span>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="staff-h" data-i18n="staffProductsTitle"></h2>
+      <div id="staffProdList" class="stack"></div>
+      <div class="card staff-add">
+        <h3 class="card-title" data-i18n="staffAddProductTitle"></h3>
+        <label class="staff-f"><span data-i18n="staffName"></span>
+          <input id="spName" type="text"></label>
+        <div class="staff-2col">
+          <label class="staff-f"><span data-i18n="staffBrand"></span>
+            <input id="spBrand" type="text"></label>
+          <label class="staff-f"><span data-i18n="staffType"></span>
+            <select id="spType"></select></label>
+        </div>
+        <div class="staff-2col">
+          <label class="staff-f"><span data-i18n="staffPrice"></span>
+            <input id="spPrice" type="number" min="0"></label>
+          <label class="staff-f"><span data-i18n="staffOldPrice"></span>
+            <input id="spOld" type="number" min="0"></label>
+        </div>
+        <label class="staff-f"><span data-i18n="staffNote"></span>
+          <input id="spNote" type="text"></label>
+        <label class="staff-check"><input type="checkbox" id="spActive" checked> <span data-i18n="staffActive"></span></label>
+        <button id="staffProdAddBtn" class="btn btn-primary wide" type="button" data-i18n="staffAddBtn"></button>
+      </div>
+
+      <h2 class="staff-h" data-i18n="staffBizTitle"></h2>
+      <div id="staffBizList" class="stack"></div>
+      <div class="card staff-add">
+        <h3 class="card-title" data-i18n="staffAddBizTitle"></h3>
+        <label class="staff-f"><span data-i18n="staffName"></span>
+          <input id="sbName" type="text"></label>
+        <div class="staff-2col">
+          <label class="staff-f"><span data-i18n="staffCat"></span>
+            <select id="sbCat"></select></label>
+          <label class="staff-f"><span data-i18n="staffPhone"></span>
+            <input id="sbPhone" type="tel"></label>
+        </div>
+        <label class="staff-f"><span data-i18n="staffArea"></span>
+          <input id="sbArea" type="text"></label>
+        <div class="staff-checks">
+          <label class="staff-check"><input type="checkbox" id="sbFeatured"> <span data-i18n="staffFeatured"></span></label>
+          <label class="staff-check"><input type="checkbox" id="sbActive" checked> <span data-i18n="staffActive"></span></label>
+        </div>
+        <button id="staffBizAddBtn" class="btn btn-primary wide" type="button" data-i18n="staffAddBtn"></button>
+      </div>
+
+      <div id="staffToast" class="staff-toast hidden" role="status"></div>
     </section>
   </main>
 
