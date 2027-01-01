@@ -49,6 +49,8 @@ v12"; service-worker cache bumped to `hello-teja-v12`.
 
 **v12.1** — scroll-anchor fix: `--anchor-offset:180px` (sticky header 168px incl. category bar, + 12px breathing room) applied as `scroll-margin-top` on the emergency card, view sections and first content cards, so anchor jumps never hide a heading under the sticky header; cache `hello-teja-v12.1`.
 
+**v12.2** — Ask Teja AI is LIVE. `ASK_AI_ENDPOINT` in app.js now points at the deployed `ask-teja` Supabase Edge Function (`https://cpxzhvdcacrllmnnhcbd.supabase.co/functions/v1/ask-teja`), verified working with correct catalog-only answers in English and Telugu before wiring. The model is governed by the function's `GEMINI_MODEL` Supabase secret (`gemini-3.5-flash-lite`): `gemini-2.0-flash` and `gemini-2.5-flash` return 404 for new users, and Google directs new users to `gemini-3.5-flash-lite`. Fallback behaviour unchanged — any AI error, timeout or empty answer silently falls back to the built-in rule-based answers. Footer label reads "Hello Teja! v12.2"; service-worker cache bumped to `hello-teja-v12.2`.
+
 ## v11 — Emergency numbers + Temples, Schools & Colleges, Function Halls (1 Jan 2027)
 The Businesses tab grows in the two directions the owner picked
 first from the expansion list: an emergency section and three new

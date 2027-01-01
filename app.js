@@ -93,7 +93,7 @@
    * Ask Teja uses the rule-based engine only. The Gemini API key lives
    * ONLY in the function's Supabase secrets — never in this file.
    * Go-live steps: backend/SETUP.md. */
-  const ASK_AI_ENDPOINT = "";
+  const ASK_AI_ENDPOINT = "https://cpxzhvdcacrllmnnhcbd.supabase.co/functions/v1/ask-teja";
   const ASK_AI_TIMEOUT_MS = 12000;
   const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
   const waLink = (text) => "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(text);
