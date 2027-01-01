@@ -1,4 +1,28 @@
-# Hello Teja! — PWA v8 (local demo build)
+# Hello Teja! — PWA v8.1 (local demo build)
+
+## v8.1 — Ask Teja brand/type matching fix (1 Jan 2027)
+Found in the live phone test of v8: asking/searching **"redmi"**
+returned the generic fallback instead of Redmi products. The Ask
+rule engine now matches **brand names** — redmi, mi, xiaomi,
+samsung, realme, boat, vivo, oppo, iphone/apple, oneplus, nokia,
+jio, iqoo, lg (Latin + Telugu transliterations, case-insensitive;
+short aliases like "mi" match whole words only) — and lists that
+brand's catalog items with price, old price and saving, plus the
+reserve-on-WhatsApp line. Brands with no catalog items (Oppo,
+iPhone, OnePlus, Nokia, Jio) get an honest "not in the current
+list" answer with the closest alternatives and the staff-confirm
+line. **Product types** earbuds/headphones, charger and watch get
+the same treatment, "television" now hits the TV branch, and
+emi / repair / recharge questions answer with the EMI examples /
+Repair / Recharge sheet pointers instead of the fallback. All
+existing intents (under-price, exchange, compare, camera/gaming/
+battery) and the duplicate-question guard are unchanged. Verified
+by simulating the real engine in node against the real catalog
+("redmi", "Redmi phone", "samsung", "tv", "best phone under
+20000", "exchange", "oppo", "earbuds", "charger", "watch", "emi",
+Telugu brand words — all correct). Design/palette/layout are
+untouched from v8. Footer label reads "Hello Teja! v8.1";
+service-worker cache bumped to `hello-teja-v8.1`.
 
 Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
 **Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.

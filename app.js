@@ -793,6 +793,16 @@
       noBudget: (ph) => "ఆ బడ్జెట్‌లో ప్రస్తుత జాబితాలో ఫోన్ లేదు. సిబ్బంది నిర్ధారిస్తారు — WhatsApp " + ph + " కు మెసేజ్ చేయండి.",
       fallback: (ph) => "నమస్కారం! నేను ఫోన్లు, TVల గురించి చెప్పగలను. ఉదా: \"15000 లోపు మంచి ఫోన్?\", \"కెమెరా ఫోన్ ఏది?\", \"43 inch TV ధర?\" అని అడగండి. ఖచ్చితమైన స్టాక్ కోసం సిబ్బంది నిర్ధారిస్తారు: " + ph,
       oldPrice: (p) => " (పాత ధర " + p + ")",
+      save: (s) => "ఆదా " + s,
+      brandHead: (b) => "మా దుకాణంలో " + b + ":",
+      brandTail: (ph) => "ఒకటి రిజర్వ్ చేయాలా? WhatsApp చేయండి: " + ph,
+      brandNone: (b) => "క్షమించండి, ప్రస్తుత జాబితాలో " + b + " లేదు. దగ్గరి ప్రత్యామ్నాయాలు:",
+      staffConfirm: (ph) => "ఖచ్చితమైన స్టాక్ కోసం సిబ్బంది నిర్ధారిస్తారు — WhatsApp: " + ph,
+      emiHead: "EMI సౌకర్యం ఉంది — నెలవారీ వాయిదాల్లో చెల్లించవచ్చు. ఉదాహరణలు:",
+      emiLine: (name, price, per, n) => "• " + name + " — " + price + " → " + per + "/నెల × " + n,
+      emiTail: (ph) => "వివరాలకు దుకాణంలో అడగండి లేదా WhatsApp చేయండి: " + ph,
+      repairAns: (ph) => "మేము ఫోన్ రిపేర్లు చేస్తాము — స్క్రీన్, బ్యాటరీ, సాఫ్ట్‌వేర్ మొదలైనవి. పైన Quick Services లో Repair నొక్కండి, లేదా మీ మోడల్ + సమస్య WhatsApp చేయండి: " + ph,
+      rechargeAns: (ph) => "మేము మొబైల్ రీఛార్జ్‌లు చేస్తాము (Jio, Airtel, Vi, BSNL). పైన Quick Services లో Recharge నొక్కండి, లేదా మీ నంబర్ + మొత్తం WhatsApp చేయండి: " + ph,
     },
     en: {
       compareHead: "Comparing the two:",
@@ -810,15 +820,69 @@
       noBudget: (ph) => "No phone in the current list at that budget. Staff will confirm — message WhatsApp " + ph + ".",
       fallback: (ph) => "Hello! I can help with phones & TVs. Try: \"Best phone under 15000?\", \"Which camera phone?\", \"43 inch TV price?\". For exact stock, staff will confirm: " + ph,
       oldPrice: (p) => " (was " + p + ")",
+      save: (s) => "Save " + s,
+      brandHead: (b) => b + " at our shop:",
+      brandTail: (ph) => "Want to reserve one? WhatsApp us: " + ph,
+      brandNone: (b) => "Sorry, no " + b + " in the current list. Closest alternatives:",
+      staffConfirm: (ph) => "For exact stock, staff will confirm — WhatsApp: " + ph,
+      emiHead: "EMI is available — pay in monthly instalments. Examples:",
+      emiLine: (name, price, per, n) => "• " + name + " — " + price + " → " + per + "/month × " + n,
+      emiTail: (ph) => "For details, ask in the shop or WhatsApp: " + ph,
+      repairAns: (ph) => "We do phone repairs — screen, battery, software and more. Tap Repair in Quick Services above, or WhatsApp us your model + problem: " + ph,
+      rechargeAns: (ph) => "We do mobile recharges (Jio, Airtel, Vi, BSNL). Tap Recharge in Quick Services above, or WhatsApp your number + amount: " + ph,
     },
   };
   const phones = () => D.catalog.filter((c) => c.type === "phone");
   const priceLine = (p) => `${p.name} — ${fmtINR(p.price)}${p.oldPrice ? AT[lang].oldPrice(fmtINR(p.oldPrice)) : ""} • ${p.camera} • ${p.batteryMah ? p.batteryMah + "mAh" : ""}`;
+  // v8.1: one catalog line for brand/type answers — name, price,
+  // old price + saving when present, and the item's note.
+  const catLine = (p) => {
+    const A = AT[lang];
+    return `• ${p.name} — ${fmtINR(p.price)}${p.oldPrice ? `${A.oldPrice(fmtINR(p.oldPrice))} • ${A.save(fmtINR(p.oldPrice - p.price))}` : ""} • ${pick(p, "note")}`;
+  };
+  // v8.1: brand matching. `brands` are the catalog `brand` values to
+  // list; an empty list means we honestly say we don't stock it yet
+  // and offer alternatives. Order matters: Redmi before Mi ("mi" is a
+  // substring of "redmi"), so longer/specific names come first.
+  const BRAND_DEFS = [
+    { label: "Redmi", brands: ["Redmi"], words: ["redmi", "రెడ్‌మీ", "రెడ్మీ"] },
+    { label: "Xiaomi / Mi", brands: ["Xiaomi", "Redmi"], words: ["xiaomi", "షియోమీ", "mi"] },
+    { label: "Samsung", brands: ["Samsung"], words: ["samsung", "శాంసంగ్", "శామ్‌సంగ్"] },
+    { label: "Realme", brands: ["Realme"], words: ["realme", "రియల్‌మీ", "రియల్మీ"] },
+    { label: "boAt", brands: ["boAt"], words: ["boat", "బోట్"] },
+    { label: "Vivo", brands: ["Vivo"], words: ["vivo", "వివో"] },
+    { label: "iQOO", brands: ["iQOO"], words: ["iqoo", "ఐకూ"] },
+    { label: "LG", brands: ["LG"], words: ["lg", "ఎల్‌జీ", "ఎల్జీ"] },
+    { label: "Oppo", brands: [], words: ["oppo", "ఒప్పో"] },
+    { label: "Apple / iPhone", brands: [], words: ["iphone", "apple", "ఐఫోన్", "ఆపిల్"] },
+    { label: "OnePlus", brands: [], words: ["oneplus", "one plus", "వన్‌ప్లస్", "వన్ ప్లస్"] },
+    { label: "Nokia", brands: [], words: ["nokia", "నోకియా"] },
+    { label: "Jio", brands: [], words: ["jio", "జియో"] },
+  ];
+  // v8.1: product-type matching for accessories (TVs keep their own
+  // branch below). A type with no catalog match gets the honest
+  // brandNone-style answer with alternatives.
+  const TYPE_DEFS = [
+    { labelEn: "Earbuds & headphones", labelTe: "ఇయర్‌బడ్స్ & హెడ్‌ఫోన్స్",
+      words: ["earbud", "earphone", "headphone", "airdopes", "audipodes", "airpodes", "ఇయర్‌బడ్స్", "ఇయర్‌ఫోన్", "హెడ్‌ఫోన్"],
+      match: (c) => c.type === "accessory" && (c.tags.includes("audio") || /airdopes|earbud/i.test(c.name)) },
+    { labelEn: "Chargers", labelTe: "ఛార్జర్లు",
+      words: ["charger", "ఛార్జర్"],
+      match: (c) => c.type === "accessory" && (c.tags.includes("charging") || /charger/i.test(c.name)) },
+    { labelEn: "Smartwatches", labelTe: "స్మార్ట్‌వాచ్‌లు",
+      words: ["smartwatch", "smart watch", "watch", "స్మార్ట్‌వాచ్", "వాచ్"],
+      match: (c) => /watch/i.test(c.name) },
+  ];
   function answer(qRaw) {
     const A = AT[lang];
     const q = (qRaw || "").toLowerCase();
     const num = (q.match(/(\d[\d,]{3,})/) || [])[1];
     const budget = num ? parseInt(num.replace(/,/g, ""), 10) : null;
+    // v8.1: word matcher — short aliases ("mi", "lg", "emi") match
+    // whole tokens only, so "mi" never fires inside "redmi"/"mobile";
+    // longer words and Telugu words match as substrings.
+    const qTokens = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const hasWord = (w) => w.length <= 2 ? qTokens.includes(w) : (q.includes(w) || qTokens.includes(w));
 
     if (q.includes(" vs ") || q.includes(" versus ")) {
       const found = phones().filter((p) =>
@@ -838,7 +902,24 @@
       }
       return A.exTail + SHOP.phoneDisplay;
     }
-    if (q.includes("tv") || q.includes("టివి") || q.includes("టీవీ")) {
+    // v8.1: service intents — point at the matching Quick Service
+    // sheet / WhatsApp instead of falling through to the fallback.
+    if (q.includes("repair") || q.includes("రిపేర్") || q.includes("మరమ్మతు")) {
+      return A.repairAns(SHOP.phoneDisplay);
+    }
+    if (q.includes("recharge") || q.includes("రీఛార్జ్")) {
+      return A.rechargeAns(SHOP.phoneDisplay);
+    }
+    if (hasWord("emi") || q.includes("ఈఎంఐ") || q.includes("వాయిదా") ||
+        q.includes("installment") || q.includes("instalment")) {
+      const lines = D.offers.filter((o) => o.emiMonths > 0 && byId(o.catalogId)).map((o) => {
+        const p = byId(o.catalogId);
+        return A.emiLine(p.name, fmtINR(p.price), fmtINR(Math.round(p.price / o.emiMonths)), o.emiMonths);
+      });
+      if (lines.length) return A.emiHead + "\n" + lines.join("\n") + "\n" + A.emiTail(SHOP.phoneDisplay);
+      return A.emiTail(SHOP.phoneDisplay);
+    }
+    if (q.includes("tv") || q.includes("television") || q.includes("టివి") || q.includes("టీవీ")) {
       const size = (q.match(/(\d{2})\s*(inch|అంగుళ|")/) || [])[1];
       let tvs = D.catalog.filter((c) => c.type === "tv");
       if (size) tvs = tvs.filter((x) => x.sizeInch === parseInt(size, 10));
@@ -847,15 +928,35 @@
         `• ${x.name} — ${fmtINR(x.price)} — ${pick(x, "note")}`).join("\n") + "\n" + A.tvTail;
       return A.tvNone + SHOP.phoneDisplay;
     }
+    // v8.1: brand match — a bare brand name ("redmi", "samsung",
+    // "రెడ్‌మీ") must list that brand's catalog items, never the
+    // generic fallback. A budget in the same query still applies.
+    const bd = BRAND_DEFS.find((d) => d.words.some(hasWord));
+    if (bd) {
+      let items = D.catalog.filter((c) => bd.brands.includes(c.brand));
+      if (budget) items = items.filter((c) => c.price <= budget);
+      if (items.length)
+        return A.brandHead(bd.label) + "\n" + items.map(catLine).join("\n") + "\n" + A.brandTail(SHOP.phoneDisplay);
+      const alts = [...phones()].sort((a, b) => a.price - b.price).slice(0, 3);
+      return A.brandNone(bd.label) + "\n" + alts.map(catLine).join("\n") + "\n" + A.staffConfirm(SHOP.phoneDisplay);
+    }
+    // v8.1: product-type match — earbuds / charger / watch.
+    const td = TYPE_DEFS.find((d) => d.words.some(hasWord));
+    if (td) {
+      let items = D.catalog.filter(td.match);
+      if (budget) items = items.filter((c) => c.price <= budget);
+      const label = lang === "te" ? td.labelTe : td.labelEn;
+      if (items.length)
+        return A.brandHead(label) + "\n" + items.map(catLine).join("\n") + "\n" + A.brandTail(SHOP.phoneDisplay);
+      const alts = [...phones()].sort((a, b) => a.price - b.price).slice(0, 3);
+      return A.brandNone(label) + "\n" + alts.map(catLine).join("\n") + "\n" + A.staffConfirm(SHOP.phoneDisplay);
+    }
     let list = phones(), why = A.whyGeneral;
     if (q.includes("camera") || q.includes("కెమెరా")) { list = [...list].sort((a, b) => b.cameraScore - a.cameraScore); why = A.whyCamera; }
     else if (q.includes("gaming") || q.includes("గేమింగ్") || q.includes("game")) { list = [...list].sort((a, b) => b.gamingScore - a.gamingScore); why = A.whyGaming; }
     else if (q.includes("battery") || q.includes("బ్యాటరీ")) { list = [...list].sort((a, b) => b.batteryMah - a.batteryMah); why = A.whyBattery; }
     else if (q.includes("phone") || q.includes("ఫోన్") || q.includes("mobile") || q.includes("మొబైల్") || budget) { list = [...list].sort((a, b) => a.price - b.price); }
-    else if (q.includes("earbud") || q.includes("charger") || q.includes("ఛార్జర్")) {
-      const acc = D.catalog.filter((c) => c.type === "accessory");
-      return A.accHead + "\n" + acc.map((a) => `• ${a.name} — ${fmtINR(a.price)}`).join("\n");
-    } else {
+    else {
       return A.fallback(SHOP.phoneDisplay);
     }
     if (budget) list = list.filter((p) => p.price <= budget);
