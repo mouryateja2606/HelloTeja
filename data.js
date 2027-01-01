@@ -267,4 +267,91 @@ window.HELLO_TEJA = {
       phone: "+918934245470" },
     { name: "MRO Office", area: "SH-38, Chodavaram Road" },
   ],
+
+  /* ============================================================
+   * BUS TIMINGS (v12) — APSRTC buses FROM Chodavaram.
+   * Sources: redBus / MakeMyTrip / Goibibo route pages and the
+   * BeInCareer APSRTC stop timetable, researched 1 Jan 2027.
+   * Only fields a source actually supports are filled — a route
+   * with no published online timetable keeps first/last/times
+   * empty and says so in `freq`. These are BOOKING-SITE listings:
+   * they do not capture every local ordinary service, so treat
+   * all timings as INDICATIVE. Refresh yearly (next: Jan 2028).
+   * ============================================================ */
+  apsrtcUrl: "https://apsrtc.ap.gov.in",
+  busRoutes: [
+    { to: "Visakhapatnam", toTe: "విశాఖపట్నం",
+      first: "10:10 AM", last: "01:00 PM",
+      freq: "About 2 APSRTC services a day in online listings",
+      freqTe: "ఆన్‌లైన్ లిస్టింగ్‌లలో రోజుకు సుమారు 2 APSRTC సర్వీసులు",
+      times: ["10:10 AM", "01:00 PM"],
+      source: "MakeMyTrip, Goibibo, redBus route pages" },
+    { to: "Anakapalli", toTe: "అనకాపల్లి",
+      first: "06:45 AM", last: "",
+      freq: "About 10 APSRTC buses a day",
+      freqTe: "రోజుకు సుమారు 10 APSRTC బస్సులు",
+      times: [],
+      source: "MakeMyTrip APSRTC Chodavaram–Anakapalle page" },
+    { to: "Vijayawada", toTe: "విజయవాడ",
+      first: "07:58 PM", last: "07:58 PM",
+      freq: "1 online-bookable direct night service a day (private travels; listed as 19:58 / 20:28 on different days)",
+      freqTe: "రోజుకు 1 ఆన్‌లైన్‌లో బుక్ చేయగల నేరుగా రాత్రి సర్వీసు (ప్రైవేట్ ట్రావెల్స్; వేర్వేరు రోజుల్లో 19:58 / 20:28 గా చూపించారు)",
+      times: ["07:58 PM"],
+      source: "redBus, AbhiBus route pages" },
+    { to: "Narsipatnam", toTe: "నర్సీపట్నం",
+      first: "06:20 AM", last: "07:10 PM",
+      freq: "13–20+ APSRTC services a day",
+      freqTe: "రోజుకు 13–20+ APSRTC సర్వీసులు",
+      times: ["06:20 AM", "07:10 AM", "08:20 AM", "10:20 AM", "10:30 AM",
+        "03:10 PM", "03:50 PM", "04:30 PM", "05:10 PM", "07:10 PM"],
+      source: "redBus, Goibibo, MakeMyTrip route pages" },
+    { to: "Madugula", toTe: "మాడుగుల",
+      first: "06:40 AM", last: "10:25 PM",
+      freq: "About 16 APSRTC buses a day",
+      freqTe: "రోజుకు సుమారు 16 APSRTC బస్సులు",
+      times: [],
+      source: "BeInCareer APSRTC stop timetable (Lingala Tirugudu, near Chodavaram)" },
+    { to: "Elamanchili", toTe: "ఏలమంచిలి",
+      first: "", last: "",
+      freq: "No online timetable is published for this route — please check APSRTC or at the bus stand",
+      freqTe: "ఈ రూట్‌కు ఆన్‌లైన్ టైమ్‌టేబుల్ లేదు — దయచేసి APSRTC లో లేదా బస్టాండ్‌లో అడగండి",
+      times: [],
+      source: "No route listing found on redBus / MakeMyTrip / Goibibo (1 Jan 2027)" },
+    { to: "Pendurthi", toTe: "పెందుర్తి",
+      first: "", last: "",
+      freq: "Buses towards Visakhapatnam run via Sabbavaram–Pendurthi; no online timetable is published — check APSRTC or at the bus stand",
+      freqTe: "విశాఖపట్నం వైపు బస్సులు సబ్బవరం–పెందుర్తి మీదుగా వెళ్తాయి; ఆన్‌లైన్ టైమ్‌టేబుల్ లేదు — APSRTC లో లేదా బస్టాండ్‌లో అడగండి",
+      times: [],
+      source: "APSRTC route maps (OpenStreetMap wiki); no booking-site listing found" },
+  ],
+
+  /* ============================================================
+   * MOVIES (v12) — theatres in Chodavaram + current shows.
+   * Theatres from the Places connector (1 Jan 2027): Lakshmi
+   * Theatre (Places lists the Nowdu Veedhi cinema as "Sri Sai
+   * Lakshmi AC", +91 93480 44448) and Poorna Theatre (Cheedikada
+   * Road). Srinivasa Theatre is included on the owner's word
+   * (near SBI, Kandarpa Street — the v10 SBI listing says "near
+   * Srinivasa Theatre") but Places did NOT return a Chodavaram
+   * Srinivasa on 1 Jan 2027 — VERIFY before public launch.
+   * Shows below are a REAL listing: District (district.in)
+   * cinema page for Lakshmi Theatre, checked 1 Jan 2027, shows
+   * dated 2 Jan 2027. Refresh WEEKLY — shows change every week.
+   * Theatres with no verified online listing keep shows: [] and
+   * the app shows a check-online/at-theatre fallback instead.
+   * ============================================================ */
+  moviesUpdated: "2 Jan 2027",
+  theatres: [
+    { name: "Lakshmi Theatre", area: "Nowdu Veedhi",
+      phone: "+919348044448",
+      bookUrl: "https://www.district.in/movies/lakshmi-theatre-nowdu-veedhi-chodavaram-CD473",
+      shows: [
+        { title: "Reality (2D)", times: ["11:00 AM", "02:30 PM", "06:30 PM"] },
+        { title: "Jumanji: Open World (3D)", times: ["11:00 AM", "06:30 PM"] },
+        { title: "Veera Manikanta (2D)", times: ["02:30 PM"] },
+      ] },
+    { name: "Poorna Theatre", area: "Cheedikada Road",
+      phone: "+918341444232", shows: [] },
+    { name: "Srinivasa Theatre", area: "Kandarpa Street", shows: [] },
+  ],
 };

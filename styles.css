@@ -439,6 +439,57 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 /* ---------- Emergency & important numbers (v11) ----------
    The one deliberate non-blue accent in the app: a soft red tint so
    the card reads "urgent" at a glance, kept pale, never alarming. */
+/* ---------- Category selector bar (v12) ----------
+   Horizontally scrollable chip row inside the sticky blue header,
+   below the search bar. Single line, chips never wrap, so nothing
+   can overlap the header text. Active chip = white pill. */
+.catbar{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:2px 1px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catbar::-webkit-scrollbar{display:none}
+.cat-chip{flex:none;border:1.5px solid rgba(255,255,255,.65);background:transparent;
+  color:#fff;border-radius:999px;padding:8px 15px;font-size:.92rem;font-weight:700;
+  cursor:pointer;min-height:40px;white-space:nowrap;font-family:inherit}
+.cat-chip.active{background:#fff;color:var(--brand-dark);border-color:#fff}
+
+/* ---------- Selector chip scrollers (Bus / Movies, v12) ---------- */
+.chip-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-scroll::-webkit-scrollbar{display:none}
+.chip-scroll .chip{flex:none;white-space:nowrap}
+.chip-scroll .chip.sel{background:var(--brand-tint);border-color:var(--brand);color:var(--brand-dark)}
+
+/* ---------- Bus Timings + Movies cards (v12) ---------- */
+.bus-kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;
+  border-bottom:1px solid var(--line)}
+.bus-k{color:var(--muted);font-weight:600;flex:none}
+.bus-v{font-weight:700;text-align:right}
+.bus-times-label{margin:14px 0 0;font-weight:800;color:var(--brand-dark);font-size:.92rem}
+.time-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.time-chip{display:inline-flex;align-items:center;background:var(--brand-tint);
+  color:var(--brand-dark);border-radius:8px;padding:6px 11px;font-weight:700;
+  font-size:.9rem;font-variant-numeric:tabular-nums}
+.bus-note{margin-top:14px}
+.bus-src{margin-top:2px}
+.bus-updated{margin-top:14px}
+.bus-card .btn,.mov-card .btn{margin-top:14px}
+.mov-head{padding:0;border:none}
+.mov-show{margin-top:12px}
+.mov-show-title{margin:0;font-weight:700}
+.mov-noshows{margin-top:12px}
+#movUpdated{margin-top:12px}
+#bizEmergency{scroll-margin-top:170px}
+
+/* ---------- Businesses → Bus/Movies entry cards (v12) ---------- */
+.biz-go{margin-top:20px}
+.go-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  cursor:pointer;font-family:inherit;color:var(--ink)}
+.go-ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--brand-tint);
+  color:var(--brand-dark);display:inline-flex;align-items:center;justify-content:center}
+.go-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.go-title{font-weight:800;font-size:1.02rem}
+.go-sub{color:var(--muted);font-size:.88rem}
+.go-arrow{flex:none;font-size:1.5rem;color:var(--brand-dark);font-weight:700}
+
 .biz-emergency{border:1px solid #F0C4BC;background:#FFF8F6;padding:20px}
 .emg-title{color:#A93226}
 .emg-nat{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid #F3D9D4}

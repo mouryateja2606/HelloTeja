@@ -205,6 +205,26 @@
       bizCat_travel: "బస్సు / ప్రయాణం",
       bizCat_temples: "దేవాలయాలు", bizCat_schools: "పాఠశాలలు & కళాశాలలు",
       bizCat_halls: "ఫంక్షన్ హాళ్లు",
+      catToday: "ఈ రోజు", catOffers: "ఆఫర్లు", catAsk: "తేజాను అడగండి",
+      catNews: "వార్తలు", catBiz: "వ్యాపారాలు", catBus: "బస్సు సమయాలు",
+      catMovies: "సినిమాలు", catEmergency: "అత్యవసరం",
+      busTitle: "బస్సు సమయాలు",
+      busSub: "చోడవరం నుండి APSRTC బస్సులు — గమ్యం ఎంచుకోండి.",
+      busFrom: "చోడవరం నుండి",
+      busFirst: "మొదటి బస్సు", busLast: "చివరి బస్సు", busFreq: "సర్వీసులు",
+      busMainTimes: "ప్రధాన బయలుదేరు సమయాలు",
+      busNote: "సమయాలు సూచన మాత్రమే — పండుగ రోజుల్లో మారవచ్చు. దయచేసి APSRTC వెబ్‌సైట్‌లో లేదా బస్టాండ్‌లో నిర్ధారించండి.",
+      busApsrtcBtn: "APSRTC వెబ్‌సైట్",
+      busUpdated: "డేటా అప్‌డేట్: జనవరి 2027 · తదుపరి రిఫ్రెష్: జనవరి 2028",
+      busSource: (s) => "మూలం: " + s,
+      movTitle: "సినిమాలు",
+      movSub: "చోడవరంలో ప్రస్తుత సినిమాలు — థియేటర్ ఎంచుకోండి.",
+      movNowShowing: "ఇప్పుడు ప్రదర్శితం",
+      movBook: "టిక్కెట్లు బుక్ చేయండి",
+      movNoShows: "ఈ థియేటర్‌కు ఈ వారం సినిమాలు & సమయాలు ఆన్‌లైన్‌లో ఇంకా లేవు — దయచేసి District / BookMyShow లో లేదా థియేటర్ వద్ద చూడండి.",
+      movUpdated: (d) => "షో డేటా అప్‌డేట్: " + d + " · సమయాలు ప్రతి వారం మారుతాయి",
+      bizGoBusT: "బస్సు సమయాలు", bizGoBusS: "చోడవరం నుండి APSRTC బస్సులు",
+      bizGoMovT: "సినిమాలు", bizGoMovS: "చోడవరం థియేటర్లలో ప్రస్తుత సినిమాలు",
       bizFamous: "ప్రసిద్ధి చెందినది",
       emgTitle: "అత్యవసర & ముఖ్య నంబర్లు",
       emgPolice: "పోలీస్", emgAmbulance: "అంబులెన్స్", emgFire: "అగ్నిమాపక",
@@ -339,6 +359,26 @@
       bizCat_travel: "Bus & Travel",
       bizCat_temples: "Temples", bizCat_schools: "Schools & Colleges",
       bizCat_halls: "Function Halls",
+      catToday: "Today", catOffers: "Offers", catAsk: "Ask Teja",
+      catNews: "News", catBiz: "Businesses", catBus: "Bus Timings",
+      catMovies: "Movies", catEmergency: "Emergency",
+      busTitle: "Bus Timings",
+      busSub: "APSRTC buses from Chodavaram — pick a destination.",
+      busFrom: "From Chodavaram",
+      busFirst: "First bus", busLast: "Last bus", busFreq: "Services",
+      busMainTimes: "Main departures",
+      busNote: "Timings are indicative — festival days may differ. Please confirm on the APSRTC website or at the bus stand.",
+      busApsrtcBtn: "APSRTC website",
+      busUpdated: "Data updated: January 2027 · Next refresh: January 2028",
+      busSource: (s) => "Source: " + s,
+      movTitle: "Movies",
+      movSub: "Now showing in Chodavaram — pick a theatre.",
+      movNowShowing: "Now showing",
+      movBook: "Book tickets",
+      movNoShows: "This week's movies & show times are not listed online for this theatre yet — please check on District / BookMyShow or at the theatre.",
+      movUpdated: (d) => "Show data updated: " + d + " · Timings change weekly",
+      bizGoBusT: "Bus Timings", bizGoBusS: "APSRTC buses from Chodavaram",
+      bizGoMovT: "Movies", bizGoMovS: "Now showing in Chodavaram theatres",
       bizFamous: "Famous",
       emgTitle: "Emergency & Important Numbers",
       emgPolice: "Police", emgAmbulance: "Ambulance", emgFire: "Fire",
@@ -373,8 +413,11 @@
   const t = (k) => I18N[lang][k];
 
   /* ================= Tabs ================= */
+  const VIEWS = ["home", "offers", "ask", "news", "biz", "bus", "movies"];
+  let currentView = "home";
   function switchTab(name) {
-    ["home", "offers", "ask", "news", "biz"].forEach((n) => {
+    currentView = name;
+    VIEWS.forEach((n) => {
       $("view-" + n).classList.toggle("hidden", n !== name);
     });
     document.querySelectorAll(".nav-btn").forEach((b) =>
@@ -384,10 +427,59 @@
     const v = $("view-" + name);
     v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter");
     if (name === "news") loadNews(false); // fresh headlines when the tab opens (30-min cache)
+    if (name === "bus") renderBus();
+    if (name === "movies") renderMovies();
+    syncCatBar();
   }
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
   $("bellBtn").addEventListener("click", () => switchTab("offers"));
+
+  /* ================= Category selector bar (v12) =================
+   * The owner's model: a list of categories in the header; tapping
+   * one shows the corresponding data. CAT_CATS is the chip order,
+   * CAT_VIEWS maps each chip to the view it opens (Emergency lands
+   * on the Businesses view, scrolled to the emergency card).
+   * The bar is rendered by JS so labels follow the language toggle,
+   * and syncCatBar() keeps the active chip in step with the current
+   * view however the user got there (chips, bottom nav, buttons). */
+  const CAT_CATS = ["today", "offers", "ask", "news", "biz", "bus", "movies", "emergency"];
+  const CAT_VIEWS = {
+    today: "home", offers: "offers", ask: "ask", news: "news",
+    biz: "biz", bus: "bus", movies: "movies", emergency: "biz",
+  };
+  const CAT_LABEL_KEYS = {
+    today: "catToday", offers: "catOffers", ask: "catAsk", news: "catNews",
+    biz: "catBiz", bus: "catBus", movies: "catMovies", emergency: "catEmergency",
+  };
+  let catActive = "today";
+  function renderCatBar() {
+    const host = $("catBar");
+    host.innerHTML = CAT_CATS.map((c) =>
+      `<button class="cat-chip${catActive === c ? " active" : ""}" type="button" data-cat="${c}" aria-pressed="${catActive === c}">${esc(t(CAT_LABEL_KEYS[c]))}</button>`).join("");
+    host.querySelectorAll("[data-cat]").forEach((b) =>
+      b.addEventListener("click", () => goCat(b.dataset.cat)));
+    const act = host.querySelector(".cat-chip.active");
+    if (act) act.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function syncCatBar(forceCat) {
+    catActive = forceCat ||
+      CAT_CATS.find((c) => c !== "emergency" && CAT_VIEWS[c] === currentView) || "today";
+    renderCatBar();
+  }
+  function goCat(cat) {
+    const view = CAT_VIEWS[cat];
+    if (!view) return;
+    switchTab(view);
+    if (cat === "emergency") {
+      syncCatBar("emergency");
+      // switchTab scrolled to top; now bring the emergency card into view.
+      setTimeout(() => {
+        const el = $("bizEmergency");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 90);
+    }
+  }
 
   /* ================= Search bar (v8, retail header) =================
    * The header search field is a shortcut into Ask Teja: submitting a
@@ -1578,6 +1670,92 @@
     bizQuery = e.target.value; renderBizList();
   });
 
+  /* ================= Bus Timings (v12) =================
+   * Destination chips + one route card, from D.busRoutes (data.js).
+   * Fields a source didn't support (first/last/times) are omitted
+   * from the card — never filled in by guesswork. Every card ends
+   * with the indicative-timings note, the per-route source and the
+   * official APSRTC link (D.apsrtcUrl, verified live 1 Jan 2027). */
+  let busDest = 0;
+  function renderBusChips() {
+    const host = $("busDestChips");
+    host.innerHTML = (D.busRoutes || []).map((r, i) =>
+      `<button class="chip${busDest === i ? " sel" : ""}" type="button" data-busdest="${i}" aria-pressed="${busDest === i}">${esc(lang === "te" ? r.toTe || r.to : r.to)}</button>`).join("");
+    host.querySelectorAll("[data-busdest]").forEach((b) =>
+      b.addEventListener("click", () => { busDest = Number(b.dataset.busdest); renderBus(); }));
+  }
+  function renderBusCard() {
+    const host = $("busCard");
+    const r = (D.busRoutes || [])[busDest];
+    if (!r) { host.innerHTML = ""; return; }
+    const kv = (label, val) => val
+      ? `<div class="bus-kv"><span class="bus-k">${esc(label)}</span><span class="bus-v">${esc(val)}</span></div>` : "";
+    const times = (r.times || []).length
+      ? `<p class="bus-times-label">${esc(t("busMainTimes"))}</p>
+         <div class="time-chips">${r.times.map((x) => `<span class="time-chip">${esc(x)}</span>`).join("")}</div>` : "";
+    host.innerHTML = `<article class="card bus-card">
+        <h2 class="card-title">${esc(t("busFrom"))} → ${esc(lang === "te" ? r.toTe || r.to : r.to)}</h2>
+        ${kv(t("busFirst"), r.first)}${kv(t("busLast"), r.last)}
+        ${kv(t("busFreq"), lang === "te" ? r.freqTe || r.freq : r.freq)}
+        ${times}
+        <p class="muted small bus-note">${esc(t("busNote"))}</p>
+        <p class="muted small bus-src">${esc(t("busSource")(r.source))}</p>
+        <a class="btn btn-outline wide" target="_blank" rel="noopener" href="${esc(D.apsrtcUrl || "https://apsrtc.ap.gov.in")}">${esc(t("busApsrtcBtn"))}</a>
+      </article>`;
+  }
+  function renderBus() { renderBusChips(); renderBusCard(); }
+
+  /* ================= Movies (v12) =================
+   * Theatre chips + one theatre card, from D.theatres (data.js).
+   * A theatre with verified shows lists them with their times and
+   * (when a real booking page was verified) a Book tickets button.
+   * A theatre without a verified listing shows the honest fallback
+   * line instead — show times are never invented. */
+  let movTheatre = 0;
+  function renderMovChips() {
+    const host = $("movTheatreChips");
+    host.innerHTML = (D.theatres || []).map((th, i) =>
+      `<button class="chip${movTheatre === i ? " sel" : ""}" type="button" data-movth="${i}" aria-pressed="${movTheatre === i}">${esc(th.name)}</button>`).join("");
+    host.querySelectorAll("[data-movth]").forEach((b) =>
+      b.addEventListener("click", () => { movTheatre = Number(b.dataset.movth); renderMovies(); }));
+  }
+  function renderMovCard() {
+    const host = $("movCard");
+    const th = (D.theatres || [])[movTheatre];
+    if (!th) { host.innerHTML = ""; return; }
+    const sub = [th.area, SHOP.town].filter(Boolean).join(" · ");
+    const shows = (th.shows || []).length
+      ? `<p class="bus-times-label">${esc(t("movNowShowing"))}</p>` +
+        th.shows.map((s) => `<div class="mov-show">
+            <p class="mov-show-title">${esc(s.title)}</p>
+            <div class="time-chips">${(s.times || []).map((x) => `<span class="time-chip">${esc(x)}</span>`).join("")}</div>
+          </div>`).join("")
+      : `<p class="muted mov-noshows">${esc(t("movNoShows"))}</p>`;
+    const book = th.bookUrl
+      ? `<a class="btn btn-primary wide" target="_blank" rel="noopener" href="${esc(th.bookUrl)}">${esc(t("movBook"))}</a>` : "";
+    const call = th.phone
+      ? `<a class="biz-act" href="tel:${esc(th.phone)}" aria-label="${esc(t("bizCall"))}: ${esc(th.name)}">${CALL_SVG}</a>` : "";
+    host.innerHTML = `<article class="card mov-card">
+        <div class="biz-row mov-head">
+          <div class="biz-row-main">
+            <h2 class="card-title">${esc(th.name)}</h2>
+            <p class="biz-sub">${esc(sub)}</p>
+          </div>
+          <div class="biz-row-actions">${call}
+            <a class="biz-act" target="_blank" rel="noopener" href="${mapsLink(th.name)}" aria-label="${esc(t("bizDirections"))}: ${esc(th.name)}">${NAV_SVG}</a>
+          </div>
+        </div>
+        ${shows}
+        ${book}
+      </article>`;
+    $("movUpdated").textContent = t("movUpdated")(D.moviesUpdated || "");
+  }
+  function renderMovies() { renderMovChips(); renderMovCard(); }
+
+  /* Businesses-view entry cards → Bus / Movies views (v12) */
+  $("bizGoBus").addEventListener("click", () => goCat("bus"));
+  $("bizGoMovies").addEventListener("click", () => goCat("movies"));
+
   /* ================= Language apply / toggle ================= */
   function renderDate() {
     // v6: the header date follows the SELECTED language (the v3 rule
@@ -1605,6 +1783,7 @@
     $("waShopBtn").href = waLink(t("waShopMsg"));
     refreshInstallUI();
     renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); syncNewsToggle(); renderNewsState(); renderBiz();
+    renderCatBar(); renderBus(); renderMovies();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
   function setLang(l) {

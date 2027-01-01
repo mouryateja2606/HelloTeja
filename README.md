@@ -1,5 +1,52 @@
 # Hello Teja! — PWA v11 (local demo build)
 
+## v12 — Category selector bar + Bus Timings + Movies (1 Jan 2027)
+The owner's navigation model, made literal: **a list of categories;
+tapping one shows the corresponding data.** A horizontally
+scrollable **category bar** now sits inside the sticky header (below
+the search row, single line — it can never wrap over header text)
+with chips in this order: **Today · Offers · Ask Teja · News ·
+Businesses · Bus Timings · Movies · Emergency**. Today/Offers/Ask/
+News/Businesses open the existing views; Emergency opens Businesses
+scrolled to the emergency card; Bus Timings and Movies open two new
+views. The active chip stays in sync however the user navigates
+(bottom nav included; Bus/Movies also have entry cards inside the
+Businesses view). Bottom nav remains 5 tabs.
+
+**Bus Timings** — destination chips (Visakhapatnam, Anakapalli,
+Vijayawada, Narsipatnam, Madugula, Elamanchili, Pendurthi) + one
+route card: first/last bus, service frequency, main departure
+chips, per-route source, an "indicative — festival days may differ"
+note and a button to the official APSRTC site
+(`https://apsrtc.ap.gov.in`, verified live). Data approach, in
+`D.busRoutes` in data.js: researched 1 Jan 2027 from redBus /
+MakeMyTrip / Goibibo route pages and the BeInCareer APSRTC stop
+timetable. **Only source-backed fields are stored** — e.g.
+Narsipatnam has a full departure list (13–20+ services/day,
+06:20–19:10), while Elamanchili and Pendurthi have no published
+online timetable and their cards say exactly that. These are
+booking-site listings, not every local ordinary service; treat as
+indicative. **Refresh yearly** (the view footer reads "Data
+updated: January 2027 · Next refresh: January 2028").
+
+**Movies** — theatre chips + one theatre card. Theatres from the
+Places connector (1 Jan 2027): **Lakshmi Theatre** (Nowdu Veedhi;
+Places lists it as "Sri Sai Lakshmi AC") and **Poorna Theatre**
+(Cheedikada Road). **Srinivasa Theatre** is included on the owner's
+word (near SBI, Kandarpa Street) but Places did not return a
+Chodavaram Srinivasa — **verify before public launch**. Shows are a
+real, verified listing: the District (district.in) cinema page for
+Lakshmi Theatre, checked 1 Jan 2027 — Reality (2D), Jumanji: Open
+World (3D) and Veera Manikanta (2D) with show times for 2 Jan 2027,
+plus a Book tickets button to that District page. Theatres without
+a verified listing show an honest "check on District / BookMyShow
+or at the theatre" fallback — **show times are never invented**.
+Movie data goes stale fast: **refresh weekly** (`D.theatres` /
+`D.moviesUpdated` in data.js).
+
+All new strings are i18n (te + en). Footer label reads "Hello Teja!
+v12"; service-worker cache bumped to `hello-teja-v12`.
+
 ## v11 — Emergency numbers + Temples, Schools & Colleges, Function Halls (1 Jan 2027)
 The Businesses tab grows in the two directions the owner picked
 first from the expansion list: an emergency section and three new
