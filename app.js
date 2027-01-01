@@ -1,4 +1,12 @@
-/* Hello Teja! — app.js (v8, retail layout + Royal Sea Blue)
+/* Hello Teja! — app.js (v8.2, retail layout + Royal Sea Blue + install helper)
+ * v8.2: install helper card at the top of Home. A QR scan only OPENS
+ * the site — no phone auto-installs a PWA — so: Android Chrome gets a
+ * one-tap Install button from beforeinstallprompt, iPhone Safari gets
+ * the 3 manual Share → Add to Home Screen steps, and a trust-strip
+ * "Add to Home Screen" button re-opens the flow. Card hides when the
+ * app runs standalone, and for 30 days after dismissal
+ * ("ht_install_hide_until"). Decision logic: decideInstallCard().
+ * (was: v8.1, Ask Teja brand/type matching)
  * v8 (owner-chosen look): the header is now a solid Royal Sea Blue
  * retail band (#0B5FA5) with white text, a white search pill under
  * the brand row (submitting a query sends it to Ask Teja), category
@@ -120,6 +128,13 @@
         " దయచేసి ఖర్చు, సమయం చెప్పండి.",
       demoNote: "డెమో — వివరాలకు README చూడండి.",
       install: "యాప్ ఇన్‌స్టాల్ చేయండి",
+      installTitle: "Hello Teja! ఇన్‌స్టాల్ చేయండి!",
+      installSub: "పూర్తి స్క్రీన్ యాప్ పొందండి — Play Store అవసరం లేదు, కొన్ని సెకన్లే పడుతుంది.",
+      installIos1: "క్రింద ఉన్న Share (↑) బటన్ నొక్కండి",
+      installIos2: "“Add to Home Screen” ఎంచుకోండి",
+      installIos3: "“Add” నొక్కండి — Hello Teja! మీ హోమ్ స్క్రీన్‌పై వస్తుంది",
+      installStripBtn: "హోమ్ స్క్రీన్‌కు జోడించండి",
+      installDismiss: "మూసివేయండి",
       offersTitle: "ఈ రోజు ఆఫర్లు",
       confirmPrices: "దయచేసి ధరలు దుకాణంలో నిర్ధారించండి.",
       askTitle: "తేజాను అడగండి",
@@ -218,6 +233,13 @@
         " Please tell me the cost and time.",
       demoNote: "Demo — see README for what is live vs demo.",
       install: "Install app",
+      installTitle: "Install Hello Teja!",
+      installSub: "Get the full-screen app — no Play Store needed, takes seconds.",
+      installIos1: "Tap the Share (↑) button",
+      installIos2: "Choose “Add to Home Screen”",
+      installIos3: "Tap “Add” — Hello Teja! appears on your home screen",
+      installStripBtn: "Add to Home Screen",
+      installDismiss: "Dismiss",
       offersTitle: "Today's Offers",
       confirmPrices: "Please confirm prices in the shop.",
       askTitle: "Ask Teja",
@@ -1190,6 +1212,7 @@
     $("langTe").classList.toggle("active", lang === "te");
     $("langEn").classList.toggle("active", lang === "en");
     $("waShopBtn").href = waLink(t("waShopMsg"));
+    refreshInstallUI();
     renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); renderNewsState();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
@@ -1200,11 +1223,75 @@
   $("langTe").addEventListener("click", () => setLang("te"));
   $("langEn").addEventListener("click", () => setLang("en"));
 
-  /* ================= PWA install ================= */
+  /* ================= PWA install helper (v8.2) =================
+   * Reality check: scanning the shop QR (or opening the link) only
+   * OPENS this website — no phone auto-installs a PWA. Android Chrome
+   * can offer a real install via beforeinstallprompt; iPhone Safari
+   * has no install API at all, so the card shows the 3 manual steps
+   * (Share → Add to Home Screen → Add) with no fake button. Desktop
+   * browsers get no card. The decision is a pure function of
+   * (userAgent, standalone, hasPrompt) so it can be unit-tested in
+   * node with simulated user agents — see decideInstallCard. */
+  function decideInstallCard(ua, isStandalone, hasPrompt) {
+    if (isStandalone) return "installed";
+    ua = ua || "";
+    if (hasPrompt && /Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua)) return "ios";
+    return "none";
+  }
+  const INSTALL_HIDE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
   let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; $("installBtn").classList.remove("hidden"); });
-  $("installBtn").addEventListener("click", async () => {
-    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBtn").classList.add("hidden"); }
+  let installSessionHide = false; // × pressed this session
+  let installForceShow = false;   // trust-strip button re-opened the card
+  const isStandalone = () =>
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+  function installDismissedLong() {
+    try {
+      const until = parseInt(localStorage.getItem("ht_install_hide_until") || "0", 10);
+      return Date.now() < until;
+    } catch (e) { return false; } // storage blocked — treat as not dismissed
+  }
+  function installRememberDismissal() {
+    try { localStorage.setItem("ht_install_hide_until", String(Date.now() + INSTALL_HIDE_MS)); }
+    catch (e) { /* storage blocked — the session hide still applies */ }
+  }
+  function refreshInstallUI() {
+    const state = decideInstallCard(navigator.userAgent, isStandalone(), !!deferredPrompt);
+    // Trust-strip re-entry point: visible whenever the app is NOT installed.
+    $("installStripBtn").classList.toggle("hidden", state === "installed");
+    let show = state === "android" || state === "ios";
+    if (state === "installed") show = false;
+    if (installSessionHide && !installForceShow) show = false;
+    if (installDismissedLong() && !installForceShow) show = false;
+    $("installCard").classList.toggle("hidden", !show);
+    $("installBtn").classList.toggle("hidden", state !== "android");
+    $("installIosSteps").classList.toggle("hidden", state !== "ios");
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferredPrompt = e; refreshInstallUI();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null; installForceShow = false; installSessionHide = true;
+    installRememberDismissal(); refreshInstallUI();
+  });
+  async function runInstallPrompt() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) { /* prompt closed */ }
+    deferredPrompt = null; refreshInstallUI();
+  }
+  $("installBtn").addEventListener("click", runInstallPrompt);
+  $("installClose").addEventListener("click", () => {
+    installSessionHide = true; installForceShow = false;
+    installRememberDismissal(); refreshInstallUI();
+  });
+  $("installStripBtn").addEventListener("click", async () => {
+    if (deferredPrompt) { await runInstallPrompt(); return; }
+    // iPhone (or Android with no captured prompt): re-show the card with
+    // the manual steps — even if it was dismissed earlier — and scroll to it.
+    installForceShow = true; installSessionHide = false; refreshInstallUI();
+    $("installCard").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 

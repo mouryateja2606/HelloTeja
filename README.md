@@ -1,4 +1,38 @@
-# Hello Teja! — PWA v8.1 (local demo build)
+# Hello Teja! — PWA v8.2 (local demo build)
+
+## v8.2 — install helper: QR scan ≠ app install (1 Jan 2027)
+Reality check that shaped this version: when a customer scans the
+shop counter QR (or taps the link), it only **opens the website** —
+no phone auto-installs a PWA. v8.2 adds a slim **install card** at
+the top of Home (under the header/search, dismissible, never
+overlapping content) that closes that gap per platform:
+
+- **Android / Chrome:** the card captures `beforeinstallprompt` and
+  shows the idol icon + "Install Hello Teja! — full-screen app, no
+  Play Store needed" with a real **Install** button that calls the
+  browser prompt. After install (`appinstalled`) the card never
+  shows again.
+- **iPhone / iPad Safari:** Apple offers no install API and no
+  programmatic button, so the card shows the honest 3 manual steps
+  with icons — **Tap Share (↑) → Add to Home Screen → Add** — and
+  no fake install button.
+- **Desktop / other browsers:** no card. **Already installed**
+  (standalone display-mode): no card, ever.
+- **Dismiss (×):** hides the card for the session and records a
+  30-day dismissal (`ht_install_hide_until`, real PWA storage; the
+  in-chat preview uses its in-memory shim as before).
+- A small **"Add to Home Screen"** text button in the Home trust
+  strip re-opens the flow at any time (prompt on Android; scrolls
+  to the instructions card on iPhone) and is visible whenever the
+  app is not installed.
+
+All new strings are in the I18N dictionary (te + en). The platform
+decision is a pure function, `decideInstallCard(ua, standalone,
+hasPrompt)` → `android | ios | installed | none`, unit-tested in
+node against simulated user agents (Android Chrome with/without
+prompt, iPhone Safari, iPhone Chrome, standalone, desktop Chrome —
+all correct). Footer label reads "Hello Teja! v8.2"; service-worker
+cache bumped to `hello-teja-v8.2`. Nothing else changed from v8.1.
 
 ## v8.1 — Ask Teja brand/type matching fix (1 Jan 2027)
 Found in the live phone test of v8: asking/searching **"redmi"**
