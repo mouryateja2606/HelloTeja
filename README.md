@@ -47,6 +47,8 @@ Movie data goes stale fast: **refresh weekly** (`D.theatres` /
 All new strings are i18n (te + en). Footer label reads "Hello Teja!
 v12"; service-worker cache bumped to `hello-teja-v12`.
 
+**v12.1** — scroll-anchor fix: `--anchor-offset:180px` (sticky header 168px incl. category bar, + 12px breathing room) applied as `scroll-margin-top` on the emergency card, view sections and first content cards, so anchor jumps never hide a heading under the sticky header; cache `hello-teja-v12.1`.
+
 ## v11 — Emergency numbers + Temples, Schools & Colleges, Function Halls (1 Jan 2027)
 The Businesses tab grows in the two directions the owner picked
 first from the expansion list: an emergency section and three new

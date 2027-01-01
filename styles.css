@@ -26,6 +26,18 @@
   /* ONE soft shadow style app-wide (v7 rule, kept). */
   --shadow:0 4px 18px rgba(8,52,90,.07);
   --radius:20px;
+  /* v12.1 scroll-anchor offset — derived from the sticky header in its
+     SCROLLED (slim) state, the state it is in whenever an anchor jump
+     lands (any real scroll puts scrollY past the 24px slim threshold):
+       header padding (10 top + 10 bottom)              =  20px
+       header-top row = tallest child, .header-right
+         (lang toggle 43 + gap 9 + icon row 38)         =  90px
+       category bar (margin-top 14 + padding 2+2
+         + chip min-height 40)                          =  58px
+       sticky header total                              = 168px
+       + breathing room                                 =  12px
+       → --anchor-offset                                = 180px */
+  --anchor-offset:180px;
   --font-head:"Baloo Tammudu 2","Noto Sans Telugu",system-ui,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
@@ -477,7 +489,16 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .mov-show-title{margin:0;font-weight:700}
 .mov-noshows{margin-top:12px}
 #movUpdated{margin-top:12px}
-#bizEmergency{scroll-margin-top:170px}
+
+/* ---------- Scroll anchors (v12.1) ----------
+   Any element a jump can land on (the Emergency chip's
+   scrollIntoView, view sections, first content cards) keeps its
+   heading clear of the sticky header + category bar via
+   --anchor-offset (derivation in :root above). This replaces the
+   v12 one-off #bizEmergency 170px rule. #installCard is deliberately
+   excluded: it is scrolled with block:"center", which already
+   guarantees full visibility. */
+.view,#bizEmergency,#bizFeatured,#busCard,#movCard{scroll-margin-top:var(--anchor-offset)}
 
 /* ---------- Businesses → Bus/Movies entry cards (v12) ---------- */
 .biz-go{margin-top:20px}
