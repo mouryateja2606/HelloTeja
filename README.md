@@ -1,4 +1,35 @@
-# Hello Teja! — PWA v8.2 (local demo build)
+# Hello Teja! — PWA v8.3 (local demo build)
+
+## v8.3 — News: Way2News-style Slides view + List view (1 Jan 2027)
+The owner asked for the news to be readable "like slides or list,
+like Way2News". The News tab now has a **[Slides | List] segmented
+toggle** at the top (Slides is the default; the choice persists in
+`ht_news_view`, session-only in the in-chat preview):
+
+- **Slides:** one headline per big card (min-height 300px) —
+  publisher chip (brand tint), the headline in large type, relative
+  time, and a bottom row with **"Read full story →"** (opens the
+  original publisher story in a new tab) and a **"3 / 12" counter**.
+  **Prev/Next buttons and horizontal swipe** move between stories
+  (tapping the card itself does not advance, so a tap can never open
+  a story by accident). A thin progress bar replaces dots (up to 20
+  headlines). Slide animation respects `prefers-reduced-motion` via
+  the existing global CSS rule.
+- **List:** the original v5 headline list, unchanged.
+- Both modes render from the **same** fetched/cached data (30-min
+  cache, refresh button, "Updated HH:MM" line and the Google News
+  credit footer stay shared), and the loading line and the failure
+  fallback (notice + link-out cards below) behave the same in both
+  modes.
+- **Legality is unchanged:** slides show headline + publisher +
+  time + link ONLY — no article text, no summaries, no publisher
+  images. The slide navigation math (`newsClampIdx` / `newsStepIdx`)
+  is a pure function, unit-tested in node (next/prev clamp at both
+  ends, counter text "i / n").
+
+All new strings are in the I18N dictionary (te + en). Footer label
+reads "Hello Teja! v8.3"; service-worker cache bumped to
+`hello-teja-v8.3`. Nothing else changed from v8.2.
 
 ## v8.2 — install helper: QR scan ≠ app install (1 Jan 2027)
 Reality check that shaped this version: when a customer scans the

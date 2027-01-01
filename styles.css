@@ -376,6 +376,32 @@ main{flex:1;padding:20px 16px calc(118px + env(safe-area-inset-bottom))}
 .news-credit{color:var(--muted);font-size:.8rem;line-height:1.55;margin:14px 2px 16px}
 .news-links{margin-top:4px}
 
+/* ---------- News: Slides | List toggle + Way2News-style deck (v8.3) ---------- */
+.seg-toggle{display:flex;background:var(--brand-tint);border-radius:999px;padding:4px;gap:4px;margin:14px 0 2px}
+.seg-btn{flex:1;border:none;background:transparent;color:var(--brand-dark);font-family:inherit;
+  font-size:.95rem;font-weight:700;padding:9px 10px;border-radius:999px;cursor:pointer;min-height:42px}
+.seg-btn.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.news-deck{margin-top:4px}
+.news-slide{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:22px 20px 18px;min-height:300px;display:flex;flex-direction:column}
+.news-slide.from-right{animation:newsInR .28s ease}
+.news-slide.from-left{animation:newsInL .28s ease}
+@keyframes newsInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes newsInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.news-chip{align-self:flex-start;background:var(--brand-tint);color:var(--brand-dark);
+  border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:800;letter-spacing:.02em}
+.news-slide-title{font-family:var(--font-head);font-size:clamp(1.22rem,5vw,1.35rem);font-weight:700;
+  line-height:1.5;color:var(--ink);margin:16px 0 0;overflow-wrap:break-word}
+.news-slide-time{color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.news-slide-foot{margin-top:auto;padding-top:22px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px}
+.news-counter{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.news-progress{height:4px;background:var(--brand-tint);border-radius:99px;margin:14px 2px 0;overflow:hidden}
+.news-progress i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .25s ease}
+.news-navrow{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.news-nav-btn{flex:1;font-size:1.35rem;line-height:1;padding:10px 0;min-height:48px}
+.news-nav-btn:disabled{opacity:.35;cursor:default}
+
 /* ---------- Bottom nav (white bar, hairline top) ---------- */
 .bottom-nav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;

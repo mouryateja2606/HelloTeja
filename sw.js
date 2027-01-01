@@ -1,5 +1,5 @@
 /* Hello Teja! service worker — caches the app shell; live data stays network-first. */
-const VERSION = "hello-teja-v8.2";
+const VERSION = "hello-teja-v8.3";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./data.js",
   "./manifest.webmanifest",

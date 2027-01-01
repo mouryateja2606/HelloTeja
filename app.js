@@ -1,4 +1,12 @@
-/* Hello Teja! — app.js (v8.2, retail layout + Royal Sea Blue + install helper)
+/* Hello Teja! — app.js (v8.3, retail layout + Royal Sea Blue + news slides)
+ * v8.3: the News tab gains a Way2News-style SLIDES view alongside the
+ * existing LIST view, with a [Slides | List] segmented toggle (Slides
+ * is the default; the choice persists in "ht_news_view"). Slides show
+ * one headline per big card — publisher chip, large headline, relative
+ * time, "Read full story →" (links out) and a "3 / 12" counter — with
+ * Prev/Next buttons and horizontal swipe. Both modes render from the
+ * same fetched/cached headlines and the same legal-safe fields only.
+ * (was: v8.2, install helper)
  * v8.2: install helper card at the top of Home. A QR scan only OPENS
  * the site — no phone auto-installs a PWA — so: Android Chrome gets a
  * one-tap Install button from beforeinstallprompt, iPhone Safari gets
@@ -150,6 +158,12 @@
       newsFail: "ప్రస్తుతం శీర్షికలు లోడ్ కాలేదు — క్రింది లింకుల నుండి వార్తలు చదవండి.",
       newsUpdated: (x) => "అప్‌డేట్: " + x,
       newsRefresh: "వార్తలు రిఫ్రెష్ చేయండి",
+      newsViewSlides: "స్లైడ్‌లు",
+      newsViewList: "జాబితా",
+      newsReadFull: "పూర్తి వార్త చదవండి",
+      newsPrev: "మునుపటి వార్త",
+      newsNext: "తదుపరి వార్త",
+      newsCounter: (i, n) => i + " / " + n,
       relNow: "ఇప్పుడే",
       relMin: (n) => n + " నిమి. క్రితం",
       relHour: (n) => n + " గం. క్రితం",
@@ -255,6 +269,12 @@
       newsFail: "Couldn't load headlines right now — read the news from the links below.",
       newsUpdated: (x) => "Updated " + x,
       newsRefresh: "Refresh headlines",
+      newsViewSlides: "Slides",
+      newsViewList: "List",
+      newsReadFull: "Read full story",
+      newsPrev: "Previous story",
+      newsNext: "Next story",
+      newsCounter: (i, n) => i + " / " + n,
       relNow: "Just now",
       relMin: (n) => n + " min ago",
       relHour: (n) => n + " hr ago",
@@ -1071,6 +1091,24 @@
   let newsFailed = false; // last load failed with nothing cached to show
   let newsBusy = false;
 
+  /* v8.3 — Slides | List view modes (owner asked for a Way2News-style
+   * slides view). Slides is the default; the choice persists in the
+   * real PWA ("ht_news_view") and is session-only in the preview's
+   * in-memory store. Both modes render from the SAME newsMem data and
+   * the same legal-safe fields — title, source, link, ts — only. */
+  let newsMode = "slides"; // "slides" | "list"
+  try { if (localStorage.getItem("ht_news_view") === "list") newsMode = "list"; }
+  catch (e) { /* storage blocked — slides default for this session */ }
+  let newsIdx = 0;  // current slide (slides mode)
+  let newsDir = 1;  // last step direction, picks the slide-in animation side
+  // Pure navigation math (unit-tested in node): clamp a slide index
+  // into [0, len-1]; an empty list always yields 0.
+  function newsClampIdx(idx, len) {
+    if (!len || len < 1) return 0;
+    return Math.min(len - 1, Math.max(0, idx | 0));
+  }
+  function newsStepIdx(idx, delta, len) { return newsClampIdx(idx + delta, len); }
+
   function newsCacheRead() {
     try {
       const raw = localStorage.getItem("ht_news_v1");
@@ -1118,12 +1156,69 @@
   }
   const updClock = (ts) => new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN",
     { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: SHOP.timezone }).format(new Date(ts));
-  function renderNews(items, at) {
-    $("newsList").innerHTML = `<div class="stack">` + items.map((it) => {
+  function renderNewsList(items) { // the original v5 list rendering, unchanged
+    return `<div class="stack">` + items.map((it) => {
       const meta = [it.source, relTime(it.ts)].filter(Boolean).join(" • ");
       return `<a class="news-item" target="_blank" rel="noopener" href="${esc(it.link)}"><b>${esc(it.title)}</b>` +
         (meta ? `<span>${esc(meta)}</span>` : "") + `</a>`;
     }).join("") + `</div>`;
+  }
+  /* Slides mode: one big card per headline (Way2News-style). Only the
+   * legal-safe fields are used — publisher chip, headline, relative
+   * time, and the link out. Prev/Next buttons + horizontal swipe;
+   * tapping the card itself does NOT advance (avoids accidental opens). */
+  function renderNewsSlides(items) {
+    newsIdx = newsClampIdx(newsIdx, items.length);
+    const it = items[newsIdx], n = items.length;
+    const pct = n ? Math.round(((newsIdx + 1) / n) * 100) : 0;
+    const time = relTime(it.ts);
+    return `<div class="news-deck">` +
+      `<article class="news-slide ${newsDir < 0 ? "from-left" : "from-right"}">` +
+        (it.source ? `<span class="news-chip">${esc(it.source)}</span>` : "") +
+        `<h2 class="news-slide-title">${esc(it.title)}</h2>` +
+        (time ? `<p class="news-slide-time">${esc(time)}</p>` : "") +
+        `<div class="news-slide-foot">` +
+          `<a class="btn btn-primary" target="_blank" rel="noopener" href="${esc(it.link)}">${t("newsReadFull")} →</a>` +
+          `<span class="news-counter">${t("newsCounter")(newsIdx + 1, n)}</span>` +
+        `</div>` +
+      `</article>` +
+      `<div class="news-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>` +
+      `<div class="news-navrow">` +
+        `<button class="btn btn-outline news-nav-btn" type="button" id="newsPrevBtn" aria-label="${esc(t("newsPrev"))}"${newsIdx <= 0 ? " disabled" : ""}>‹</button>` +
+        `<button class="btn btn-outline news-nav-btn" type="button" id="newsNextBtn" aria-label="${esc(t("newsNext"))}"${newsIdx >= n - 1 ? " disabled" : ""}>›</button>` +
+      `</div>` +
+    `</div>`;
+  }
+  function bindNewsDeck() {
+    const prev = $("newsPrevBtn"), next = $("newsNextBtn"), deck = document.querySelector(".news-deck");
+    if (prev) prev.addEventListener("click", () => newsGo(-1));
+    if (next) next.addEventListener("click", () => newsGo(1));
+    if (!deck) return;
+    let tx = null, ty = null;
+    deck.addEventListener("touchstart", (e) => {
+      const c = e.changedTouches[0]; tx = c.clientX; ty = c.clientY;
+    }, { passive: true });
+    deck.addEventListener("touchend", (e) => {
+      if (tx === null) return;
+      const c = e.changedTouches[0];
+      const dx = c.clientX - tx, dy = c.clientY - ty;
+      tx = null;
+      // Horizontal swipe only — vertical page scroll must keep working.
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      newsGo(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  function newsGo(delta) {
+    if (!newsMem || !newsMem.items.length) return;
+    const target = newsStepIdx(newsIdx, delta, newsMem.items.length);
+    if (target === newsIdx) return; // clamped at either end — stay put
+    newsDir = delta < 0 ? -1 : 1;
+    newsIdx = target;
+    renderNews(newsMem.items, newsMem.at);
+  }
+  function renderNews(items, at) {
+    $("newsList").innerHTML = newsMode === "list" ? renderNewsList(items) : renderNewsSlides(items);
+    if (newsMode !== "list") bindNewsDeck();
     $("newsUpdated").textContent = at ? t("newsUpdated")(updClock(at)) : "";
   }
   function renderNewsState() { // re-render on language switch, without fetching
@@ -1179,6 +1274,7 @@
       if (!items.length) throw new Error("no headlines");
       newsMem = { at: Date.now(), items };
       newsFailed = false;
+      newsIdx = 0; newsDir = 1; // fresh headlines restart at the first slide
       newsCacheWrite(items);
       renderNews(items, newsMem.at);
     } catch (e) {
@@ -1187,6 +1283,26 @@
     } finally { newsBusy = false; }
   }
   $("newsRefreshBtn").addEventListener("click", () => loadNews(true));
+
+  /* Slides | List segmented toggle (v8.3) */
+  function syncNewsToggle() {
+    $("newsModeSlides").classList.toggle("active", newsMode === "slides");
+    $("newsModeList").classList.toggle("active", newsMode === "list");
+    $("newsModeSlides").setAttribute("aria-pressed", newsMode === "slides" ? "true" : "false");
+    $("newsModeList").setAttribute("aria-pressed", newsMode === "list" ? "true" : "false");
+  }
+  function setNewsMode(mode) {
+    const m = mode === "list" ? "list" : "slides";
+    if (m !== newsMode) {
+      newsMode = m;
+      try { localStorage.setItem("ht_news_view", newsMode); }
+      catch (e) { /* storage blocked — the choice lasts for this session */ }
+    }
+    syncNewsToggle();
+    renderNewsState(); // re-render from the same data — no refetch
+  }
+  $("newsModeSlides").addEventListener("click", () => setNewsMode("slides"));
+  $("newsModeList").addEventListener("click", () => setNewsMode("list"));
 
   /* ================= Language apply / toggle ================= */
   function renderDate() {
@@ -1213,7 +1329,7 @@
     $("langEn").classList.toggle("active", lang === "en");
     $("waShopBtn").href = waLink(t("waShopMsg"));
     refreshInstallUI();
-    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); renderNewsState();
+    renderDate(); refreshUserUI(); renderOffers(); renderWeather(); renderPanchangam(); renderChips(); resetChat(); syncNewsToggle(); renderNewsState();
     loadPanchangam(); // fetch in the newly selected language if not cached
   }
   function setLang(l) {
