@@ -1,4 +1,15 @@
-/* Hello Teja! — app.js (v7, phone-width fixes + de-clutter on v6)
+/* Hello Teja! — app.js (v8, retail layout + Royal Sea Blue)
+ * v8 (owner-chosen look): the header is now a solid Royal Sea Blue
+ * retail band (#0B5FA5) with white text, a white search pill under
+ * the brand row (submitting a query sends it to Ask Teja), category
+ * circles instead of tinted quick-service chips, and the whole
+ * palette switched to the blue family — brand #0B5FA5, brand-dark
+ * #084A82, tint #E4EFF9 — with NO amber/marigold and NO teal left
+ * (WhatsApp green remains only on WhatsApp buttons, in CSS). The
+ * owner first picked Marigold Amber, then overruled himself for
+ * Royal Sea Blue; blue is the final decision. All v7 behaviour and
+ * overlap fixes are unchanged.
+ * (was: v7, phone-width fixes + de-clutter on v6)
  * v7 fixes (from a phone-width browser hunt on the live site): ALL
  * decorative shapes removed from tab views/headings (the pastel wash
  * now sits only behind the header); carousel slides restructured —
@@ -25,10 +36,11 @@
  * swipeable auto-advancing carousel, a slim trust strip (only verified
  * shop facts), icon suggestion chips and a typing indicator in Ask Teja.
  * All motion respects prefers-reduced-motion (CSS + a JS check).
- * Home layout reproduces Mourya's approved design mock: cream background,
- * big idol-badge header with EN | తెలుగు pill, combined weather+panchangam
- * card, gradient featured-offer banner with a CSS phone, centred Ask Teja
- * mic card, rounded white bottom nav.
+ * Home layout (v8): solid blue retail header band with the idol badge,
+ * EN | తెలుగు pill and search bar; combined weather+panchangam card;
+ * category circles; white featured-offer carousel; centred Ask Teja
+ * mic card; white bottom nav. (Earlier versions reproduced the v3
+ * cream mock — superseded by the owner's retail-layout choice.)
  * Language: ONE language at a time — English (default, as in the mock) or
  * Telugu — via the header toggle. Choice persists in localStorage
  * ("ht_lang"). Every UI string lives in the I18N dictionary below; dynamic
@@ -57,6 +69,8 @@
   const I18N = {
     te: {
       shopName: "తేజా మొబైల్స్ అండ్ ఎలక్ట్రానిక్స్, చోడవరం",
+      searchPlaceholder: "ఫోన్లు, TVలు, యాక్సెసరీలు వెతకండి…",
+      searchLabel: "వెతకండి",
       namasteLine: "నమస్కారం,",
       loadingWeather: "వాతావరణం లోడ్ అవుతోంది…",
       loadingPanchang: "పంచాంగం లోడ్ అవుతోంది…",
@@ -153,6 +167,8 @@
     },
     en: {
       shopName: "Teja Mobiles and Electronics, Chodavaram",
+      searchPlaceholder: "Search phones, TVs, accessories…",
+      searchLabel: "Search",
       namasteLine: "Namaste,",
       loadingWeather: "Loading weather…",
       loadingPanchang: "Loading panchangam…",
@@ -267,6 +283,22 @@
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
   $("bellBtn").addEventListener("click", () => switchTab("offers"));
+
+  /* ================= Search bar (v8, retail header) =================
+   * The header search field is a shortcut into Ask Teja: submitting a
+   * query (Enter or the go button) switches to the Ask tab and asks it
+   * as a question, in the current language. Empty queries do nothing. */
+  function submitSearch() {
+    const q = $("searchInput").value.trim();
+    if (!q) { $("searchInput").focus(); return; }
+    $("searchInput").value = "";
+    switchTab("ask");
+    ask(q);
+  }
+  $("searchGo").addEventListener("click", submitSearch);
+  $("searchInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submitSearch(); }
+  });
 
   /* ================= Quick services (Home row) =================
    * v6: Recharge / Exchange / Repair open bottom sheets (same styling
@@ -460,33 +492,35 @@
   const pick = (obj, base) => lang === "te" ? obj[base + "Te"] : obj[base + "En"];
   /* v6: clean inline-SVG product illustrations in the brand palette on
    * soft tints — drawn simply, one consistent style (96×96 viewBox,
-   * rounded tile). NO external photos, NO fake product photography. */
+   * rounded tile). NO external photos, NO fake product photography.
+   * v8: recoloured to the Royal Sea Blue family (brand-dark bodies,
+   * brand screens/accents, brand-tint tile backgrounds). */
   function artFor(p) {
     const open = `<svg viewBox="0 0 96 96" aria-hidden="true">`;
     if (p.type === "tv") return open +
-      `<rect width="96" height="96" fill="#FFF1E4"/><circle cx="83" cy="13" r="18" fill="#F59F00" opacity=".14"/>` +
-      `<rect x="13" y="22" width="70" height="44" rx="7" fill="#0B4F5C"/><rect x="18" y="27" width="60" height="34" rx="4" fill="#0E7C86"/>` +
-      `<path d="M43 36l16 8-16 8z" fill="#FFB020"/>` +
-      `<path d="M48 66v6M36 77h24" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="83" cy="13" r="18" fill="#0B5FA5" opacity=".14"/>` +
+      `<rect x="13" y="22" width="70" height="44" rx="7" fill="#084A82"/><rect x="18" y="27" width="60" height="34" rx="4" fill="#0B5FA5"/>` +
+      `<path d="M43 36l16 8-16 8z" fill="#7FB2DE"/>` +
+      `<path d="M48 66v6M36 77h24" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
     if (p.type === "accessory" && /airdopes|earbud/i.test(p.id + " " + p.name)) return open +
-      `<rect width="96" height="96" fill="#EAF6F1"/><circle cx="84" cy="82" r="18" fill="#F59F00" opacity=".14"/>` +
-      `<path d="M37 41c-6-2-10-8-9-14 5-1 11 2 13 7 1 4-1 7-4 7z" fill="#0B4F5C"/>` +
-      `<path d="M59 41c6-2 10-8 9-14-5-1-11 2-13 7-1 4 1 7 4 7z" fill="#0B4F5C"/>` +
-      `<path d="M38 39l-2 7M58 39l2 7" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/>` +
-      `<rect x="26" y="46" width="44" height="34" rx="11" fill="#0E7C86"/><path d="M27 58h42" stroke="#0B4F5C" stroke-width="3"/>` +
-      `<circle cx="48" cy="69" r="3.5" fill="#FFB020"/></svg>`;
+      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="84" cy="82" r="18" fill="#0B5FA5" opacity=".14"/>` +
+      `<path d="M37 41c-6-2-10-8-9-14 5-1 11 2 13 7 1 4-1 7-4 7z" fill="#084A82"/>` +
+      `<path d="M59 41c6-2 10-8 9-14-5-1-11 2-13 7-1 4 1 7 4 7z" fill="#084A82"/>` +
+      `<path d="M38 39l-2 7M58 39l2 7" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+      `<rect x="26" y="46" width="44" height="34" rx="11" fill="#0B5FA5"/><path d="M27 58h42" stroke="#084A82" stroke-width="3"/>` +
+      `<circle cx="48" cy="69" r="3.5" fill="#7FB2DE"/></svg>`;
     if (p.type === "accessory") return open + // charger
-      `<rect width="96" height="96" fill="#FFF6E0"/><circle cx="14" cy="13" r="17" fill="#0E7C86" opacity=".12"/>` +
-      `<path d="M43 31V21M53 31V21" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round"/>` +
-      `<rect x="35" y="31" width="26" height="25" rx="8" fill="#0B4F5C"/>` +
-      `<path d="M51 37l-8 11h5l-2 7 9-12h-5l2-6z" fill="#FFB020"/>` +
-      `<path d="M48 56c0 11 15 7 15 17" stroke="#0B4F5C" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="14" cy="13" r="17" fill="#0B5FA5" opacity=".12"/>` +
+      `<path d="M43 31V21M53 31V21" stroke="#084A82" stroke-width="4" stroke-linecap="round"/>` +
+      `<rect x="35" y="31" width="26" height="25" rx="8" fill="#084A82"/>` +
+      `<path d="M51 37l-8 11h5l-2 7 9-12h-5l2-6z" fill="#7FB2DE"/>` +
+      `<path d="M48 56c0 11 15 7 15 17" stroke="#084A82" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
     return open + // phone (default)
-      `<rect width="96" height="96" fill="#E6F4F4"/><circle cx="81" cy="15" r="17" fill="#F59F00" opacity=".16"/>` +
-      `<rect x="32" y="12" width="32" height="72" rx="9" fill="#0B4F5C"/><rect x="36" y="20" width="24" height="48" rx="3" fill="#BFE8EC"/>` +
-      `<circle cx="41.5" cy="25.5" r="2" fill="#0E7C86"/>` +
-      `<path d="M36 60l7-13 4 7 3-4 10 12v6H36z" fill="#0E7C86" opacity=".5"/>` +
-      `<rect x="43" y="73" width="10" height="3.5" rx="1.75" fill="#FFB020"/></svg>`;
+      `<rect width="96" height="96" fill="#E4EFF9"/><circle cx="81" cy="15" r="17" fill="#0B5FA5" opacity=".16"/>` +
+      `<rect x="32" y="12" width="32" height="72" rx="9" fill="#084A82"/><rect x="36" y="20" width="24" height="48" rx="3" fill="#CFE3F2"/>` +
+      `<circle cx="41.5" cy="25.5" r="2" fill="#0B5FA5"/>` +
+      `<path d="M36 60l7-13 4 7 3-4 10 12v6H36z" fill="#0B5FA5" opacity=".5"/>` +
+      `<rect x="43" y="73" width="10" height="3.5" rx="1.75" fill="#7FB2DE"/></svg>`;
   }
   function offerCard(o) {
     const p = byId(o.catalogId); if (!p) return "";
@@ -547,7 +581,7 @@
       <div class="banner-left">
         <div class="banner-badge-row">
           <span class="banner-badge">${tagTxt}
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="#F59F00" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="#0B5FA5" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
           </span>
           ${pct ? `<span class="banner-off">${pct}% OFF</span>` : ""}
         </div>
@@ -626,14 +660,14 @@
     95: { te: "ఉరుములతో వర్షం", en: "Thunderstorm", dTe: "ఉరుములు, మెరుపులతో వర్షం", dEn: "Thunderstorms" },
   };
   const hhmm = (iso) => iso ? iso.slice(11, 16) : "—";
-  const PIN_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" fill="#0E7C86" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
+  const PIN_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" fill="#0B5FA5" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`;
   const SUN_SVG = `<svg viewBox="0 0 64 64" class="w-icon" aria-hidden="true">
-      <g stroke="#FFB020" stroke-width="3.4" stroke-linecap="round"><path d="M25 5v4M8 22h4M12 9l2.8 2.8M38 9l-2.8 2.8"/></g>
-      <circle cx="25" cy="23" r="10.5" fill="#FFB020"/>
-      <path d="M19 47a9 9 0 0 1-.9-17.9A11.5 11.5 0 0 1 40.6 31 8.5 8.5 0 0 1 39 47H19z" fill="#DCE9EC"/>
+      <g stroke="#7FB2DE" stroke-width="3.4" stroke-linecap="round"><path d="M25 5v4M8 22h4M12 9l2.8 2.8M38 9l-2.8 2.8"/></g>
+      <circle cx="25" cy="23" r="10.5" fill="#7FB2DE"/>
+      <path d="M19 47a9 9 0 0 1-.9-17.9A11.5 11.5 0 0 1 40.6 31 8.5 8.5 0 0 1 39 47H19z" fill="#C9DCEC"/>
     </svg>`;
-  const DROP_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#2FA8C9" aria-hidden="true"><path d="M12 2.7S5.8 10.4 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 2.7 12 2.7z"/></svg>`;
-  const WIND_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0E7C86" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>`;
+  const DROP_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#0B5FA5" aria-hidden="true"><path d="M12 2.7S5.8 10.4 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 2.7 12 2.7z"/></svg>`;
+  const WIND_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0B5FA5" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>`;
   const SKEL_WEATHER = `<div class="skel" aria-hidden="true"><span class="skel-line w40"></span><span class="skel-circle"></span><span class="skel-line w70"></span><span class="skel-line w55"></span></div>`;
   const SKEL_PANCH = `<div class="skel" aria-hidden="true"><span class="skel-line w55"></span><span class="skel-line w70"></span><span class="skel-line w60"></span><span class="skel-line w45"></span></div>`;
   let weatherData = null, weatherFailed = false;
@@ -682,11 +716,11 @@
     if ((ha < 12) === (hb < 12)) return fmt12(a).replace(/ (AM|PM)$/, "") + " – " + fmt12(b);
     return fmt12(a) + " – " + fmt12(b);
   };
-  const LOTUS_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0E7C86" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.2 0-7.3-2.6-8.3-6.3 2.6-.1 4.8.9 6.4 2.6C10.4 13.6 11 10.4 12 7c1 3.4 1.6 6.6 1.9 9.8 1.6-1.7 3.8-2.7 6.4-2.6-1 3.7-4.1 6.3-8.3 6.3z"/><path d="M5 20.5h14"/></svg>`;
-  const MOON_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.2 13.6A8.5 8.5 0 1 1 10.4 3.8a7 7 0 0 0 9.8 9.8z" fill="#F59F00"/></svg>`;
-  const STAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F59F00"/></svg>`;
-  const RISE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F59F00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 9V4.5M9.5 6.5 12 4l2.5 2.5"/></svg>`;
-  const SET_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F59F00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 4.5V9M9.5 6.5 12 9l2.5-2.5"/></svg>`;
+  const LOTUS_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0B5FA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.2 0-7.3-2.6-8.3-6.3 2.6-.1 4.8.9 6.4 2.6C10.4 13.6 11 10.4 12 7c1 3.4 1.6 6.6 1.9 9.8 1.6-1.7 3.8-2.7 6.4-2.6-1 3.7-4.1 6.3-8.3 6.3z"/><path d="M5 20.5h14"/></svg>`;
+  const MOON_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.2 13.6A8.5 8.5 0 1 1 10.4 3.8a7 7 0 0 0 9.8 9.8z" fill="#0B5FA5"/></svg>`;
+  const STAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#0B5FA5"/></svg>`;
+  const RISE_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B5FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 9V4.5M9.5 6.5 12 4l2.5 2.5"/></svg>`;
+  const SET_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B5FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 4V2.5M4.9 6.9l1 1M19.1 6.9l-1 1M2 21h20M8 21h8M12 4.5V9M9.5 6.5 12 9l2.5-2.5"/></svg>`;
   const CLOCK_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`;
   const panchCache = {}; // lang -> data or "fail"
   function renderPanchangam() {
@@ -1049,6 +1083,7 @@
     $("trustAddr").textContent = lang === "te" ? SHOP.addressTe : SHOP.addressEn;
     $("installBtn").textContent = t("install");
     $("askInput").placeholder = t("askPlaceholder");
+    $("searchInput").placeholder = t("searchPlaceholder");
     $("phoneInput").placeholder = t("phonePlaceholder");
     $("otpInput").placeholder = t("otpPlaceholder");
     $("langTe").classList.toggle("active", lang === "te");

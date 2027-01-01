@@ -1,5 +1,5 @@
 /* Hello Teja! service worker — caches the app shell; live data stays network-first. */
-const VERSION = "hello-teja-v7";
+const VERSION = "hello-teja-v8";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./data.js",
   "./manifest.webmanifest",
@@ -12,8 +12,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      // v7: delete ALL older hello-teja caches so no phone keeps serving
-      // a stale shell (old headings/amounts) after an update.
+      // v7/v8: delete ALL older hello-teja caches so no phone keeps
+      // serving a stale shell (old headings/amounts/colours) after an update.
       Promise.all(keys.filter((k) => k.startsWith("hello-teja") && k !== VERSION)
         .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())

@@ -1,7 +1,75 @@
-# Hello Teja! — PWA v7 (local demo build)
+# Hello Teja! — PWA v8 (local demo build)
 
 Built from `../SPEC.md` (all decisions locked there). v1 built 29 Dec 2026, UI redesigned as v2 the same day, restyled as v3 to match Mourya's approved design mock exactly, then polished as v4 (below).
 **Local only — not pushed to GitHub, not deployed anywhere.** No build step, no dependencies, no Firebase.
+
+## v8 — retail layout + Royal Sea Blue, owner-chosen (1 Jan 2027)
+The owner rejected every v3–v7 palette ("The colors i didn't like..
+can we make it looks professional"), then approved the **"G retail"
+mock layout** — a big-retail-chain look: solid colour header band,
+search bar, category circles, white cards — and picked the colour
+himself. He first tapped Marigold Amber, then overruled his own tap
+after seeing the colourways again: **Royal Sea Blue is his FINAL
+decision.** This build implements that layout in that colour;
+demo/placeholder honesty is unchanged (OTP still a labelled
+simulation, prices in `data.js` still SAMPLES, Ask Teja still
+rule-based, not AI):
+
+- **Palette (the whole system):** `--brand #0B5FA5` (Royal Sea
+  Blue — a deep Bay-of-Bengal blue, fitting coastal Chodavaram /
+  Anakapalli near Vizag), `--brand-dark #084A82` (buttons, prices,
+  text accents — the contrast-safe shade), `--brand-tint #E4EFF9`
+  (icon circles, chips, badge fills), white background and cards,
+  hairline `#E8E2D9`, ink `#1F1B16`, muted `#6B5D4F`. NO gradients,
+  NO peach/cream, NO teal, NO amber/marigold anywhere (the only warm
+  colours left are inside the idol photo itself). WhatsApp green
+  appears ONLY on WhatsApp buttons.
+- **Header:** a solid Royal Sea Blue band — idol badge in a white
+  ring, "Hello Teja!" + greeting + date in white (secondary lines at
+  85% white), bell/login in white, and the EN | తెలుగు toggle as a
+  white-outline pill (active = white fill, brand-dark text). Still
+  sticky and fully solid (no blur — the v6 ghosting lesson), and it
+  still slims on scroll (greeting/date/search hide).
+- **Search bar (new):** a white pill directly under the header row,
+  placeholder "Search phones, TVs, accessories…" / "ఫోన్లు, TVలు,
+  యాక్సెసరీలు వెతకండి…" (new i18n keys, te+en parity). Submitting —
+  Enter or the go button — switches to the Ask tab and asks the
+  query as a question. It lives INSIDE the sticky header (no
+  negative-margin overlap, so it can never cross text).
+- **Quick services → category circles:** white-page circles with a
+  brand-tint fill and blue line icons, ink labels — same four
+  actions (Recharge sheet, New Phones → Ask, Repair sheet,
+  Exchange sheet).
+- **Today card:** plain white with a thin border; weather left /
+  panchangam right exactly as v7 (all spacing/gap fixes kept),
+  headings now brand-dark.
+- **Offer banner/carousel:** flat white card, thin border — badge
+  row (tag pill in brand-tint/brand-dark text + OFF pill solid
+  brand, white text), ink heading (never clipped), price in
+  brand-dark, CTA solid brand-dark ("View Offers" on slide 1;
+  Reserve stays WhatsApp green on the Offers-tab cards). The SVG
+  product art is recoloured to the blue family.
+- **Ask card:** white card; mic circle solid brand; waveform bars
+  brand; "Tap to speak" pill brand-tint with brand-dark text.
+- **Offers tab:** white cards, tint art tiles, brand-dark prices,
+  Reserve = WhatsApp green (unchanged). **News tab:** white rows,
+  hairline dividers, refresh button in brand-dark outline.
+- **Bottom nav:** white with a top hairline; active item is brand
+  blue (icon + label + dot); the Ask mic circle is tint, filled
+  brand when active. No teal anywhere.
+- **Sheets/modals:** white; primary buttons brand-dark; chips are
+  brand-tint with selected = brand border + brand-dark text.
+- **Trust strip:** plain — Call is a brand-dark outline button,
+  WhatsApp is solid green. Footer label now reads "Hello Teja! v8".
+- **PWA:** manifest `theme_color` → `#0B5FA5`, `background_color`
+  → `#FFFFFF`; service-worker cache bumped to `hello-teja-v8`
+  (skipWaiting + clients.claim + purge of all older hello-teja
+  caches kept, so phones force-update to the new look).
+
+All v7 overlap protections are carried over untouched: no
+decorations near text (the old background wash is deleted), no
+ellipsis-clipped headings, badge row, Telugu sunrise/sunset gap,
+and the bottom clearance above the nav.
 
 ## v7 — phone-width overlap fixes + de-clutter (31 Dec 2026)
 v6 was re-hunted in a real browser at PHONE width (540px, the width
@@ -400,10 +468,10 @@ No build step.
    back-in-stock / repair-ready — not in v1.
 
 ## Files
-- `index.html` — mock-style header (idol badge, EN|తెలుగు pill, bell) + 4 tab views (Home / Offers / Ask / News) + rounded bottom nav + login modal
-- `styles.css` — v3 visual system (cream #FFF8EE + edge blobs, white 24px-radius cards, 480px column, teal #0B4F5C/#0E7C86, Baloo Tammudu 2 headings)
+- `index.html` — v8 retail header (solid blue band, idol badge, EN|తెలుగు pill, bell, search bar) + 4 tab views (Home / Offers / Ask / News) + bottom nav + login modal + service sheets
+- `styles.css` — v8 visual system (Royal Sea Blue #0B5FA5 / #084A82 / tint #E4EFF9, white cards with thin borders, 480px column, Baloo Tammudu 2 headings)
 - `app.js` — all logic + the `I18N` Telugu/English dictionary and language toggle (EN default)
 - `data.js` — shop info, catalog, offers (staff-editable; notes/badges/headlines in both languages)
-- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v7`)
+- `manifest.webmanifest`, `sw.js` — PWA (cache version `hello-teja-v8`)
 - `assets/` — `icon-192.png`, `icon-512.png`, `icon-64.png` (from the idol artwork),
   `vinayaka-icon-source.webp` (original artwork), `hero.webp` (splash artwork, unused in v2 UI)
